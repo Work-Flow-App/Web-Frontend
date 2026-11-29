@@ -81,6 +81,14 @@ export const RouteLineGlobalStyles = React.createElement(GlobalStyles, {
       WebkitFontSmoothing: 'antialiased',
       background: ROUTE_COLORS.pageBg,
     },
+    // On phone (portrait), let the form card scroll instead of clipping content
+    '@media (max-width: 899px)': {
+      'html, body, #root': {
+        overflow: 'unset',
+        height: 'auto',
+        minHeight: '100%',
+      },
+    },
     '*': {
       boxSizing: 'border-box',
     },
@@ -172,12 +180,13 @@ export const RouteLineGlobalStyles = React.createElement(GlobalStyles, {
 export const RLInput = styled('input')({
   fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
   fontWeight: 500,
-  fontSize: 'clamp(0.9375rem, 1.8dvh, 1.0625rem)',
+  fontSize: '0.9375rem',
   color: ROUTE_COLORS.ink,
   backgroundColor: ROUTE_COLORS.white,
   border: `0.125rem solid ${ROUTE_COLORS.fieldBorder}`,
   borderRadius: '0.875rem',
-  height: 'clamp(2.75rem, 6dvh, 3.5rem)',
+  height: '2.75rem',          // fixed 44px
+  flexShrink: 0,
   padding: '0 1rem',
   outline: 'none',
   width: '100%',
@@ -192,10 +201,6 @@ export const RLInput = styled('input')({
   },
   '&[type="password"]': {
     paddingRight: '5.25rem',
-  },
-  '@media (max-height: 40rem)': {
-    height: '2.75rem',
-    fontSize: '0.875rem',
   },
 });
 
@@ -496,13 +501,13 @@ export const tabGroup: SxProps<Theme> = {
 };
 
 export const tabBtnActive: SxProps<Theme> = {
-  height: 'clamp(2.5rem, 5.2dvh, 2.875rem)',
+  height: '2.5rem',
   border: 0,
   borderRadius: '0.6875rem',
   cursor: 'pointer',
   fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
   fontWeight: 700,
-  fontSize: 'clamp(0.8125rem, 1.4dvh, 0.9375rem)',
+  fontSize: '0.875rem',
   color: ROUTE_COLORS.ink,
   bgcolor: ROUTE_COLORS.white,
   boxShadow: '0 0.0625rem 0.25rem rgba(11, 14, 11, 0.1)',
@@ -510,13 +515,13 @@ export const tabBtnActive: SxProps<Theme> = {
 };
 
 export const tabBtnInactive: SxProps<Theme> = {
-  height: 'clamp(2.5rem, 5.2dvh, 2.875rem)',
+  height: '2.5rem',
   border: 0,
   borderRadius: '0.6875rem',
   cursor: 'pointer',
   fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
   fontWeight: 700,
-  fontSize: 'clamp(0.8125rem, 1.4dvh, 0.9375rem)',
+  fontSize: '0.875rem',
   color: ROUTE_COLORS.ink,
   bgcolor: 'transparent',
   transition: 'background 0.2s ease, color 0.2s ease',
@@ -532,7 +537,8 @@ export const googleBtn: SxProps<Theme> = {
   gap: '0.625rem',
   width: '100%',
   boxSizing: 'border-box',
-  height: 'clamp(2.75rem, 6dvh, 3.375rem)',
+  height: '2.75rem',          // fixed 44px — never shrinks, never clips
+  flexShrink: 0,              // never let flexbox compress this row
   borderRadius: '0.875rem',
   border: `0.125rem solid ${ROUTE_COLORS.fieldBorder}`,
   bgcolor: ROUTE_COLORS.white,
@@ -540,16 +546,12 @@ export const googleBtn: SxProps<Theme> = {
   color: ROUTE_COLORS.ink,
   fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
   fontWeight: 600,
-  fontSize: 'clamp(0.875rem, 1.6dvh, 1rem)',
+  fontSize: '0.9375rem',
   transition: 'transform 0.15s ease, box-shadow 0.2s ease',
   userSelect: 'none',
   overflow: 'hidden',
   '&:hover': { transform: 'translateY(-0.0625rem)' },
   '&:active': { transform: 'scale(0.99)' },
-  '@media (max-height: 40rem)': {
-    height: '2.75rem',
-    fontSize: '0.875rem',
-  },
 };
 
 export const googleIframeOverlay: SxProps<Theme> = {
@@ -680,7 +682,8 @@ export const submitBtn: SxProps<Theme> = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: '0.5rem',
-  height: 'clamp(2.75rem, 6.5dvh, 3.625rem)',
+  height: '2.875rem',         // fixed height — same as Google button area
+  flexShrink: 0,
   borderRadius: '1rem',
   border: 0,
   cursor: 'pointer',
@@ -688,17 +691,13 @@ export const submitBtn: SxProps<Theme> = {
   color: ROUTE_COLORS.ink,
   fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
   fontWeight: 800,
-  fontSize: 'clamp(0.875rem, 1.7dvh, 1.0625rem)',
+  fontSize: '1rem',
   boxShadow: '0 0.5rem 1.5rem rgba(120, 180, 0, 0.35)',
   transition: 'transform 0.15s ease, box-shadow 0.2s ease',
   width: '100%',
   '&:hover': { transform: 'translateY(-0.0625rem)' },
   '&:active': { transform: 'scale(0.99)' },
   '&:disabled': { opacity: 0.6, cursor: 'not-allowed', transform: 'none' },
-  '@media (max-height: 40rem)': {
-    height: '2.75rem',
-    fontSize: '0.875rem',
-  },
 };
 
 export const resetLink: SxProps<Theme> = {
@@ -970,17 +969,13 @@ export const resendLink: SxProps<Theme> = {
 // ─── Phone Layout Styles ──────────────────────────────────────────────────────
 
 export const phoneRoot: SxProps<Theme> = {
-  height: '100dvh',
+  minHeight: '100dvh',
   width: '100vw',
-  overflow: 'hidden',
   display: 'flex',
   flexDirection: 'column',
   bgcolor: ROUTE_COLORS.phoneBg,
   color: ROUTE_COLORS.ink,
   fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-  '@media (max-width: 20rem), (max-height: 28rem)': {
-    overflowY: 'auto',
-  },
 };
 
 export const phoneMapHeader: SxProps<Theme> = {
@@ -989,7 +984,9 @@ export const phoneMapHeader: SxProps<Theme> = {
   flex: 'none',
   overflow: 'hidden',
   bgcolor: ROUTE_COLORS.phoneBg,
+  '@media (max-height: 52rem)': { height: '11rem' },
   '@media (max-height: 47.5rem)': { height: '9rem' },
+  '@media (max-height: 43rem)': { height: '7rem' },
   '@media (max-height: 40rem)': { height: '6rem' },
 };
 
@@ -1061,13 +1058,12 @@ export const phoneRewireBadgeLit: SxProps<Theme> = {
 
 export const phoneCard: SxProps<Theme> = {
   flex: '1 1 auto',
-  minHeight: 0,
-  overflow: 'hidden',
+  overflow: 'visible',
   bgcolor: ROUTE_COLORS.pageBg,
   borderRadius: '1.5rem 1.5rem 0 0',
   marginTop: '-1.25rem',
   position: 'relative',
-  padding: 'clamp(0.75rem, 2dvh, 1.25rem) 1.25rem 1rem',
+  padding: 'clamp(0.75rem, 2dvh, 1.25rem) 1.25rem 1.5rem',
   display: 'flex',
   flexDirection: 'column',
   gap: 'clamp(0.5rem, 1.4dvh, 0.875rem)',
@@ -1075,10 +1071,7 @@ export const phoneCard: SxProps<Theme> = {
   boxSizing: 'border-box',
   zIndex: 3,
   '@media (max-height: 40rem)': {
-    padding: '0.5rem 1rem',
+    padding: '0.5rem 1rem 1rem',
     gap: '0.25rem',
-  },
-  '@media (max-width: 20rem), (max-height: 28rem)': {
-    overflowY: 'auto',
   },
 };
