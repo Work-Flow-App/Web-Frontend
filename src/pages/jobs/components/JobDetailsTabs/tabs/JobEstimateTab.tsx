@@ -441,6 +441,7 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
         <CreateInvoiceModal
           estimateId={estimate!.id!}
           lineItems={invoiceLineItems}
+          job={job}
           onSuccess={() => { resetGlobalModalOuterProps(); setSelectedIds(new Set()); fetchEstimate(); }}
         />
       ),

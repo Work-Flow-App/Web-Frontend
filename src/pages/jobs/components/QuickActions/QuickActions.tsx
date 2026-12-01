@@ -8,13 +8,16 @@ import { useGlobalModalOuterContext, ModalSizes } from '../../../../components/U
 import { CreateEstimateDocumentModal } from '../JobDetailsTabs/tabs/CreateEstimateDocumentModal';
 import { CreateInvoiceModal } from '../JobDetailsTabs/tabs/CreateInvoiceModal';
 import { EstimateLineItemResponseStatusEnum } from '../../../../services/api';
+import type { JobResponse } from '../../../../services/api';
+import { isApproved } from '../JobDetailsTabs/tabs/invoiceRules';
 import * as S from './QuickActions.styles';
 
 interface QuickActionsProps {
-  jobId: number;
+  job: JobResponse;
 }
 
-export const QuickActions: React.FC<QuickActionsProps> = ({ jobId }) => {
+export const QuickActions: React.FC<QuickActionsProps> = ({ job }) => {
+  const jobId = job.id!;
   const { showError } = useSnackbar();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   
@@ -68,17 +71,11 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ jobId }) => {
     const estimate = await fetchEstimateData();
     setLoadingInvoice(false);
 
-    if (!estimate || !estimate.lineItems || estimate.lineItems.length === 0) {
-      showError('No item available');
-      return;
-    }
+    // Only approved items can be invoiced (invoiced items are never approved).
+    const approvedItems = (estimate?.lineItems ?? []).filter(isApproved);
 
-    const uninvoicedItems = estimate.lineItems.filter(
-      (li) => li.status !== EstimateLineItemResponseStatusEnum.Invoiced
-    );
-
-    if (uninvoicedItems.length === 0) {
-      showError('No item available');
+    if (!estimate || approvedItems.length === 0) {
+      showError('No approved items to invoice. Approve line items in the Estimate tab first.');
       return;
     }
 
@@ -89,7 +86,8 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ jobId }) => {
       children: (
         <CreateInvoiceModal
           estimateId={estimate.id!}
-          lineItems={uninvoicedItems}
+          lineItems={approvedItems}
+          job={job}
           onSuccess={() => resetGlobalModalOuterProps()}
         />
       ),
@@ -113,7 +111,7 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ jobId }) => {
             {loadingInvoice ? <CircularProgress size={20} color="inherit" /> : <ReceiptLongOutlinedIcon />}
           </S.IconContainer>
           <S.ActionTitle>Create invoice</S.ActionTitle>
-          <S.ActionSubtitle>From all available items</S.ActionSubtitle>
+          <S.ActionSubtitle>From all approved items</S.ActionSubtitle>
         </S.ActionCard>
       </S.ActionsGrid>
     </S.QuickActionsContainer>

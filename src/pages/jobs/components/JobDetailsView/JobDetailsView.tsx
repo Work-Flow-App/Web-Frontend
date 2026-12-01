@@ -269,7 +269,7 @@ export const JobDetailsView: React.FC = () => {
                 <AdditionalInformationSection job={job} />
 
                 {/* Quick Actions */}
-                <QuickActions jobId={job.id!} />
+                <QuickActions job={job} />
               </>
             )}
           </S.MainContentPanel>
