@@ -8,7 +8,7 @@ import { SetupForm } from '../SetupForm';
 import { customerService, type CustomerResponse } from '../../../../services/api';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { useFetch } from '../../../../hooks';
+import { useCustomers } from '../../../../hooks/queries/useCustomers';
 import { columns, type CustomerTableRow } from './DataColumn';
 
 export const PageList: React.FC = () => {
@@ -18,13 +18,15 @@ export const PageList: React.FC = () => {
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
 
-  const { data: rawCustomers, loading, refetch: fetchCustomers } = useFetch(
-    () => customerService.getAllCustomers(),
-    [],
-    { onError: (err) => showError(extractErrorMessage(err, 'Failed to load customers')) }
-  );
+  // TanStack Query hook: replaces useFetch
+  const { data: rawCustomers, isLoading: loading, refetch: fetchCustomers } = useCustomers();
 
   const customers = useMemo((): CustomerTableRow[] => {
+    // Debug: See what data structure we're getting
+    console.log('[DEBUG] rawCustomers type:', typeof rawCustomers);
+    console.log('[DEBUG] rawCustomers is Array?', Array.isArray(rawCustomers));
+    console.log('[DEBUG] rawCustomers:', rawCustomers);
+
     const customersData = Array.isArray(rawCustomers) ? rawCustomers : [];
     return customersData.map((customer: CustomerResponse) => {
       const addr = customer.address;
