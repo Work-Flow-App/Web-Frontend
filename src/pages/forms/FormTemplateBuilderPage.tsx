@@ -39,6 +39,7 @@ import {
   formService,
   FORM_FIELD_ROLE_TARGET_OPTIONS,
   FormFieldDtoRoleTargetEnum,
+  FormFieldDtoTypeEnum,
 } from '../../services/api';
 import type { FormTemplateRequest } from '../../services/api';
 import { FieldForm, type BuilderField } from './components/FieldForm';
