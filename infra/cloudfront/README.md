@@ -5,6 +5,7 @@ The app is served from S3 through CloudFront: `dev.workfloow.app` (distribution 
 | File | What it is |
 |---|---|
 | `spa-routing.js` | CloudFront Function. It serves `index.html` for the app's routes and passes every other path to S3. |
+| `publish-function.sh` | Publishes `spa-routing.js` to a CloudFront function when it has changed. The deploy workflows run it. |
 | `security-headers.json` | The full set of response headers we want, including a CSP and Permissions-Policy. Both distributions are on CloudFront's Free plan, which only allows AWS's managed headers policies, so these values are not applied yet (see step 4). |
 
 ## Why
@@ -45,4 +46,10 @@ Right after a save, some edge locations can briefly serve the previous configura
 
 ## When routes change
 
-`spa-routing.test.ts` fails if `ROUTES` in `spa-routing.js` no longer matches the routes in `src/App.tsx`. After updating the file, paste it into both CloudFront functions and publish again. Until then the new route still works, but returns a 404 status.
+`spa-routing.test.ts` fails if `ROUTES` in `spa-routing.js` no longer matches the routes in `src/App.tsx`, and the deploy workflows stop at the unit tests until it does. Once it matches, the next deploy publishes it.
+
+`deploy-dev.yml` and `deploy-prod.yml` run `publish-function.sh` with `workfloow-dev-spa-routing` or `workfloow-prod-spa-routing`, before the S3 upload. It does nothing when the live function already has the same code. When the code has changed, it tests the new code in CloudFront (an app route must become `/index.html`, an unknown path must pass through) and only then publishes. If any step fails, the deploy stops before the site changes.
+
+The deploy roles (`github-actions-dev-role`, `github-actions-prod-role`) have an inline policy, `publish-spa-routing-function`, that allows `cloudfront:GetFunction`, `DescribeFunction`, `UpdateFunction`, `TestFunction` and `PublishFunction` on their own function only.
+
+To publish by hand, with AWS credentials: `bash infra/cloudfront/publish-function.sh workfloow-dev-spa-routing`. Add `FORCE=1` to publish even when nothing changed.

@@ -107,6 +107,11 @@ jobs:
           role-to-assume: ${{ secrets.PROD_AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # Before the upload: if this fails, the site is left as it was.
+      # Does nothing unless infra/cloudfront/spa-routing.js changed.
+      - name: Publish CloudFront routing function
+        run: bash infra/cloudfront/publish-function.sh workfloow-prod-spa-routing
+
       - name: Deploy to S3
         run: aws s3 sync dist/ s3://${{ env.S3_BUCKET }} --delete
 
