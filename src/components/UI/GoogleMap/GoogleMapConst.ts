@@ -20,31 +20,52 @@ export const DIRECTIONS_POLYLINE_OPTIONS = {
   strokeOpacity: 0.85,
 };
 
+// The renderer's own start/end markers use the deprecated google.maps.Marker, so
+// GoogleMap draws them as advanced markers instead.
 export const DIRECTIONS_RENDERER_OPTIONS = {
-  suppressMarkers: false,
+  suppressMarkers: true,
   polylineOptions: DIRECTIONS_POLYLINE_OPTIONS,
 };
+
+export const ROUTE_ENDPOINT_PIN: MarkerPin = { color: DIRECTIONS_POLYLINE_OPTIONS.strokeColor, scale: 1.7 };
 
 export const MAP_CONTAINER_STYLE = {
   width: '100%',
   height: '100%',
 };
 
-export const getMarkerIcon = (
+/** A map pin's fill colour and size (1 = the 24-unit pin path at 1px per unit). */
+export interface MarkerPin {
+  color: string;
+  scale: number;
+}
+
+/** Teardrop pin, 24×24 units, with its tip at (12, 22). */
+export const PIN_PATH = 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z';
+
+/** Pin for a job or worker marker; undefined means Google's default pin. */
+export const getMarkerPin = (
   jobStatus: string | undefined,
   isInProgress: boolean,
   isWorker: boolean = false
-): google.maps.Symbol | undefined => {
+): MarkerPin | undefined => {
   if (!jobStatus && !isWorker) return undefined;
   return {
-    path: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z',
-    fillColor: jobStatus ? (STATUS_COLORS[jobStatus] ?? '#9e9e9e') : WORKER_MARKER_COLOR,
-    fillOpacity: 1,
-    strokeColor: '#ffffff',
-    strokeWeight: 1.5,
+    color: jobStatus ? (STATUS_COLORS[jobStatus] ?? '#9e9e9e') : WORKER_MARKER_COLOR,
     scale: isInProgress ? 2.2 : 1.7,
-    anchor: new google.maps.Point(12, 22),
   };
+};
+
+/** What to tell the user when Google can't route; `status` is a google.maps.DirectionsStatus. */
+export const getDirectionsErrorMessage = (status: string): string => {
+  switch (status) {
+    case 'ZERO_RESULTS':
+      return 'No driving route from your current location to this job.';
+    case 'NOT_FOUND':
+      return "Couldn't find your location or the job's address on the map.";
+    default:
+      return 'Could not calculate route. Please try again.';
+  }
 };
 
 export const getGeolocationErrorMessage = (err: GeolocationPositionError): string => {
