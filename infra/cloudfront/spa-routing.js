@@ -7,6 +7,10 @@
 // ROUTES must list every path in src/App.tsx; spa-routing.test.ts fails when
 // they drift apart. A route missing here still renders (the error page is the
 // app), but with a 404 status.
+//
+// No regular expressions: CloudFront caps regex work per request, and testing
+// an unknown path against every route as a regex exceeds it ("Regex execute
+// instruction limit exceeded"). Routes are compared segment by segment instead.
 
 var ROUTES = [
   '/',
@@ -62,13 +66,24 @@ var ROUTES = [
   '/worker/forms/:formId',
 ];
 
-var ROUTE_PATTERNS = ROUTES.map(function (route) {
-  return new RegExp('^' + route.replace(/:[A-Za-z]+/g, '[^/]+') + '$');
-});
+// A ":param" segment matches any non-empty segment; others must be equal.
+function routeMatches(route, segments) {
+  var parts = route.split('/');
+  if (parts.length !== segments.length) return false;
+  for (var i = 1; i < parts.length; i++) {
+    if (parts[i].charAt(0) === ':') {
+      if (segments[i] === '') return false;
+    } else if (parts[i] !== segments[i]) {
+      return false;
+    }
+  }
+  return true;
+}
 
 function isAppRoute(path) {
-  for (var i = 0; i < ROUTE_PATTERNS.length; i++) {
-    if (ROUTE_PATTERNS[i].test(path)) return true;
+  var segments = path.split('/');
+  for (var i = 0; i < ROUTES.length; i++) {
+    if (routeMatches(ROUTES[i], segments)) return true;
   }
   return false;
 }
@@ -76,7 +91,10 @@ function isAppRoute(path) {
 function handler(event) {
   var request = event.request;
   // React Router treats /login/ as /login.
-  var path = request.uri.length > 1 ? request.uri.replace(/\/+$/, '') : request.uri;
+  var path = request.uri;
+  while (path.length > 1 && path.charAt(path.length - 1) === '/') {
+    path = path.slice(0, -1);
+  }
   if (isAppRoute(path)) {
     request.uri = '/index.html';
   }

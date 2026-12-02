@@ -31,7 +31,18 @@ describe('spa-routing CloudFront function', () => {
 
   it('serves index.html for app routes with a trailing slash', () => {
     expect(servedUri('/login/')).toBe('/index.html');
+    expect(servedUri('/login//')).toBe('/index.html');
     expect(servedUri('/company/jobs/68/details/')).toBe('/index.html');
+  });
+
+  it('needs a value for every route parameter', () => {
+    expect(servedUri('/public/company/abc/my-company')).toBe('/index.html');
+    expect(servedUri('/company/jobs//details')).toBe('/company/jobs//details');
+  });
+
+  it('uses no regular expressions, which CloudFront limits per request', () => {
+    const codeWithoutComments = code.replace(/^\s*\/\/.*$/gm, '');
+    expect(codeWithoutComments).not.toMatch(/RegExp|\.test\(|\.match\(|\.replace\(|\.search\(|\/[^/\s*]+\/[gimsuy]*[,);]/);
   });
 
   it('passes files through to S3, so a missing one is a 404', () => {
