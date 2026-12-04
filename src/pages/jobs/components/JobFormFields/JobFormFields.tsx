@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import LocationMapField from './LocationMapField';
 import CustomAddressField from './CustomAddressField';
 import { isAddressField } from '../../../../utils/customAddressField';
+import { isPhoneField } from '../../../../utils/customPhoneField';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { JobFormSchema } from '../../schema/JobFormSchema';
 import { useSchema } from '../../../../utils/validation';
@@ -245,6 +246,18 @@ export const JobFormFields: React.FC<JobFormFieldsProps> = ({ isEditMode = false
 
     if (isAddressField(field)) {
       return <CustomAddressField fieldId={field.id!} />;
+    }
+
+    if (isPhoneField(field)) {
+      return (
+        <Input
+          type="tel"
+          inputProps={{ inputMode: 'tel' }}
+          name={fieldName}
+          placeholder={`Enter ${field.label}`}
+          hideErrorMessage={false}
+        />
+      );
     }
 
     switch (field.jobFieldType) {

@@ -15,6 +15,7 @@ import { extractErrorMessage } from '../../../../../utils/errorHandler';
 import type { WizardData } from '../AddJobWizard';
 import CustomAddressField from '../../JobFormFields/CustomAddressField';
 import { isAddressField, parseAddressFieldValue } from '../../../../../utils/customAddressField';
+import { isPhoneField } from '../../../../../utils/customPhoneField';
 
 interface Step4Props {
   wizardData: WizardData;
@@ -111,6 +112,18 @@ export const Step4CustomFields: React.FC<Step4Props> = ({ wizardData, onSuccess,
 
     if (isAddressField(field)) {
       return <CustomAddressField fieldId={field.id!} error={fieldError?.message} />;
+    }
+
+    if (isPhoneField(field)) {
+      return (
+        <Input
+          type="tel"
+          inputProps={{ inputMode: 'tel' }}
+          name={fieldName}
+          placeholder={`Enter ${field.label}`}
+          hideErrorMessage={false}
+        />
+      );
     }
 
     switch (field.jobFieldType) {
