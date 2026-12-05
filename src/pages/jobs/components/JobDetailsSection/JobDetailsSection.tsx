@@ -43,6 +43,7 @@ import {
   formatAddressFieldValue,
   rebuildFieldValuesForResend,
 } from '../../../../utils/customAddressField';
+import { isPhoneField } from '../../../../utils/customPhoneField';
 import * as S from './JobDetailsSection.styles';
 
 interface JobDetailsSectionProps {
@@ -262,11 +263,9 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
   };
 
   useEffect(() => {
-    assetService.getAllAssets(0, 200, false, true)
-      .then((res) => {
-        const content = res.data.content ?? (res.data as unknown as AssetResponse[]);
-        setAllAssets(Array.isArray(content) ? content : []);
-      })
+    assetService
+      .getAllAssetPages({ available: true })
+      .then((res) => setAllAssets(res.data))
       .catch(() => setAllAssets([]));
   }, []);
 
@@ -760,11 +759,18 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
       // input silently strips leading zeros as you type (e.g. phone numbers like
       // "07598655422" lose the leading 0), since it treats the value as a real number.
       const isNumberField = field.jobFieldType === 'NUMBER';
+      const isPhone = isPhoneField(field);
       return (
         <OutlinedInput
           size="small"
-          type={field.jobFieldType === 'DATE' ? 'date' : 'text'}
-          inputProps={isNumberField ? { inputMode: 'numeric', pattern: '[0-9.\\-]*' } : undefined}
+          type={field.jobFieldType === 'DATE' ? 'date' : isPhone ? 'tel' : 'text'}
+          inputProps={
+            isNumberField
+              ? { inputMode: 'numeric', pattern: '[0-9.\\-]*' }
+              : isPhone
+                ? { inputMode: 'tel' }
+                : undefined
+          }
           value={editValue}
           onChange={(e) => {
             const next = isNumberField ? e.target.value.replace(/[^0-9.-]/g, '') : e.target.value;

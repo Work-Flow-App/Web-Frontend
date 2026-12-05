@@ -2,6 +2,7 @@ import React from 'react';
 import type { JobResponse, JobTemplateFieldResponse } from '../../../../../services/api';
 import { extractFieldValue } from '../../../../../utils/fieldValueHelper';
 import { isAddressField, formatAddressFieldValue } from '../../../../../utils/customAddressField';
+import { isPhoneField } from '../../../../../utils/customPhoneField';
 import * as S from '../../../JobDetailsPage.styles';
 
 interface JobCustomFieldsTabProps {
@@ -45,10 +46,11 @@ export const JobCustomFieldsTab: React.FC<JobCustomFieldsTabProps> = ({ job, tem
                       {requiredFields.map(([key, fieldValueResponse]) => {
                         const fieldDef = fieldDefinitionMap.get(key);
                         const isAddress = isAddressField(fieldDef);
+                        const isPhone = isPhoneField(fieldDef);
                         const value = isAddress ? formatAddressFieldValue(fieldValueResponse) : extractFieldValue(fieldValueResponse);
 
                         const label = fieldDef?.label || key;
-                        const fieldType = isAddress ? 'ADDRESS' : fieldDef?.jobFieldType || 'TEXT';
+                        const fieldType = isAddress ? 'ADDRESS' : isPhone ? 'PHONE' : fieldDef?.jobFieldType || 'TEXT';
 
                         return (
                           <S.DetailRow key={key}>
@@ -73,10 +75,11 @@ export const JobCustomFieldsTab: React.FC<JobCustomFieldsTabProps> = ({ job, tem
                       {optionalFields.map(([key, fieldValueResponse]) => {
                         const fieldDef = fieldDefinitionMap.get(key);
                         const isAddress = isAddressField(fieldDef);
+                        const isPhone = isPhoneField(fieldDef);
                         const value = isAddress ? formatAddressFieldValue(fieldValueResponse) : extractFieldValue(fieldValueResponse);
 
                         const label = fieldDef?.label || key;
-                        const fieldType = isAddress ? 'ADDRESS' : fieldDef?.jobFieldType || 'TEXT';
+                        const fieldType = isAddress ? 'ADDRESS' : isPhone ? 'PHONE' : fieldDef?.jobFieldType || 'TEXT';
 
                         return (
                           <S.DetailRow key={key}>

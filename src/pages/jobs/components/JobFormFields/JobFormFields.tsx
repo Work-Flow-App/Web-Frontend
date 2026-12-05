@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import LocationMapField from './LocationMapField';
 import CustomAddressField from './CustomAddressField';
 import { isAddressField } from '../../../../utils/customAddressField';
+import { isPhoneField } from '../../../../utils/customPhoneField';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { JobFormSchema } from '../../schema/JobFormSchema';
 import { useSchema } from '../../../../utils/validation';
@@ -102,9 +103,7 @@ export const JobFormFields: React.FC<JobFormFieldsProps> = ({ isEditMode = false
       try {
         setLoadingAssets(true);
         // Fetch all non-archived assets so currently assigned ones also appear in edit mode
-        const response = await assetService.getAllAssets(0, 200, false);
-        const assetsData = response.data.content || [];
-        const nonArchivedAssets = assetsData.filter((asset: AssetResponse) => asset.archived !== true);
+        const { data: nonArchivedAssets } = await assetService.getAllAssetPages();
         setAssets(nonArchivedAssets);
       } catch (error) {
         console.error('Error fetching assets:', error);
@@ -247,6 +246,18 @@ export const JobFormFields: React.FC<JobFormFieldsProps> = ({ isEditMode = false
 
     if (isAddressField(field)) {
       return <CustomAddressField fieldId={field.id!} />;
+    }
+
+    if (isPhoneField(field)) {
+      return (
+        <Input
+          type="tel"
+          inputProps={{ inputMode: 'tel' }}
+          name={fieldName}
+          placeholder={`Enter ${field.label}`}
+          hideErrorMessage={false}
+        />
+      );
     }
 
     switch (field.jobFieldType) {

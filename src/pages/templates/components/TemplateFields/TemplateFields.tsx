@@ -8,7 +8,9 @@ import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { fieldColumns, type FieldTableRow } from './FieldsDataColumn';
 import { FieldForm } from '../FieldForm/FieldForm';
+import { FieldType } from '../../../../enums';
 import { isAddressField } from '../../../../utils/customAddressField';
+import { isPhoneField } from '../../../../utils/customPhoneField';
 
 interface TemplateFieldsProps {
   templateId: number;
@@ -39,10 +41,14 @@ export const TemplateFields = forwardRef<TemplateFieldsRef, TemplateFieldsProps>
         templateId: field.templateId,
         name: field.name || '',
         label: field.label || '',
-        jobFieldType: isAddressField(field) ? 'ADDRESS' : field.jobFieldType || 'TEXT',
+        jobFieldType: isAddressField(field)
+          ? FieldType.ADDRESS
+          : isPhoneField(field)
+            ? FieldType.PHONE
+            : field.jobFieldType || FieldType.TEXT,
         required: field.required || false,
-        // Don't leak the internal ADDRESS_FIELD_MARKER sentinel into the Options column.
-        options: isAddressField(field) ? undefined : field.options,
+        // Don't leak internal virtual-type markers into the Options column.
+        options: isAddressField(field) || isPhoneField(field) ? undefined : field.options,
         orderIndex: field.orderIndex,
       }));
 
