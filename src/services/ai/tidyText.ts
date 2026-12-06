@@ -1,6 +1,9 @@
-import { getGroqClient, groqErrorMessage, isGroqAvailable } from './groqClient';
+import { generateJson, isGeminiAvailable } from './geminiClient';
 
-export const isTidyTextAvailable = isGroqAvailable;
+export const isTidyTextAvailable = isGeminiAvailable;
+
+// The fastest model, with as little thinking as it allows: tidying text needs no reasoning.
+const MODEL = 'gemini-3.5-flash-lite';
 
 const SYSTEM_PROMPT = `You tidy up comments dictated into Workfloow, a job management app for property repair and restoration work in the UK. The text comes from speech recognition, so it may lack punctuation, contain filler words, or have misheard words.
 
@@ -31,34 +34,21 @@ export interface TidyTextOptions {
  * Rejects with an Error whose message can be shown to the user, or with the abort error if `signal` aborts.
  */
 export async function tidyText(text: string, { context, signal }: TidyTextOptions = {}): Promise<string> {
-  if (!isGroqAvailable) throw new Error('AI tidy-up is not available.');
-  const { client, GroqSdk } = await getGroqClient();
+  if (!isTidyTextAvailable) throw new Error('AI tidy-up is not available.');
 
-  let content: string | null | undefined;
-  try {
-    const completion = await client.chat.completions.create(
-      {
-        model: 'openai/gpt-oss-120b',
-        reasoning_effort: 'low',
-        include_reasoning: false,
-        max_completion_tokens: 4096,
-        response_format: { type: 'json_schema', json_schema: { name: 'tidied_comment', schema: RESPONSE_SCHEMA } },
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: `${context ? `Job step: ${context}\n\n` : ''}<comment>\n${text}\n</comment>` },
-        ],
-      },
-      { signal }
-    );
-    content = completion.choices[0]?.message.content;
-  } catch (error) {
-    if (error instanceof GroqSdk.APIUserAbortError) throw error;
-    console.error('Error tidying text:', error);
-    throw new Error(groqErrorMessage(error, GroqSdk, 'AI tidy-up failed. Your text is unchanged.'));
-  }
+  const content = await generateJson({
+    model: MODEL,
+    system: SYSTEM_PROMPT,
+    parts: [{ text: `${context ? `Job step: ${context}\n\n` : ''}<comment>\n${text}\n</comment>` }],
+    schema: RESPONSE_SCHEMA,
+    thinkingLevel: 'minimal',
+    maxOutputTokens: 4096,
+    failureMessage: 'AI tidy-up failed. Your text is unchanged.',
+    signal,
+  });
 
   try {
-    const { tidied } = JSON.parse(content ?? '') as { tidied?: unknown };
+    const { tidied } = JSON.parse(content) as { tidied?: unknown };
     if (typeof tidied === 'string' && tidied.trim()) return tidied.trim();
   } catch {
     // Fall through to the error below.
