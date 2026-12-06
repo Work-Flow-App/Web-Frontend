@@ -1,0 +1,38 @@
+{
+  "Name": "workfloow-ENV-security-headers",
+  "Comment": "Web app response headers (infra/cloudfront/security-headers.json)",
+  "SecurityHeadersConfig": {
+    "StrictTransportSecurity": {
+      "Override": true,
+      "AccessControlMaxAgeSec": 31536000,
+      "IncludeSubdomains": true,
+      "Preload": false
+    },
+    "ContentTypeOptions": { "Override": true },
+    "FrameOptions": { "Override": true, "FrameOption": "DENY" },
+    "ReferrerPolicy": { "Override": true, "ReferrerPolicy": "strict-origin-when-cross-origin" },
+    "ContentSecurityPolicy": {
+      "Override": true,
+      "ContentSecurityPolicy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+    }
+  },
+  "CustomHeadersConfig": {
+    "Quantity": 2,
+    "Items": [
+      {
+        "Header": "Permissions-Policy",
+        "Value": "camera=(), microphone=(self), geolocation=(self), usb=(), browsing-topics=()",
+        "Override": true
+      },
+      {
+        "Header": "Content-Security-Policy-Report-Only",
+        "Value": "default-src 'self'; script-src 'self' https://cdn.firstpromoter.com https://accounts.google.com https://maps.googleapis.com https://*.paddle.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://__API_ORIGIN__ wss://__API_ORIGIN__ https://*.amazonaws.com https://*.googleapis.com https://accounts.google.com https://*.paddle.com https://api.tomtom.com https://nominatim.openstreetmap.org https://*.firstpromoter.com; frame-src https://accounts.google.com https://*.paddle.com; worker-src 'self' blob:; form-action 'self'; base-uri 'self'; object-src 'none'",
+        "Override": true
+      }
+    ]
+  },
+  "RemoveHeadersConfig": {
+    "Quantity": 2,
+    "Items": [{ "Header": "Server" }, { "Header": "x-amz-server-side-encryption" }]
+  }
+}

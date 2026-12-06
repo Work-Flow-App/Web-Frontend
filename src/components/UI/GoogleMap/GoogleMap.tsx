@@ -1,10 +1,11 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { useJsApiLoader, GoogleMap as GoogleMapComponent, Marker, InfoWindow, DirectionsRenderer } from '@react-google-maps/api';
+import { useJsApiLoader, GoogleMap as GoogleMapComponent, InfoWindow, DirectionsRenderer } from '@react-google-maps/api';
 import { CircularProgress, Alert, AlertTitle } from '@mui/material';
 import DirectionsIcon from '@mui/icons-material/Directions';
 import CloseIcon from '@mui/icons-material/Close';
 import { GOOGLE_MAPS_CONFIG, isGoogleMapsConfigured } from '../../../config/googleMaps';
 import PlacesAutocomplete from './PlacesAutocomplete';
+import { AdvancedMarker } from './AdvancedMarker';
 import AddressReviewDialog from './AddressReviewDialog';
 import type { GoogleMapProps, PlaceDetails } from './GoogleMap.types';
 import {
@@ -45,7 +46,9 @@ import {
   STATUS_COLORS,
   DIRECTIONS_RENDERER_OPTIONS,
   MAP_CONTAINER_STYLE,
-  getMarkerIcon,
+  ROUTE_ENDPOINT_PIN,
+  getMarkerPin,
+  getDirectionsErrorMessage,
   getGeolocationErrorMessage,
 } from './GoogleMapConst';
 import { reverseGeocode, isSameLocation } from '../../../utils/googleGeocoding';
@@ -86,6 +89,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
   const [manualAddressHint, setManualAddressHint] = useState<string | null>(null);
   const [pendingReviewPlace, setPendingReviewPlace] = useState<PlaceDetails | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const routeLeg = directionsResult?.routes[0]?.legs[0];
 
   const allMarkers = useMemo(() => {
     const list = [...markers];
@@ -153,7 +157,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
               }
               setSelectedMarker(null);
             } else {
-              setDirectionsError('Could not calculate route. Please try again.');
+              setDirectionsError(getDirectionsErrorMessage(status));
             }
           }
         );
@@ -308,10 +312,11 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
               const jobStatus = marker.jobLocationData?.status;
               const isInProgress = jobStatus === 'IN_PROGRESS';
               return (
-                <Marker
+                <AdvancedMarker
                   key={`${marker.location.lat}-${marker.location.lng}-${index}`}
                   position={marker.location}
-                  icon={getMarkerIcon(jobStatus, isInProgress, !!marker.workerData)}
+                  pin={getMarkerPin(jobStatus, isInProgress, !!marker.workerData)}
+                  title={marker.name || marker.address}
                   onClick={() => setSelectedMarker(marker)}
                 />
               );
@@ -322,6 +327,12 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
                 directions={directionsResult}
                 options={DIRECTIONS_RENDERER_OPTIONS}
               />
+            )}
+            {routeLeg && (
+              <>
+                <AdvancedMarker position={routeLeg.start_location.toJSON()} pin={ROUTE_ENDPOINT_PIN} label="A" title={routeLeg.start_address} />
+                <AdvancedMarker position={routeLeg.end_location.toJSON()} pin={ROUTE_ENDPOINT_PIN} label="B" title={routeLeg.end_address} />
+              </>
             )}
 
             {selectedMarker && (

@@ -62,8 +62,9 @@ const focusAtEnd = (el: HTMLTextAreaElement | null) => {
 };
 
 /**
- * Bottom sheet for entering text by voice, with a keyboard fallback.
- * Opens listening straight away; browsers without speech recognition (e.g. Firefox) get keyboard only.
+ * Bottom sheet for entering text by keyboard or voice.
+ * Opens on the text box; the microphone is only requested once the user taps the mic, so opening
+ * never triggers a permission prompt. Browsers without speech recognition (e.g. Firefox) get keyboard only.
  * The draft survives closing the sheet and is cleared once onSubmit resolves true.
  */
 export const VoiceInputSheet: React.FC<VoiceInputSheetProps> = ({
@@ -78,7 +79,7 @@ export const VoiceInputSheet: React.FC<VoiceInputSheetProps> = ({
   onTidy,
 }) => {
   const [draft, setDraft] = useState('');
-  const [mode, setMode] = useState<InputMode>('voice');
+  const [mode, setMode] = useState<InputMode>('keyboard');
   const [elapsed, setElapsed] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [tidying, setTidying] = useState(false);
@@ -122,9 +123,8 @@ export const VoiceInputSheet: React.FC<VoiceInputSheetProps> = ({
       setUndoDraft(null);
       setTidyError(null);
     }
-    const initialMode = isSupported ? 'voice' : 'keyboard';
-    setMode(initialMode);
-    if (initialMode === 'voice') startListening();
+    // Don't start listening here: that would ask for the microphone before the user has chosen voice.
+    setMode('keyboard');
   };
 
   const handleEntered = () => {

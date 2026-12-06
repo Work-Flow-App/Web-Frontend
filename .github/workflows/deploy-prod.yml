@@ -44,7 +44,7 @@ jobs:
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
           VITE_TOMTOM_API_KEY: ${{ secrets.VITE_TOMTOM_API_KEY }}
-          VITE_GROQ_API_KEY: ${{ secrets.VITE_GROQ_API_KEY }}
+          VITE_GEMINI_API_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
           VITE_PADDLE_TOKEN: ${{ secrets.PROD_VITE_PADDLE_TOKEN }}
           VITE_PADDLE_ENV: ${{ secrets.PROD_VITE_PADDLE_ENV }}
 
@@ -106,6 +106,11 @@ jobs:
         with:
           role-to-assume: ${{ secrets.PROD_AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+
+      # Before the upload: if this fails, the site is left as it was.
+      # Does nothing unless infra/cloudfront/spa-routing.js changed.
+      - name: Publish CloudFront routing function
+        run: bash infra/cloudfront/publish-function.sh workfloow-prod-spa-routing
 
       - name: Deploy to S3
         run: aws s3 sync dist/ s3://${{ env.S3_BUCKET }} --delete

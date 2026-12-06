@@ -40,6 +40,7 @@ import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { StepCommentsSection } from './StepCommentsSection';
 import { StepAttachmentsSection } from './StepAttachmentsSection';
 import { AddStepModal } from './AddStepModal';
+import { toWorkerIdSet } from './stepPayload';
 import * as SPage from '../../JobDetailsPage.styles';
 import * as S from './JobWorkflowStages.styles';
 
@@ -748,7 +749,7 @@ export const JobWorkflowStages: React.FC<JobWorkflowStagesProps> = ({ job, onSte
     if (!step.id || !jobWorkflow?.id) return;
     try {
       setUpdatingStep(step.id);
-      await jobWorkflowService.updateStep(jobWorkflow.id, step.id, { assignedWorkerIds: workerIds as any });
+      await jobWorkflowService.updateStep(jobWorkflow.id, step.id, { assignedWorkerIds: toWorkerIdSet(workerIds) });
       showSuccess('Assignment updated successfully');
       fetchJobWorkflow();
       onStepUpdate?.();
@@ -869,6 +870,8 @@ export const JobWorkflowStages: React.FC<JobWorkflowStagesProps> = ({ job, onSte
     } catch (error) {
       console.error('Error adding step:', error);
       showError('Failed to add step to job');
+      // Rethrow so AddStepModal stays open with the user's input.
+      throw error;
     }
   };
 
