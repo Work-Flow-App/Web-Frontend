@@ -7,6 +7,7 @@ import {
   workerJobWorkflowService,
   workflowService,
 } from './api';
+import { getAiStatus } from './ai/aiApi';
 
 /**
  * Shared query definitions. Components that need the same data must use the
@@ -90,6 +91,15 @@ export const queries = {
         const res = await workflowService.getAllWorkflows();
         return Array.isArray(res.data) ? res.data : [];
       },
+    }),
+
+  /** Whether AI features are on. Changes only when the backend is redeployed, so it's cached for the session. */
+  aiStatus: () =>
+    queryOptions({
+      queryKey: ['ai', 'status'],
+      queryFn: getAiStatus,
+      staleTime: Infinity,
+      retry: 1,
     }),
 
   myAssignedSteps: () =>

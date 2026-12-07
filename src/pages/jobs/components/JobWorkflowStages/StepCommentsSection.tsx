@@ -6,7 +6,7 @@ import type { StepCommentResponse } from '../../../../services/api';
 import { StepCommentCreateRequestTypeEnum } from '../../../../../workflow-api';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { useFormSubmit } from '../../../../hooks';
-import { tidyTextHandler } from '../../../../services/ai/tidyText';
+import { useTidyTextHandler } from '../../../../services/ai/useAi';
 import { Loader } from '../../../../components/UI/Loader/Loader';
 import { TextArea } from '../../../../components/UI/Forms/TextArea';
 import { VoiceInputSheet } from '../../../../components/UI/VoiceInputSheet';
@@ -34,6 +34,7 @@ const compactTextAreaStyles = {
 
 export const StepCommentsSection: React.FC<StepCommentsSectionProps> = ({ stepId, stepName, onUpdate }) => {
   const { showSuccess, showError } = useSnackbar();
+  const onTidy = useTidyTextHandler(stepId, 'company');
   const [comments, setComments] = useState<StepCommentResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
@@ -187,7 +188,7 @@ export const StepCommentsSection: React.FC<StepCommentsSectionProps> = ({ stepId
           placeholder="Add a comment..."
           submitLabel="Post Comment"
           onSubmit={handleAddComment}
-          onTidy={tidyTextHandler(stepName)}
+          onTidy={onTidy}
         />
       </S.NewCommentBox>
     </S.EventNoteBox>
