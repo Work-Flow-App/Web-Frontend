@@ -2,12 +2,29 @@ import React from 'react';
 import { useFormContext, useController } from 'react-hook-form';
 import { Box, Typography } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
+import TextFieldsIcon from '@mui/icons-material/TextFields';
+import PhoneIcon from '@mui/icons-material/Phone';
+import NumbersIcon from '@mui/icons-material/Numbers';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import ToggleOnIcon from '@mui/icons-material/ToggleOn';
+import ArrowDropDownCircleIcon from '@mui/icons-material/ArrowDropDownCircle';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { FieldFormSchema } from '../../schema/FieldFormSchema';
 import { useSchema } from '../../../../utils/validation';
 import { Input } from '../../../../components/UI/Forms/Input';
 import { Checkbox } from '../../../../components/UI/Forms/Checkbox';
 import { FormField } from '../../../../components/UI/FormComponents';
 import { FieldType, FIELD_TYPE_OPTIONS } from '../../../../enums';
+
+const FIELD_TYPE_ICONS: Record<FieldType, React.ReactElement> = {
+  [FieldType.TEXT]: <TextFieldsIcon fontSize="small" />,
+  [FieldType.PHONE]: <PhoneIcon fontSize="small" />,
+  [FieldType.NUMBER]: <NumbersIcon fontSize="small" />,
+  [FieldType.DATE]: <CalendarTodayIcon fontSize="small" />,
+  [FieldType.BOOLEAN]: <ToggleOnIcon fontSize="small" />,
+  [FieldType.DROPDOWN]: <ArrowDropDownCircleIcon fontSize="small" />,
+  [FieldType.ADDRESS]: <LocationOnIcon fontSize="small" />,
+};
 
 export const FieldFormFields: React.FC = () => {
   const { placeHolders, fieldLabels, fieldTitles, isRequireds } = useSchema(FieldFormSchema);
@@ -69,9 +86,20 @@ export const FieldFormFields: React.FC = () => {
                   '&:hover': { borderColor: 'primary.main' },
                 }}
               >
-                <Typography variant="body2" fontWeight={isSelected ? 600 : 400}>
-                  {option.label}
-                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      color: isSelected ? 'primary.main' : 'text.secondary',
+                    }}
+                  >
+                    {FIELD_TYPE_ICONS[option.value]}
+                  </Box>
+                  <Typography variant="body2" fontWeight={isSelected ? 600 : 400}>
+                    {option.label}
+                  </Typography>
+                </Box>
                 {isSelected && <CheckIcon fontSize="small" color="primary" />}
               </Box>
             );

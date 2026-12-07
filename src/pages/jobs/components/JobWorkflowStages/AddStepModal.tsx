@@ -4,6 +4,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import type { WorkerResponse } from '../../../../services/api';
 import type { JobWorkflowStepCreateRequest } from '../../../../../workflow-api';
 import * as S from './AddStepModal.styles';
+import { buildAddStepPayload } from './stepPayload';
 
 interface AddStepModalProps {
   open: boolean;
@@ -48,18 +49,18 @@ export const AddStepModal: React.FC<AddStepModalProps> = ({
     e.preventDefault();
     if (!name.trim()) return;
 
-    const expectedMinutes = (Number(expectedDays) || 0) * 24 * 60 + (Number(expectedHours) || 0) * 60;
-    const maxMinutes = (Number(maxDays) || 0) * 24 * 60 + (Number(maxHours) || 0) * 60;
-    const workerIds = selectedWorkers.map((w) => w.id!).filter(Boolean);
-
-    const payload: JobWorkflowStepCreateRequest = {
-      name: name.trim(),
-      description: description.trim() || undefined,
-      orderIndex: nextOrderIndex,
-      assignedWorkerIds: workerIds.length > 0 ? (new Set(workerIds) as any) : undefined,
-      expectedDurationMinutes: expectedMinutes > 0 ? expectedMinutes : undefined,
-      maximumDurationMinutes: maxMinutes > 0 ? maxMinutes : undefined,
-    };
+    const payload = buildAddStepPayload(
+      {
+        name,
+        description,
+        expectedDays,
+        expectedHours,
+        maxDays,
+        maxHours,
+        workerIds: selectedWorkers.map((w) => w.id!).filter(Boolean),
+      },
+      nextOrderIndex
+    );
 
     try {
       setSubmitting(true);
@@ -67,6 +68,7 @@ export const AddStepModal: React.FC<AddStepModalProps> = ({
       resetForm();
       onClose();
     } catch (err) {
+      // onSubmit has already told the user; keep the modal open with their input.
       console.error('Error submitting add step:', err);
     } finally {
       setSubmitting(false);

@@ -2,7 +2,7 @@ import axios from 'axios';
 import { env } from '../../config/env';
 import { apiClient } from './client';
 import { queryClient } from '../queryClient';
-import { classifySubscriptionError, isOnSubscriptionPage, isPaymentRequiredError } from '../../utils/subscriptionErrors';
+import { handlePaymentRequired, isPaymentRequiredError } from '../../utils/subscriptionErrors';
 
 /**
  * Configured Axios instance for OpenAPI generated clients
@@ -54,8 +54,13 @@ axiosInstance.interceptors.response.use(
     const method = response.config.method?.toLowerCase();
     const url = response.config.url ?? '';
     const isWrite = !!method && method !== 'get' && method !== 'head' && method !== 'options';
-    // Marking notifications read can't change any cached page data
-    const affectsCachedData = !url.includes('/api/v1/notifications');
+    // Marking notifications read can't change any cached page data, saving
+    // dashboard preferences only changes its own query, which the save updates,
+    // and the AI calls (tidy-up, photo write-up) only return text
+    const affectsCachedData =
+      !url.includes('/api/v1/notifications') &&
+      !url.includes('/api/v1/dashboard/preferences') &&
+      !url.includes('/ai/');
     if (isWrite && affectsCachedData) {
       if (import.meta.env.DEV) {
         console.debug(`[query cache] invalidated by ${method!.toUpperCase()} ${url}`);
@@ -76,14 +81,9 @@ axiosInstance.interceptors.response.use(
       });
     }
 
-    // Handle 402 Payment Required — redirect only on a lapsed subscription;
-    // cap-reached / unclassified errors fall through to the caller's own
-    // error handling (inline upsell messaging).
-    if (isPaymentRequiredError(error) && typeof window !== 'undefined') {
-      if (classifySubscriptionError(error) === 'lapsed' && !isOnSubscriptionPage()) {
-        window.location.href = '/subscribe';
-      }
-    }
+    // 402: a lapsed subscription redirects to subscribe; a Pro-only feature or a
+    // reached limit opens the upgrade prompt. The caller still gets the error.
+    if (isPaymentRequiredError(error)) handlePaymentRequired(error);
 
     // If error is 401 and we haven't retried yet
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {

@@ -40,6 +40,7 @@ import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { StepCommentsSection } from './StepCommentsSection';
 import { StepAttachmentsSection } from './StepAttachmentsSection';
 import { AddStepModal } from './AddStepModal';
+import { toWorkerIdSet } from './stepPayload';
 import * as SPage from '../../JobDetailsPage.styles';
 import * as S from './JobWorkflowStages.styles';
 
@@ -237,6 +238,20 @@ const SortableStepRow: React.FC<SortableStepRowProps> = ({
     id: `step-${step.id}`,
     disabled: !isReordering,
   });
+
+  // The before/after photos' write-up is saved as a step comment, so each section reloads when the other changes.
+  const [attachmentsRefresh, setAttachmentsRefresh] = useState(0);
+  const [commentsRefresh, setCommentsRefresh] = useState(0);
+
+  const handleAttachmentsUpdate = () => {
+    setCommentsRefresh((n) => n + 1);
+    onStepUpdate?.();
+  };
+
+  const handleCommentsUpdate = () => {
+    setAttachmentsRefresh((n) => n + 1);
+    onStepUpdate?.();
+  };
 
   const dndStyle = {
     transform: CSS.Transform.toString(transform),
@@ -558,10 +573,24 @@ const SortableStepRow: React.FC<SortableStepRowProps> = ({
                 </SPage.EventNoteBox>
 
                 {/* Attachments */}
-                {step.id && <StepAttachmentsSection stepId={step.id} onUpdate={onStepUpdate} />}
+                {step.id && (
+                  <StepAttachmentsSection
+                    stepId={step.id}
+                    stepName={step.name}
+                    refreshKey={attachmentsRefresh}
+                    onUpdate={handleAttachmentsUpdate}
+                  />
+                )}
 
                 {/* Comments */}
-                {step.id && <StepCommentsSection stepId={step.id} onUpdate={onStepUpdate} />}
+                {step.id && (
+                  <StepCommentsSection
+                    key={commentsRefresh}
+                    stepId={step.id}
+                    stepName={step.name}
+                    onUpdate={handleCommentsUpdate}
+                  />
+                )}
               </S.ExpandedPanelBox>
             </Collapse>
           </S.StepContentBox>
@@ -720,7 +749,7 @@ export const JobWorkflowStages: React.FC<JobWorkflowStagesProps> = ({ job, onSte
     if (!step.id || !jobWorkflow?.id) return;
     try {
       setUpdatingStep(step.id);
-      await jobWorkflowService.updateStep(jobWorkflow.id, step.id, { assignedWorkerIds: workerIds as any });
+      await jobWorkflowService.updateStep(jobWorkflow.id, step.id, { assignedWorkerIds: toWorkerIdSet(workerIds) });
       showSuccess('Assignment updated successfully');
       fetchJobWorkflow();
       onStepUpdate?.();
@@ -841,6 +870,8 @@ export const JobWorkflowStages: React.FC<JobWorkflowStagesProps> = ({ job, onSte
     } catch (error) {
       console.error('Error adding step:', error);
       showError('Failed to add step to job');
+      // Rethrow so AddStepModal stays open with the user's input.
+      throw error;
     }
   };
 

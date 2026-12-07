@@ -71,7 +71,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   }, [state]);
 
   const forceLogout = useCallback(() => {
-    socketRef.current?.deactivate();
+    void socketRef.current?.stop();
     apiClient.clearAuthToken();
     apiClient.clearRefreshToken();
     window.location.href = '/login';
@@ -118,9 +118,13 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       onError: (error) => {
         console.error('Notification socket error:', error);
       },
+      // Anything pushed while the socket was down never arrived; reload the count and list.
+      onReconnect: () => {
+        void refresh();
+      },
     });
     socketRef.current = socket;
-    socket.activate();
+    socket.start();
 
     const reconcileTimer = setInterval(() => reconcileUnreadCount(dispatch), RECONCILE_INTERVAL_MS);
     const handleFocus = () => reconcileUnreadCount(dispatch);
@@ -129,7 +133,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       clearInterval(reconcileTimer);
       window.removeEventListener('focus', handleFocus);
-      socket.deactivate();
+      void socket.stop();
       socketRef.current = null;
       dispatch({ type: 'SET_INITIAL', unreadCount: 0, recent: [] });
     };
