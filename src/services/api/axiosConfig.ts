@@ -54,10 +54,13 @@ axiosInstance.interceptors.response.use(
     const method = response.config.method?.toLowerCase();
     const url = response.config.url ?? '';
     const isWrite = !!method && method !== 'get' && method !== 'head' && method !== 'options';
-    // Marking notifications read can't change any cached page data, and saving
-    // dashboard preferences only changes its own query, which the save updates
+    // Marking notifications read can't change any cached page data, saving
+    // dashboard preferences only changes its own query, which the save updates,
+    // and the AI calls (tidy-up, photo write-up) only return text
     const affectsCachedData =
-      !url.includes('/api/v1/notifications') && !url.includes('/api/v1/dashboard/preferences');
+      !url.includes('/api/v1/notifications') &&
+      !url.includes('/api/v1/dashboard/preferences') &&
+      !url.includes('/ai/');
     if (isWrite && affectsCachedData) {
       if (import.meta.env.DEV) {
         console.debug(`[query cache] invalidated by ${method!.toUpperCase()} ${url}`);

@@ -9,8 +9,8 @@ import { Loader } from '../../../../components/UI/Loader/Loader';
 import { VoiceInputSheet } from '../../../../components/UI/VoiceInputSheet';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import type { StepAttachmentResponse, StepCommentResponse } from '../../../../services/api';
-import { describeWork, isDescribeWorkAvailable } from '../../../../services/ai/describeWork';
-import { tidyTextHandler } from '../../../../services/ai/tidyText';
+import { describeWork } from '../../../../services/ai/aiApi';
+import { useAiEnabled, useTidyTextHandler } from '../../../../services/ai/useAi';
 import * as SPage from '../../JobDetailsPage.styles';
 import {
   AFTER_PHOTO,
@@ -128,8 +128,8 @@ export const BeforeAfterPhotos: React.FC<BeforeAfterPhotosProps> = ({
   const pickingRef = useRef<PhotoKind>('before');
   const photos = [before, after].filter((photo): photo is StepAttachmentResponse => Boolean(photo));
   const { openFile, viewer } = useFileViewer(photos);
-  // Photos picked in this session, by attachment id, so the AI can read them without downloading them again.
-  const localFilesRef = useRef(new Map<number, File>());
+  const isDescribeWorkAvailable = useAiEnabled();
+  const onTidy = useTidyTextHandler(stepId, api.aiAudience);
   const generateAbortRef = useRef<AbortController | null>(null);
 
   const loadComments = useCallback(async () => {
@@ -151,11 +151,6 @@ export const BeforeAfterPhotos: React.FC<BeforeAfterPhotosProps> = ({
   const duration = formatDuration(before?.createdAt, after?.createdAt);
   const busy = busyPhoto !== null || generating || submitting;
 
-  const toWorkPhoto = (photo: StepAttachmentResponse) => ({
-    file: photo.id ? localFilesRef.current.get(photo.id) : undefined,
-    url: photo.fileUrl,
-  });
-
   const generate = async (beforePhoto: StepAttachmentResponse, afterPhoto: StepAttachmentResponse) => {
     generateAbortRef.current?.abort();
     const controller = new AbortController();
@@ -163,8 +158,9 @@ export const BeforeAfterPhotos: React.FC<BeforeAfterPhotosProps> = ({
     setAiError(null);
     setGenerating(true);
     try {
-      const text = await describeWork(toWorkPhoto(beforePhoto), toWorkPhoto(afterPhoto), {
-        context: stepName,
+      if (!beforePhoto.id || !afterPhoto.id) throw new Error("Couldn't read the photos. Try adding them again.");
+      const text = await describeWork(stepId, beforePhoto.id, afterPhoto.id, {
+        audience: api.aiAudience,
         signal: controller.signal,
       });
       if (!controller.signal.aborted) setDraft(text);
@@ -201,8 +197,7 @@ export const BeforeAfterPhotos: React.FC<BeforeAfterPhotosProps> = ({
     setBusyPhoto(kind);
     let nextAttachments: StepAttachmentResponse[] | null;
     try {
-      const uploaded = await api.uploadPhoto(stepId, file, PHOTO_DESCRIPTIONS[kind]);
-      if (uploaded.id) localFilesRef.current.set(uploaded.id, file);
+      await api.uploadPhoto(stepId, file, PHOTO_DESCRIPTIONS[kind]);
       showSuccess(`${PHOTO_DESCRIPTIONS[kind]} added`);
       onUpdate?.();
       nextAttachments = await reloadAttachments();
@@ -380,7 +375,7 @@ export const BeforeAfterPhotos: React.FC<BeforeAfterPhotosProps> = ({
         submitLabel="Save changes"
         initialText={draft ?? ''}
         onSubmit={handleEditorSubmit}
-        onTidy={tidyTextHandler(stepName)}
+        onTidy={onTidy}
       />
     </S.Root>
   );

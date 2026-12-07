@@ -6,9 +6,12 @@ import {
 } from '../../../../services/api';
 import type { StepAttachmentResponse, StepCommentResponse } from '../../../../services/api';
 import { StepCommentCreateRequestTypeEnum } from '../../../../../workflow-api';
+import type { AiAudience } from '../../../../services/ai/aiApi';
 
 /** The step activity calls the before/after photos need; company users and workers reach them through different endpoints. */
 export interface BeforeAfterPhotosApi {
+  /** Which AI endpoints the photo write-up and tidy-up use. */
+  aiAudience: AiAudience;
   uploadPhoto: (stepId: number, file: File, description: string) => Promise<StepAttachmentResponse>;
   /** Missing when the user can't delete attachments. */
   deletePhoto?: (attachmentId: number) => Promise<void>;
@@ -17,6 +20,7 @@ export interface BeforeAfterPhotosApi {
 }
 
 export const companyBeforeAfterPhotosApi: BeforeAfterPhotosApi = {
+  aiAudience: 'company',
   uploadPhoto: async (stepId, file, description) =>
     (await stepActivityService.uploadAttachment(stepId, file, UploadAttachmentTypeEnum.General, description)).data,
   deletePhoto: async (attachmentId) => {
@@ -29,6 +33,7 @@ export const companyBeforeAfterPhotosApi: BeforeAfterPhotosApi = {
 };
 
 export const workerBeforeAfterPhotosApi: BeforeAfterPhotosApi = {
+  aiAudience: 'worker',
   uploadPhoto: async (stepId, file, description) =>
     (
       await workerJobWorkflowService.uploadAttachment(

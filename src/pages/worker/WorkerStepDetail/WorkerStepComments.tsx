@@ -4,7 +4,7 @@ import { workerJobWorkflowService } from '../../../services/api';
 import type { StepCommentResponse } from '../../../services/api';
 import { StepCommentCreateRequestTypeEnum } from '../../../../workflow-api';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
-import { tidyTextHandler } from '../../../services/ai/tidyText';
+import { useTidyTextHandler } from '../../../services/ai/useAi';
 import { Loader } from '../../../components/UI/Loader/Loader';
 import { VoiceInputSheet } from '../../../components/UI/VoiceInputSheet';
 import { isStepComment } from '../../jobs/utils/jobStepUtils';
@@ -18,6 +18,7 @@ interface WorkerStepCommentsProps {
 
 export const WorkerStepComments: React.FC<WorkerStepCommentsProps> = ({ stepId, stepName, onUpdate }) => {
   const { showSuccess, showError } = useSnackbar();
+  const onTidy = useTidyTextHandler(stepId, 'worker');
   const [comments, setComments] = useState<StepCommentResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [commentSheetOpen, setCommentSheetOpen] = useState(false);
@@ -94,7 +95,7 @@ export const WorkerStepComments: React.FC<WorkerStepCommentsProps> = ({ stepId, 
           placeholder="Add a comment..."
           submitLabel="Post Comment"
           onSubmit={handleAddComment}
-          onTidy={tidyTextHandler(stepName)}
+          onTidy={onTidy}
         />
       </S.NewCommentBox>
     </S.EventNoteBox>
