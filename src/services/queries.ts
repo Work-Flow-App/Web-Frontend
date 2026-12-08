@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
   companyService,
+  customerService,
   dashboardService,
   jobService,
   notificationService,
@@ -26,6 +27,18 @@ export const queries = {
     queryOptions({
       queryKey: ['company', 'posts', size],
       queryFn: async () => (await companyService.getPosts(undefined, size)).data ?? [],
+    }),
+
+  customers: () =>
+    queryOptions({
+      queryKey: ['customers', 'list'],
+      queryFn: async () => (await customerService.getAllCustomers()).data ?? [],
+    }),
+
+  customer: (id: number) =>
+    queryOptions({
+      queryKey: ['customers', 'detail', id],
+      queryFn: async () => (await customerService.getCustomerById(id)).data,
     }),
 
   financialSummary: () =>
