@@ -1,14 +1,31 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { CustomerFormSchema, type CustomerFormData } from '../../schema/CustomerFormSchema';
 import { SetupFormWrapper } from '../../../../components/UI/SetupFormWrapper';
 import { CustomerFormFields } from '../CustomerFormFields';
 import { Loader } from '../../../../components/UI';
-import { customerService, type CustomerCreateRequest } from '../../../../services/api';
+import {
+  customerService,
+  type CustomerCreateRequest,
+  type CustomerResponse,
+  type CustomerUpdateRequest,
+} from '../../../../services/api';
+import { queries } from '../../../../services/queries';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { useNavigate } from 'react-router-dom';
 import { useGlobalModalInnerContext } from '../../../../components/UI/GlobalModal/context';
+
+const toFormData = (customer: CustomerResponse): Partial<CustomerFormData> => ({
+  name: customer.name || '',
+  email: customer.email || '',
+  telephone: customer.telephone || '',
+  mobile: customer.mobile || '',
+  street: customer.address?.street || '',
+  city: customer.address?.city || '',
+  postalCode: customer.address?.postalCode || '',
+  country: customer.address?.country || '',
+});
 
 export interface SetupFormProps {
   isModal?: boolean;
@@ -20,7 +37,6 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, customerI
   const { showSuccess, showError } = useSnackbar();
   const navigate = useNavigate();
   const { updateModalTitle, updateGlobalModalInnerConfig } = useGlobalModalInnerContext();
-  const [customerData, setCustomerData] = useState<Partial<CustomerFormData> | undefined>(undefined);
 
   useEffect(() => {
     if (isModal) {
@@ -33,38 +49,24 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, customerI
 
   // TanStack Query: fetch single customer when editing
   const {
-    data: customerResponse,
+    data: customer,
     isLoading: fetchLoading,
     isError: fetchError,
   } = useQuery({
-    queryKey: ['customers', customerId],
-    queryFn: () => customerService.getCustomerById(customerId!),
+    ...queries.customer(customerId ?? 0),
     enabled: !!customerId,
-    retry: (failureCount, error: any) => {
-      const status = error?.response?.status;
-      if (status && status >= 400 && status < 500) return false;
-      return failureCount < 1;
-    },
-    onError: (error: any) => {
-      showError(extractErrorMessage(error, 'Failed to load customer data'));
-    },
   });
 
   useEffect(() => {
-    if (customerResponse) {
-      const customer = customerResponse.data;
-      setCustomerData({
-        name: customer.name || '',
-        email: customer.email || '',
-        telephone: customer.telephone || '',
-        mobile: customer.mobile || '',
-        street: customer.address?.street || '',
-        city: customer.address?.city || '',
-        postalCode: customer.address?.postalCode || '',
-        country: customer.address?.country || '',
-      });
+    if (fetchError) {
+      showError('Failed to load customer data');
     }
-  }, [customerResponse]);
+  }, [fetchError, showError]);
+
+  const customerData = useMemo(
+    () => (customer ? toFormData(customer) : undefined),
+    [customer]
+  );
 
   // TanStack Mutation: create/update customer
   const createCustomerMutation = useMutation({
@@ -74,23 +76,21 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, customerI
         response.data.name ? `${response.data.name} added successfully` : 'Customer added successfully'
       );
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       showError(extractErrorMessage(error, 'Failed to add customer'));
-      throw error;
     },
   });
 
   const updateCustomerMutation = useMutation({
-    mutationFn: (data: { customerId: number; requestData: any }) =>
+    mutationFn: (data: { customerId: number; requestData: CustomerUpdateRequest }) =>
       customerService.updateCustomer(data.customerId, data.requestData),
     onSuccess: (response) => {
       showSuccess(
         response.data.name ? `${response.data.name} updated successfully` : 'Customer updated successfully'
       );
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       showError(extractErrorMessage(error, 'Failed to update customer'));
-      throw error;
     },
   });
 
@@ -104,14 +104,14 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, customerI
       };
 
       if (customerId) {
-        const payload = {
+        const payload: CustomerUpdateRequest = {
           name: data.name,
           email: data.email,
           telephone: data.telephone,
           mobile: data.mobile,
           address,
         };
-        updateCustomerMutation.mutate({ customerId, requestData: payload });
+        await updateCustomerMutation.mutateAsync({ customerId, requestData: payload });
       } else {
         const createPayload: CustomerCreateRequest = {
           name: data.name,
@@ -122,7 +122,7 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, customerI
         if (data.street || data.city || data.postalCode || data.country) {
           createPayload.address = address;
         }
-        createCustomerMutation.mutate(createPayload);
+        await createCustomerMutation.mutateAsync(createPayload);
       }
 
       if (onSuccess) {

@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useEffect, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { PageWrapper } from '../../../../components/UI/PageWrapper';
 import Table from '../../../../components/UI/Table/Table';
@@ -8,7 +9,7 @@ import { SetupForm } from '../SetupForm';
 import { customerService, type CustomerResponse } from '../../../../services/api';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { useCustomers } from '../../../../hooks/queries/useCustomers';
+import { queries } from '../../../../services/queries';
 import { columns, type CustomerTableRow } from './DataColumn';
 
 export const PageList: React.FC = () => {
@@ -18,15 +19,15 @@ export const PageList: React.FC = () => {
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
 
-  // TanStack Query hook: replaces useFetch
-  const { data: rawCustomers, isLoading: loading, refetch: fetchCustomers } = useCustomers();
+  const { data: rawCustomers = [], isLoading: loading, isError } = useQuery(queries.customers());
+
+  useEffect(() => {
+    if (isError) {
+      showError('Failed to load customers');
+    }
+  }, [isError, showError]);
 
   const customers = useMemo((): CustomerTableRow[] => {
-    // Debug: See what data structure we're getting
-    console.log('[DEBUG] rawCustomers type:', typeof rawCustomers);
-    console.log('[DEBUG] rawCustomers is Array?', Array.isArray(rawCustomers));
-    console.log('[DEBUG] rawCustomers:', rawCustomers);
-
     const customersData = Array.isArray(rawCustomers) ? rawCustomers : [];
     return customersData.map((customer: CustomerResponse) => {
       const addr = customer.address;
@@ -53,12 +54,11 @@ export const PageList: React.FC = () => {
           isModal={true}
           onSuccess={() => {
             resetGlobalModalOuterProps();
-            fetchCustomers();
           }}
         />
       ),
     });
-  }, [setGlobalModalOuterProps, resetGlobalModalOuterProps, fetchCustomers]);
+  }, [setGlobalModalOuterProps, resetGlobalModalOuterProps]);
 
   // Automatically trigger customer creation modal if ?openAddModal=true query parameter is present in URL
   useEffect(() => {
@@ -82,13 +82,12 @@ export const PageList: React.FC = () => {
             customerId={customer.id}
             onSuccess={() => {
               resetGlobalModalOuterProps();
-              fetchCustomers();
             }}
           />
         ),
       });
     },
-    [setGlobalModalOuterProps, resetGlobalModalOuterProps, fetchCustomers]
+    [setGlobalModalOuterProps, resetGlobalModalOuterProps]
   );
 
   const handleDeleteCustomer = useCallback(
@@ -110,7 +109,6 @@ export const PageList: React.FC = () => {
                 await customerService.deleteCustomer(customer.id);
                 showSuccess(`${customer.name} deleted successfully`);
                 resetGlobalModalOuterProps();
-                fetchCustomers();
               } catch (error) {
                 console.error('Error deleting customer:', error);
                 showError(extractErrorMessage(error, 'Failed to delete customer'));
@@ -124,7 +122,7 @@ export const PageList: React.FC = () => {
         ),
       });
     },
-    [showSuccess, showError, fetchCustomers, setGlobalModalOuterProps, resetGlobalModalOuterProps]
+    [showSuccess, showError, setGlobalModalOuterProps, resetGlobalModalOuterProps]
   );
 
   const tableActions: ITableAction<CustomerTableRow>[] = useMemo(
