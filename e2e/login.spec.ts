@@ -139,12 +139,18 @@ test.describe('Login Page — Mode Switching & Sign Up Form', () => {
       'Add your email or mobile number.'
     );
 
-    // 3. Fill username, submit with short password (< 8 chars)
+    // 3. Fill username, submit with no password
     await page.locator('#rl-user').fill('alex@example.com');
-    await page.locator('#rl-pass').fill('short');
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByRole('alert')).toContainText(
       'Make a password to keep your account safe.'
+    );
+
+    // 4. A password the sign-up page would refuse is caught here too
+    await page.locator('#rl-pass').fill('abcdefgh');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('alert')).toContainText(
+      'Use at least 8 characters, with an uppercase letter'
     );
   });
 });

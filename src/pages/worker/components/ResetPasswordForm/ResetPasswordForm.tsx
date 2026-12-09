@@ -1,14 +1,21 @@
 import React, { useEffect, useCallback } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
+import type { ObjectSchema } from 'yup';
 import { AxiosError } from 'axios';
+import { useMutation } from '@tanstack/react-query';
 import { Input } from '../../../../components/UI/Forms/Input';
 import { PasswordInput } from '../../../../components/UI/Forms/PasswordInput';
 import { workerService } from '../../../../services/api';
+import type { WorkerPasswordResetRequest } from '../../../../services/api/worker';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { useGlobalModalInnerContext } from '../../../../components/UI/GlobalModal';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
+import { useSchema } from '../../../../utils/validation';
+import {
+  ResetCredentialsFormSchema,
+  type ResetCredentialsFormData,
+} from '../../schema/ResetCredentialsFormSchema';
 import { FormContainer, FormWrapper } from '../InviteWorkerForm/InviteWorkerForm.styles';
 import { UsernameRow, UsernameValue } from './ResetPasswordForm.styles';
 
@@ -20,25 +27,11 @@ interface ResetPasswordFormProps {
   onCancel?: () => void;
 }
 
-interface ResetCredentialsFormData {
-  newPassword: string;
-  newUsername: string;
+function useResetWorkerCredentials(workerId: number) {
+  return useMutation({
+    mutationFn: (request: WorkerPasswordResetRequest) => workerService.resetPassword(workerId, request),
+  });
 }
-
-const schema = yup.object({
-  newPassword: yup
-    .string()
-    .required('Password is required')
-    .min(8, 'Must be at least 8 characters'),
-  newUsername: yup
-    .string()
-    .default('')
-    .test('username-format', 'Must be 3–20 characters with no spaces', (value) => {
-      if (!value?.trim()) return true;
-      const trimmed = value.trim();
-      return trimmed.length >= 3 && trimmed.length <= 20 && !/\s/.test(trimmed);
-    }),
-});
 
 export const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
   workerId,
@@ -47,22 +40,26 @@ export const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
   onSuccess,
   onCancel,
 }) => {
+  const { fieldRules, defaultValues, placeHolders, fieldLabels, isRequireds } =
+    useSchema(ResetCredentialsFormSchema);
+
   const methods = useForm<ResetCredentialsFormData>({
-    resolver: yupResolver(schema),
-    defaultValues: { newPassword: '', newUsername: '' },
+    resolver: yupResolver(fieldRules as unknown as ObjectSchema<ResetCredentialsFormData>),
+    defaultValues,
     mode: 'onChange',
   });
 
   const { handleSubmit, formState: { errors }, setError } = methods;
   const { showSuccess, showError } = useSnackbar();
-  const { updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm } =
+  const { mutateAsync: resetCredentials, isPending: saving } = useResetWorkerCredentials(workerId);
+  const { updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm, setSkipResetModal } =
     useGlobalModalInnerContext();
 
   const onSubmit = useCallback(
     async (data: ResetCredentialsFormData) => {
       try {
         const trimmedUsername = data.newUsername?.trim();
-        await workerService.resetPassword(workerId, {
+        await resetCredentials({
           newPassword: data.newPassword,
           ...(trimmedUsername ? { newUsername: trimmedUsername } : {}),
         });
@@ -79,18 +76,22 @@ export const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
         showError(extractErrorMessage(error, 'Failed to update credentials.'));
       }
     },
-    [workerId, workerName, showSuccess, showError, onSuccess, setError]
+    [resetCredentials, workerName, showSuccess, showError, onSuccess, setError]
   );
 
   useEffect(() => {
     updateModalTitle(`Reset Credentials — ${workerName}`);
     updateGlobalModalInnerConfig({
-      confirmModalButtonText: 'Save Changes',
+      confirmModalButtonText: saving ? 'Saving...' : 'Save Changes',
       cancelButtonText: 'Cancel',
+      isConfirmDisabled: saving,
     });
+    // Stay open on Save: invalid fields keep their errors in view, and the form closes
+    // the modal itself once the save succeeds
+    setSkipResetModal?.(true);
     updateOnClose(() => onCancel?.());
     updateOnConfirm(() => handleSubmit(onSubmit)());
-  }, [updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm, onCancel, onSubmit, handleSubmit, workerName]);
+  }, [updateModalTitle, updateGlobalModalInnerConfig, setSkipResetModal, updateOnClose, updateOnConfirm, onCancel, onSubmit, handleSubmit, workerName, saving]);
 
   return (
     <FormProvider {...methods}>
@@ -101,16 +102,16 @@ export const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
         <FormWrapper>
           <PasswordInput
             name="newPassword"
-            label="New Password"
-            placeholder="Min 8 characters"
+            label={fieldLabels.newPassword}
+            placeholder={placeHolders.newPassword}
             fullWidth
-            required
+            required={isRequireds.newPassword}
             error={errors.newPassword}
           />
           <Input
             name="newUsername"
-            label="New Username (optional)"
-            placeholder="Leave blank to keep current"
+            label={fieldLabels.newUsername}
+            placeholder={placeHolders.newUsername}
             fullWidth
             error={errors.newUsername}
           />

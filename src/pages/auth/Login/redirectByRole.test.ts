@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { NavigateFunction } from 'react-router-dom';
-import { redirectByRole } from './Login';
+import { redirectByRole } from './redirectByRole';
 
 describe('redirectByRole', () => {
   it('redirects to /company for ROLE_COMPANY', () => {

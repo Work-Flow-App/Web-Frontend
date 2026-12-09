@@ -39,7 +39,7 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({ document, onSuccess,
 
   const { showSuccess, showError } = useSnackbar();
   const { saving, withSaving } = useFormSubmit();
-  const { updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm } =
+  const { updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm, setSkipResetModal } =
     useGlobalModalInnerContext();
 
   // handleSubmit(onSubmit) is only re-registered with the modal when [saving, isEditMode]
@@ -53,6 +53,9 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({ document, onSuccess,
       cancelButtonText: 'Cancel',
       isConfirmDisabled: saving,
     });
+    // Stay open on Save: invalid fields keep their errors in view, and the form closes
+    // the modal itself once the save succeeds
+    setSkipResetModal?.(true);
     updateOnClose(() => onCancel?.());
     updateOnConfirm(() => {
       handleSubmit((data) => onSubmitRef.current(data))();
