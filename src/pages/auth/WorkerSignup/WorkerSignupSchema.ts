@@ -20,7 +20,7 @@ export const WorkerSignupSchema: IFields = {
   },
   username: {
     title: 'username',
-    rule: InputValidationRules.StringRequired,
+    rule: InputValidationRules.NewUsernameRequired,
     defaultValue: '',
     placeHolder: 'Choose a username',
     label: 'Username',
@@ -30,7 +30,7 @@ export const WorkerSignupSchema: IFields = {
     title: 'password',
     rule: InputValidationRules.PasswordRequired,
     defaultValue: '',
-    placeHolder: 'Create a strong password',
+    placeHolder: '8+ characters with A–Z, a–z, 0–9 and a symbol',
     label: 'Password',
     isRequired: true,
   },

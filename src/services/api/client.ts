@@ -17,6 +17,8 @@ export interface ApiError {
   message: string;
   status: number;
   errors?: Record<string, string[]>;
+  /** Why each field was refused, when the backend's message is only "Validation failed" */
+  validationErrors?: Record<string, string> | string[];
   /** Machine-readable reason from the backend, e.g. EMAIL_NOT_VERIFIED */
   code?: string;
 }
@@ -395,6 +397,8 @@ export class ApiClient {
         const errorData = await response.json();
         error.message = errorData.message || error.message;
         error.errors = errorData.errors;
+        // The backend puts the reason per field here, e.g. { password: 'Password must be at least 8 characters' }
+        if (errorData.validationErrors) error.validationErrors = errorData.validationErrors;
         if (typeof errorData.code === 'string') error.code = errorData.code;
       } else {
         error.message = response.statusText;

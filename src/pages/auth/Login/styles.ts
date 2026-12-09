@@ -439,10 +439,13 @@ export const formSection: SxProps<Theme> = {
   maxHeight: '100dvh',
   display: 'flex',
   flexDirection: 'column',
-  justifyContent: 'center',
+  // 'safe': a form taller than the window (sign-up, invitations) starts at the top
+  // and scrolls, instead of being centred with its heading cut off
+  justifyContent: 'safe center',
   alignItems: 'center',
   padding: 'clamp(1rem, 3dvh, 2.5rem) clamp(1.25rem, 3vw, 3rem)',
-  overflow: 'hidden',
+  overflowX: 'hidden',
+  overflowY: 'auto',
   boxSizing: 'border-box',
   gap: 'clamp(0.5rem, 1.5dvh, 1rem)',
   '@media (max-height: 40rem)': {
@@ -964,6 +967,145 @@ export const resendLink: SxProps<Theme> = {
   color: '#7A5A00',
   fontWeight: 700,
   textDecoration: 'underline',
+};
+
+// ─── Shared auth page pieces (sign-up, email confirmation, invitations) ─────────
+
+// A field the user can't change, e.g. the email an invitation was sent to
+export const readOnlyInput: SxProps<Theme> = {
+  bgcolor: ROUTE_COLORS.toggleBg,
+  color: ROUTE_COLORS.mutedText,
+  cursor: 'default',
+  '&:focus': {
+    borderColor: ROUTE_COLORS.fieldBorder,
+    boxShadow: 'none',
+  },
+};
+
+// vanBadge without the bounce, for a link or invitation that didn't work
+export const statusBadgeError: SxProps<Theme> = {
+  width: 'clamp(3rem, 7dvh, 4rem)',
+  height: 'clamp(3rem, 7dvh, 4rem)',
+  borderRadius: '1.125rem',
+  bgcolor: ROUTE_COLORS.errorBg,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
+export const inboxList: SxProps<Theme> = {
+  margin: 0,
+  paddingLeft: '1.25rem',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0.25rem',
+  fontSize: 'clamp(0.8125rem, 1.4dvh, 0.9375rem)',
+  lineHeight: 1.45,
+  color: ROUTE_COLORS.mutedText,
+  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+};
+
+export const noticeBox: SxProps<Theme> = {
+  borderRadius: '0.75rem',
+  bgcolor: '#FFF9E6',
+  color: '#7A5A00',
+  fontWeight: 600,
+  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0.5rem',
+  padding: '0.625rem 0.875rem',
+  fontSize: 'clamp(0.8125rem, 1.4dvh, 0.875rem)',
+  lineHeight: 1.4,
+};
+
+export const noticeActions: SxProps<Theme> = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '1rem',
+  '& a, & button': {
+    font: 'inherit',
+    color: '#7A5A00',
+    fontWeight: 700,
+    textDecoration: 'underline',
+    background: 'none',
+    border: 0,
+    padding: 0,
+    cursor: 'pointer',
+  },
+  '& button:disabled': { opacity: 0.6, cursor: 'not-allowed' },
+};
+
+export const textLink: SxProps<Theme> = {
+  font: 'inherit',
+  background: 'none',
+  border: 0,
+  padding: 0,
+  cursor: 'pointer',
+  color: ROUTE_COLORS.darkGreen,
+  fontWeight: 700,
+  textDecoration: 'underline',
+  '&:hover': { color: '#1F4A00' },
+};
+
+export const footnote: SxProps<Theme> = {
+  alignSelf: 'center',
+  margin: 0,
+  fontSize: 'clamp(0.8125rem, 1.4dvh, 0.9375rem)',
+  color: ROUTE_COLORS.mutedText,
+  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+};
+
+export const roleChip: SxProps<Theme> = {
+  alignSelf: 'flex-start',
+  padding: '0.25rem 0.75rem',
+  borderRadius: '62.4375rem',
+  bgcolor: ROUTE_COLORS.lime,
+  color: ROUTE_COLORS.ink,
+  fontSize: '0.8125rem',
+  fontWeight: 800,
+  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+};
+
+export const secondaryBtn: SxProps<Theme> = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  height: '2.875rem',
+  flexShrink: 0,
+  width: '100%',
+  borderRadius: '1rem',
+  border: `0.125rem solid ${ROUTE_COLORS.ink}`,
+  bgcolor: ROUTE_COLORS.white,
+  color: ROUTE_COLORS.ink,
+  cursor: 'pointer',
+  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontWeight: 700,
+  fontSize: '0.9375rem',
+  '&:hover': { bgcolor: ROUTE_COLORS.pageBg },
+  '&:disabled': { opacity: 0.6, cursor: 'not-allowed' },
+  '&:focus-visible': {
+    outline: `0.1875rem solid ${ROUTE_COLORS.ink}`,
+    outlineOffset: '0.1875rem',
+  },
+};
+
+export const statusText: SxProps<Theme> = {
+  margin: 0,
+  textAlign: 'center',
+  fontSize: '0.875rem',
+  fontWeight: 600,
+  color: ROUTE_COLORS.darkGreen,
+  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+};
+
+export const statusTextWarning: SxProps<Theme> = {
+  margin: 0,
+  textAlign: 'center',
+  fontSize: '0.875rem',
+  fontWeight: 600,
+  color: '#7A5A00',
+  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
 };
 
 // ─── Phone Layout Styles ──────────────────────────────────────────────────────

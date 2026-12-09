@@ -43,7 +43,7 @@ export const WorkerFormSchema: IFields = {
   },
   username: {
     title: 'username',
-    rule: InputValidationRules.StringRequired,
+    rule: InputValidationRules.NewUsernameRequired,
     defaultValue: '',
     placeHolder: 'Enter username',
     label: 'Username',

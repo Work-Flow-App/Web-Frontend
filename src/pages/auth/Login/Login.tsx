@@ -8,37 +8,22 @@ import { Box, Link, useMediaQuery, useTheme } from '@mui/material';
 import { getRoleFromToken } from '../../../utils/jwt';
 import { extractErrorMessage } from '../../../utils/errorHandler';
 import { safeRedirectPath } from '../../../utils/authFlow';
-import { useAuth } from '../../../contexts/AuthContext';
 import { useSchema } from '../../../utils/validation';
+import { useGoogleLogin, useLogin } from '../authQueries';
 import { LoginFormSchema } from './LoginSchema';
+import { StartSignupFormSchema, type StartSignupFormData } from './StartSignupSchema';
 import { SUPPORT_EMAIL } from './constants';
 import { useGreeting } from './useGreeting';
 import { useFormRouteProgress } from './useFormRouteProgress';
+import { redirectByRole } from './redirectByRole';
 import { RouteMapDesktop } from './RouteMapDesktop';
 import { RouteMapPhone } from './RouteMapPhone';
 import { AuthShell } from './AuthShell';
 import { RLInput, RLForm } from './styles';
 import * as styles from './styles';
 import type { LoginFormData } from './ILogin';
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-export function redirectByRole(
-  role: string | null,
-  navigate: ReturnType<typeof useNavigate>,
-  redirectTo?: string | null
-): void {
-  // e.g. the Upgrade button in a trial email, opened while logged out
-  if (redirectTo) {
-    navigate(redirectTo);
-  } else if (role === 'ROLE_COMPANY' || role === 'COMPANY') {
-    navigate('/company');
-  } else if (role === 'ROLE_WORKER' || role === 'WORKER') {
-    navigate('/worker');
-  } else {
-    navigate('/company');
-  }
-}
+import type { AuthResponse } from '../../../services/api';
+import type { ApiResponse } from '../../../services/api/client';
 
 // ─── Google SVG icon ──────────────────────────────────────────────────────────
 
@@ -68,36 +53,42 @@ const GoogleIcon = () => (
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export const Login: React.FC = () => {
-  const { fieldRules, defaultValues } = useSchema(LoginFormSchema);
+  const loginSchema = useSchema(LoginFormSchema);
+  const signupSchema = useSchema(StartSignupFormSchema);
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  // Both tabs share the fields, so one form serves them; each tab checks its own fields
+  const schema = mode === 'signup' ? signupSchema : loginSchema;
 
-  const methods = useForm<LoginFormData>({
-    resolver: yupResolver(fieldRules as unknown as ObjectSchema<LoginFormData>),
-    defaultValues,
+  const methods = useForm<StartSignupFormData>({
+    resolver: yupResolver(schema.fieldRules as unknown as ObjectSchema<StartSignupFormData>),
+    defaultValues: { ...loginSchema.defaultValues, ...signupSchema.defaultValues },
   });
 
   const {
     handleSubmit,
     watch,
+    register,
+    clearErrors,
     formState: { errors },
   } = methods;
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectTo = safeRedirectPath(searchParams.get('redirect'));
-  const { login, loginWithGoogle } = useAuth();
   const theme = useTheme();
   const isPhone = useMediaQuery(theme.breakpoints.down('md'));
   const greeting = useGreeting();
+  const login = useLogin();
+  const googleLogin = useGoogleLogin();
+  const isLoading = login.isPending || googleLogin.isPending;
 
   // ── UI state ────────────────────────────────────────────────────────────────
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
-  const [signupName, setSignupName] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [showResendLink, setShowResendLink] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showPass, setShowPass] = useState(false);
 
   // ── Watch form values for route progress ────────────────────────────────────
+  const signupName = watch('name') ?? '';
   const watchedUserName = watch('userName') ?? '';
   const watchedPassword = watch('password') ?? '';
 
@@ -135,80 +126,55 @@ export const Login: React.FC = () => {
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
-  // Sign-up checks one field at a time, so the first thing missing is what the user sees
-  const continueSignup = ({ userName = '', password = '' }: Partial<LoginFormData>) => {
-    if (!signupName.trim()) {
-      setErrorMsg('Add your name so we know what to call you.');
-      return;
-    }
-    if (!userName.trim()) {
-      setErrorMsg('Add your email or mobile number.');
-      return;
-    }
-    if (!password.trim() || password.length < 8) {
-      setErrorMsg('Make a password to keep your account safe.');
-      return;
-    }
+  const switchMode = (next: 'login' | 'signup') => {
+    setMode(next);
+    setErrorMsg(null);
+    // One tab's errors don't apply to the other, e.g. after a failed login and a tab switch
+    clearErrors();
+  };
+
+  const continueSignup = (data: StartSignupFormData) => {
     navigate('/signup', {
-      state: { name: signupName.trim(), email: userName.trim() },
+      state: { name: data.name.trim(), email: data.userName.trim() },
     });
   };
 
-  const onFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    if (mode === 'signup') {
-      // Not through handleSubmit: the login schema would reject the empty fields
-      // first, and the user would see login errors instead of the sign-up steps.
-      event.preventDefault();
-      continueSignup(methods.getValues());
-      return;
-    }
-    void handleSubmit(onSubmit)(event);
+  const goToHome = (response: ApiResponse<AuthResponse>) => {
+    const role = response.data.accessToken ? getRoleFromToken(response.data.accessToken) : null;
+    if (role) localStorage.setItem('user_role', role);
+
+    redirectByRole(role, navigate, redirectTo);
   };
 
-  const onSubmit = async (data: LoginFormData) => {
-    setIsLoading(true);
+  const onSubmit = (data: LoginFormData) => {
     setErrorMsg(null);
     setShowResendLink(false);
 
-    try {
-      const response = await login({ userName: data.userName, password: data.password });
-      const role = response.data.accessToken
-        ? getRoleFromToken(response.data.accessToken)
-        : null;
-      if (role) localStorage.setItem('user_role', role);
-
-      redirectByRole(role, navigate, redirectTo);
-    } catch (error: unknown) {
-      const msg = extractErrorMessage(error, 'Failed to sign in. Please try again.');
-      if (msg === 'User is disabled') {
-        setShowResendLink(true);
-        setErrorMsg(
-          "Your email isn't confirmed yet. Click the link in the email we sent you, or send a new one."
-        );
-      } else {
-        setErrorMsg(msg);
+    login.mutate(
+      { userName: data.userName, password: data.password },
+      {
+        onSuccess: goToHome,
+        onError: (error) => {
+          const msg = extractErrorMessage(error, 'Failed to sign in. Please try again.');
+          if (msg === 'User is disabled') {
+            setShowResendLink(true);
+            setErrorMsg(
+              "Your email isn't confirmed yet. Click the link in the email we sent you, or send a new one."
+            );
+          } else {
+            setErrorMsg(msg);
+          }
+        },
       }
-    } finally {
-      setIsLoading(false);
-    }
+    );
   };
 
-  const handleGoogleSuccess = async (credential: string) => {
-    setIsLoading(true);
+  const handleGoogleSuccess = (credential: string) => {
     setErrorMsg(null);
-    try {
-      const response = await loginWithGoogle(credential);
-      const role = response.data.accessToken
-        ? getRoleFromToken(response.data.accessToken)
-        : null;
-      if (role) localStorage.setItem('user_role', role);
-
-      redirectByRole(role, navigate, redirectTo);
-    } catch (error: unknown) {
-      setErrorMsg(extractErrorMessage(error, 'Google sign-in failed. Please try again.'));
-    } finally {
-      setIsLoading(false);
-    }
+    googleLogin.mutate(credential, {
+      onSuccess: goToHome,
+      onError: (error) => setErrorMsg(extractErrorMessage(error, 'Google sign-in failed. Please try again.')),
+    });
   };
 
   // ── Shared UI sub-elements ──────────────────────────────────────────────────
@@ -232,10 +198,7 @@ export const Login: React.FC = () => {
         role="tab"
         aria-selected={mode === 'login'}
         sx={mode === 'login' ? styles.tabBtnActive : styles.tabBtnInactive}
-        onClick={() => {
-          setMode('login');
-          setErrorMsg(null);
-        }}
+        onClick={() => switchMode('login')}
       >
         I have an account
       </Box>
@@ -245,10 +208,7 @@ export const Login: React.FC = () => {
         role="tab"
         aria-selected={mode === 'signup'}
         sx={mode === 'signup' ? styles.tabBtnActive : styles.tabBtnInactive}
-        onClick={() => {
-          setMode('signup');
-          setErrorMsg(null);
-        }}
+        onClick={() => switchMode('signup')}
       >
         I&apos;m new here
       </Box>
@@ -286,30 +246,29 @@ export const Login: React.FC = () => {
     </Box>
   );
 
-  // The login schema's errors don't apply to sign-up, e.g. after a failed login and a tab switch
-  const loginErrors: typeof errors = mode === 'login' ? errors : {};
-  const errorText = errorMsg ?? loginErrors.userName?.message ?? loginErrors.password?.message ?? null;
+  // One message at a time, for the first field that needs attention
+  const errorText = errorMsg ?? errors.name?.message ?? errors.userName?.message ?? errors.password?.message ?? null;
   const hasError = !!errorText;
 
   const FormBody = (
-    <RLForm onSubmit={onFormSubmit} noValidate>
+    <RLForm
+      onSubmit={mode === 'signup' ? handleSubmit(continueSignup) : handleSubmit(onSubmit)}
+      noValidate
+    >
       <Box sx={styles.formStack}>
         {/* Name field (signup mode only) */}
         {mode === 'signup' && (
           <Box sx={styles.fieldWrapper}>
             <Box component="label" htmlFor="rl-name" sx={styles.fieldLabel}>
-              Your name
+              {schema.fieldLabels.name}
             </Box>
             <RLInput
               id="rl-name"
               type="text"
               autoComplete="name"
-              placeholder="Sam Taylor"
-              value={signupName}
-              onChange={(e) => {
-                setSignupName(e.target.value);
-                if (errorMsg) setErrorMsg(null);
-              }}
+              placeholder={schema.placeHolders.name}
+              aria-invalid={!!errors.name}
+              {...register('name')}
             />
           </Box>
         )}
@@ -317,31 +276,31 @@ export const Login: React.FC = () => {
         {/* Username/Email field */}
         <Box sx={styles.fieldWrapper}>
           <Box component="label" htmlFor="rl-user" sx={styles.fieldLabel}>
-            {mode === 'signup' ? 'Email or mobile number' : 'Username'}
+            {schema.fieldLabels.userName}
           </Box>
           <RLInput
             id="rl-user"
             type="text"
             autoComplete="username"
-            placeholder={mode === 'signup' ? 'sam@taylorplumbing.com' : 'Enter your username'}
-            aria-invalid={!!loginErrors.userName}
-            {...methods.register('userName')}
+            placeholder={schema.placeHolders.userName}
+            aria-invalid={!!errors.userName}
+            {...register('userName')}
           />
         </Box>
 
         {/* Password field */}
         <Box sx={styles.fieldWrapper}>
           <Box component="label" htmlFor="rl-pass" sx={styles.fieldLabel}>
-            {mode === 'signup' ? 'Create a password' : 'Password'}
+            {schema.fieldLabels.password}
           </Box>
           <Box sx={styles.passWrapper}>
             <RLInput
               id="rl-pass"
               type={showPass ? 'text' : 'password'}
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              placeholder={mode === 'signup' ? 'At least 8 letters or numbers' : 'Enter your password'}
-              aria-invalid={!!loginErrors.password}
-              {...methods.register('password')}
+              placeholder={schema.placeHolders.password}
+              aria-invalid={!!errors.password}
+              {...register('password')}
             />
             <Box
               component="button"
