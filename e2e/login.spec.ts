@@ -75,83 +75,93 @@ test.describe('Login Page — UI Elements & Layout', () => {
   });
 });
 
-test.describe('Login Page — Mode Switching & Sign Up Form', () => {
+test.describe('Login Page — Sign Up Tab & Sign Up Form', () => {
   test.beforeEach(async ({ page }) => {
     await prepareLoginPage(page);
   });
 
-  test('switches to sign-up mode and updates headings, inputs, and buttons', async ({ page }) => {
+  test('"I\'m new here" opens the sign-up page, and "I have an account" comes back', async ({
+    page,
+  }) => {
     const isNewUi = await page.locator('#rl-user').isVisible();
-    test.skip(!isNewUi, 'Tab mode switching is specific to the updated UI');
+    test.skip(!isNewUi, 'The sign-up tab is specific to the updated UI');
 
-    // Switch to sign-up mode
     await page.getByRole('tab', { name: "I'm new here" }).click();
+    await expect(page).toHaveURL(/\/signup$/);
+
     await expect(page.getByRole('tab', { name: "I'm new here" })).toHaveAttribute(
       'aria-selected',
       'true'
     );
-
-    // Name field appears
-    const nameInput = page.locator('#rl-name');
-    await expect(nameInput).toBeVisible();
-    await expect(nameInput).toHaveAttribute('placeholder', 'Sam Taylor');
-
-    // Submit button changes to Continue
-    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
-
-    // Reset password button is hidden in signup mode
-    await expect(
-      page.getByRole('button', { name: "Can't get in? Reset your password" })
-    ).not.toBeVisible();
-
-    // Subheading displays 14-day free trial text
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Start free today');
     await expect(page.getByText(/Free for 14 days/i)).toBeVisible();
+    await expect(page.getByText('Continue with Google')).toBeVisible();
 
-    // Typing name dynamically updates heading
-    await nameInput.fill('Taylor Swift');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Hi Taylor');
+    await expect(page.locator('#auth-username')).toBeVisible();
+    await expect(page.locator('#auth-email')).toBeVisible();
+    await expect(page.locator('#auth-password')).toHaveAttribute('type', 'password');
+    await expect(page.locator('#auth-confirmPassword')).toHaveAttribute('type', 'password');
+    await expect(page.getByRole('button', { name: 'Create my account' })).toBeVisible();
 
-    // Switching back to login restores login state
     await page.getByRole('tab', { name: 'I have an account' }).click();
-    await expect(page.locator('#rl-name')).not.toBeVisible();
-    await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
+    await expect(submitButton(page)).toBeVisible();
     await expect(
       page.getByRole('button', { name: "Can't get in? Reset your password" })
     ).toBeVisible();
   });
 
-  test('validates required fields in signup mode step-by-step', async ({ page }) => {
+  test('keeps the redirect target when moving to the sign-up page', async ({ page }) => {
+    await page.goto('/login?redirect=%2Fjobs');
     const isNewUi = await page.locator('#rl-user').isVisible();
-    test.skip(!isNewUi, 'Multi-step signup validation is specific to the updated UI');
+    test.skip(!isNewUi, 'The sign-up tab is specific to the updated UI');
 
     await page.getByRole('tab', { name: "I'm new here" }).click();
+    await expect(page).toHaveURL(/\/signup\?redirect=%2Fjobs$/);
+  });
 
-    // 1. Submit with empty name
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('alert')).toContainText(
-      'Add your name so we know what to call you.'
-    );
+  test('validates the sign-up form before creating an account', async ({ page }) => {
+    const isNewUi = await page.locator('#rl-user').isVisible();
+    test.skip(!isNewUi, 'The sign-up tab is specific to the updated UI');
 
-    // 2. Fill name, submit with empty username/email
-    await page.locator('#rl-name').fill('Alex Morgan');
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('alert')).toContainText(
-      'Add your email or mobile number.'
-    );
+    let signupRequests = 0;
+    await page.route('**/api/v1/auth/signup', async (route) => {
+      signupRequests += 1;
+      await route.abort();
+    });
 
-    // 3. Fill username, submit with no password
-    await page.locator('#rl-user').fill('alex@example.com');
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('alert')).toContainText(
-      'Make a password to keep your account safe.'
-    );
+    await page.getByRole('tab', { name: "I'm new here" }).click();
+    await expect(page).toHaveURL(/\/signup$/);
 
-    // 4. A password the sign-up page would refuse is caught here too
-    await page.locator('#rl-pass').fill('abcdefgh');
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('alert')).toContainText(
-      'Use at least 8 characters, with an uppercase letter'
-    );
+    const createButton = page.getByRole('button', { name: 'Create my account' });
+
+    // 1. Empty form: every required field is flagged
+    await createButton.click();
+    await expect(page.getByText('Username is required.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Required!', { exact: true })).toBeVisible();
+    await expect(page.getByText('Password is required.', { exact: true })).toBeVisible();
+    await expect(page.locator('#auth-username')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#auth-email')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#auth-password')).toHaveAttribute('aria-invalid', 'true');
+
+    // 2. A malformed email is refused
+    await page.locator('#auth-email').fill('alex.example.com');
+    await expect(page.getByText('Valid email required!', { exact: true })).toBeVisible();
+
+    // 3. A weak password is refused
+    await page.locator('#auth-password').fill('abcdefgh');
+    await expect(
+      page.getByText(/Use at least 8 characters, with an uppercase letter/)
+    ).toBeVisible();
+
+    // 4. Confirmation must match the password
+    await page.locator('#auth-password').fill('Test@1234');
+    await page.locator('#auth-confirmPassword').fill('Test@12345');
+    await createButton.click();
+    await expect(page.getByText("Password didn't matched.", { exact: true })).toBeVisible();
+
+    // Nothing was sent while the form was invalid
+    expect(signupRequests).toBe(0);
   });
 });
 
