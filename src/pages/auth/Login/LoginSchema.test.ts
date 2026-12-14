@@ -22,10 +22,9 @@ describe('LoginFormSchema validation', () => {
     );
   });
 
-  it('fails when username has invalid format/characters', async () => {
-    await expect(
-      rules.validate({ userName: 'user with spaces!', password: 'password123' })
-    ).rejects.toThrow(/Invalid Email or Username/i);
+  it('passes a username with spaces, so accounts made before usernames had a format can log in', async () => {
+    const data = { userName: 'user with spaces', password: 'password123' };
+    await expect(rules.validate(data)).resolves.toMatchObject(data);
   });
 
   it('passes when valid username and password are provided', async () => {

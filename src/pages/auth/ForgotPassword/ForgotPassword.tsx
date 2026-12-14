@@ -7,7 +7,7 @@ import { Box } from '@mui/material';
 import { Snackbar } from '../../../components/UI/Snackbar';
 import { useSchema } from '../../../utils/validation';
 import { ForgotPasswordFormSchema } from './ForgotPasswordSchema';
-import { authService } from '../../../services/api/auth';
+import { useForgotPassword } from '../authQueries';
 import { extractErrorMessage } from '../../../utils/errorHandler';
 import { AuthShell } from '../Login/AuthShell';
 import { RouteMapDesktop } from '../Login/RouteMapDesktop';
@@ -32,7 +32,8 @@ export const ForgotPassword: React.FC = () => {
   } = methods;
 
   const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
+  const forgotPassword = useForgotPassword();
+  const isLoading = forgotPassword.isPending;
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
     message: string;
@@ -43,38 +44,34 @@ export const ForgotPassword: React.FC = () => {
     variant: 'success',
   });
 
-  const onSubmit = async (data: ForgotPasswordFormData) => {
-    setIsLoading(true);
+  const onSubmit = (data: ForgotPasswordFormData) => {
     setSnackbar({ open: false, message: '', variant: 'success' });
 
-    try {
-      const response = await authService.forgotPassword({ email: data.email });
+    forgotPassword.mutate(
+      { email: data.email },
+      {
+        onSuccess: (response) => {
+          setSnackbar({
+            open: true,
+            message: response.data.message || 'Password reset link has been sent to your email!',
+            variant: 'success',
+          });
 
-      setSnackbar({
-        open: true,
-        message: response.data.message || 'Password reset link has been sent to your email!',
-        variant: 'success',
-      });
-
-      // Redirect to reset password page with email after 2 seconds
-      setTimeout(() => {
-        navigate(`/reset-password?email=${encodeURIComponent(data.email)}`);
-      }, 2000);
-    } catch (error: unknown) {
-      console.error('Password reset failed:', error);
-      const errorMessage = extractErrorMessage(
-        error,
-        'Failed to send reset email. Please try again.'
-      );
-
-      setSnackbar({
-        open: true,
-        message: errorMessage,
-        variant: 'error',
-      });
-    } finally {
-      setIsLoading(false);
-    }
+          // Redirect to reset password page with email after 2 seconds
+          setTimeout(() => {
+            navigate(`/reset-password?email=${encodeURIComponent(data.email)}`);
+          }, 2000);
+        },
+        onError: (error) => {
+          console.error('Password reset failed:', error);
+          setSnackbar({
+            open: true,
+            message: extractErrorMessage(error, 'Failed to send reset email. Please try again.'),
+            variant: 'error',
+          });
+        },
+      }
+    );
   };
 
   const handleBackToLogin = () => {

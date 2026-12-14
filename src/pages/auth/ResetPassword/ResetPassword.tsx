@@ -7,7 +7,7 @@ import { Box } from '@mui/material';
 import { Snackbar } from '../../../components/UI/Snackbar';
 import { useSchema } from '../../../utils/validation';
 import { ResetPasswordFormSchema } from './ResetPasswordSchema';
-import { authService } from '../../../services/api/auth';
+import { useForgotPassword, useResetPassword } from '../authQueries';
 import { extractErrorMessage } from '../../../utils/errorHandler';
 import { AuthShell } from '../Login/AuthShell';
 import { RouteMapDesktop } from '../Login/RouteMapDesktop';
@@ -38,7 +38,10 @@ export const ResetPassword: React.FC = () => {
   } = methods;
 
   const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
+  const resetPassword = useResetPassword();
+  const sendNewCode = useForgotPassword();
+  const isLoading = resetPassword.isPending;
+  const sendingCode = sendNewCode.isPending;
   const [showNewPass, setShowNewPass] = useState(false);
   const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [snackbar, setSnackbar] = useState<{
@@ -51,70 +54,78 @@ export const ResetPassword: React.FC = () => {
     variant: 'success',
   });
   const [codeRejected, setCodeRejected] = useState(false);
-  const [sendingCode, setSendingCode] = useState(false);
 
-  const onSubmit = async (data: ResetPasswordFormData) => {
-    setIsLoading(true);
+  const onSubmit = (data: ResetPasswordFormData) => {
     setSnackbar({ open: false, message: '', variant: 'success' });
 
-    try {
-      const response = await authService.resetPassword({
+    resetPassword.mutate(
+      {
         email: data.email,
         code: data.code,
         newPassword: data.newPassword,
-      });
-      setSnackbar({
-        open: true,
-        message:
-          response.data.message || 'Password has been reset successfully! Redirecting to login...',
-        variant: 'success',
-      });
+      },
+      {
+        onSuccess: (response) => {
+          setSnackbar({
+            open: true,
+            message:
+              response.data.message || 'Password has been reset successfully! Redirecting to login...',
+            variant: 'success',
+          });
 
-      // Redirect to login after 2 seconds
-      setTimeout(() => {
-        navigate('/login');
-      }, 2000);
-    } catch (error: unknown) {
-      console.error('Password reset failed:', error);
-      const errorMessage = extractErrorMessage(error, 'Failed to reset password. Please try again.');
-      setCodeRejected((error as { status?: number })?.status === 400);
+          // Redirect to login after 2 seconds
+          setTimeout(() => {
+            navigate('/login');
+          }, 2000);
+        },
+        onError: (error) => {
+          console.error('Password reset failed:', error);
+          // A refused new password is a 400 too: only offer a new code when the code was the problem
+          const { status, validationErrors } = error as {
+            status?: number;
+            validationErrors?: Record<string, string> | string[];
+          };
+          const refusedFields =
+            validationErrors && !Array.isArray(validationErrors) ? Object.keys(validationErrors) : [];
+          setCodeRejected(status === 400 && (refusedFields.length === 0 || refusedFields.includes('code')));
 
-      setSnackbar({
-        open: true,
-        message: errorMessage,
-        variant: 'error',
-      });
-    } finally {
-      setIsLoading(false);
-    }
+          setSnackbar({
+            open: true,
+            message: extractErrorMessage(error, 'Failed to reset password. Please try again.'),
+            variant: 'error',
+          });
+        },
+      }
+    );
   };
 
-  const handleSendNewCode = async () => {
+  const handleSendNewCode = () => {
     const email = getValues('email');
     if (!email) {
       trigger('email');
       return;
     }
-    setSendingCode(true);
-    try {
-      const response = await authService.forgotPassword({ email });
-      setCodeRejected(false);
-      setSnackbar({
-        open: true,
-        message:
-          response.data.message ||
-          'We sent a new code to your email. Only the newest code works.',
-        variant: 'success',
-      });
-    } catch (error: unknown) {
-      setSnackbar({
-        open: true,
-        message: extractErrorMessage(error, 'Failed to send a new code. Please try again.'),
-        variant: 'error',
-      });
-    } finally {
-      setSendingCode(false);
-    }
+    sendNewCode.mutate(
+      { email },
+      {
+        onSuccess: (response) => {
+          setCodeRejected(false);
+          setSnackbar({
+            open: true,
+            message:
+              response.data.message || 'We sent a new code to your email. Only the newest code works.',
+            variant: 'success',
+          });
+        },
+        onError: (error) => {
+          setSnackbar({
+            open: true,
+            message: extractErrorMessage(error, 'Failed to send a new code. Please try again.'),
+            variant: 'error',
+          });
+        },
+      }
+    );
   };
 
   const handleBackToLogin = () => {
@@ -280,7 +291,10 @@ export const ResetPassword: React.FC = () => {
                   placeholder={placeHolders.newPassword || 'Enter your new password'}
                   aria-invalid={!!errors.newPassword}
                   {...methods.register('newPassword', {
-                    onChange: () => trigger('confirmPassword'),
+                    // Re-check the match only once the user has typed a confirmation
+                    onChange: () => {
+                      if (getValues('confirmPassword')) void trigger('confirmPassword');
+                    },
                   })}
                 />
                 <Box

@@ -2,33 +2,30 @@ import React, { useState, useEffect } from 'react';
 import { useForm, FormProvider, useWatch } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { AxiosError } from 'axios';
-import { FloowLogo } from '../../../components/UI/FloowLogo';
-import { Button } from '../../../components/UI/Button';
-import { Input } from '../../../components/UI/Forms/Input';
-import { PasswordInput } from '../../../components/UI/Forms/PasswordInput';
+import type { ObjectSchema } from 'yup';
+import { Box } from '@mui/material';
 import { PasswordStrength } from '../../../components/UI/PasswordStrength';
 import { Snackbar } from '../../../components/UI/Snackbar';
-import { authService, workerService } from '../../../services/api';
 import { useSchema } from '../../../utils/validation';
 import { extractErrorMessage } from '../../../utils/errorHandler';
-import { WorkerSignupSchema } from './WorkerSignupSchema';
+import { getErrorStatus } from '../../../utils/authFlow';
+import { useWorkerInvitation, useWorkerSignup } from '../authQueries';
+import { AuthShell } from '../Login/AuthShell';
+import { RouteMapDesktop } from '../Login/RouteMapDesktop';
 import {
-  SignupContainer,
-  LeftSection,
-  FormContainer,
-  HeaderSection,
-  Title,
-  Subtitle,
-  FormWrapper,
-  DividerContainer,
-  DividerLine,
-  DividerText,
-  SignInLink,
-  ErrorContainer,
-  ErrorTitle,
-  ErrorMessage,
-} from './WorkerSignup.styles';
+  AuthField,
+  AuthFooter,
+  AuthHeading,
+  AuthLinkButton,
+  AuthPasswordField,
+  AuthStatus,
+  AuthStatusText,
+  AuthSubmitButton,
+  PhoneStepMap,
+} from '../Login/AuthParts';
+import { RLForm } from '../Login/styles';
+import * as styles from '../Login/styles';
+import { WorkerSignupSchema } from './WorkerSignupSchema';
 import type { WorkerSignupFormData } from './IWorkerSignup';
 
 export const WorkerSignup: React.FC = () => {
@@ -38,7 +35,7 @@ export const WorkerSignup: React.FC = () => {
   const { fieldRules, defaultValues, placeHolders, fieldLabels } = useSchema(WorkerSignupSchema);
 
   const methods = useForm<WorkerSignupFormData>({
-    resolver: yupResolver(fieldRules),
+    resolver: yupResolver(fieldRules as unknown as ObjectSchema<WorkerSignupFormData>),
     defaultValues: {
       ...defaultValues,
       email: '',
@@ -48,8 +45,8 @@ export const WorkerSignup: React.FC = () => {
 
   const {
     handleSubmit,
-    formState: { errors },
     trigger,
+    getValues,
     setValue,
     control,
   } = methods;
@@ -58,11 +55,8 @@ export const WorkerSignup: React.FC = () => {
   const password = useWatch({ control, name: 'password', defaultValue: '' });
 
   const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
-  const [isCheckingInvitation, setIsCheckingInvitation] = useState(true);
-  const [tokenError, setTokenError] = useState<string | null>(null);
-  const [companyName, setCompanyName] = useState<string>('');
-  const [invitationEmail, setInvitationEmail] = useState<string>('');
+  const invitation = useWorkerInvitation(token);
+  const signup = useWorkerSignup();
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
     message: string;
@@ -73,58 +67,33 @@ export const WorkerSignup: React.FC = () => {
     variant: 'success',
   });
 
+  // The invited email can't be changed
+  const invitedEmail = invitation.data?.valid ? invitation.data.email : undefined;
   useEffect(() => {
-    const checkInvitation = async () => {
-      if (!token) {
-        setTokenError('Invalid invitation link. Missing token parameter.');
-        setIsCheckingInvitation(false);
-        return;
-      }
+    if (invitedEmail) setValue('email', invitedEmail);
+  }, [invitedEmail, setValue]);
 
-      try {
-        setIsCheckingInvitation(true);
-        const response = await workerService.checkInvitation(token);
+  const isCheckingInvitation = !!token && invitation.isPending;
+  const companyName = signup.data?.data.companyName || invitation.data?.companyName || '';
 
-        // Check if invitation is valid
-        if (!response.data.valid) {
-          const statusMessage =
-            response.data.status === 'EXPIRED'
-              ? 'This invitation has expired. Please contact your company administrator for a new invitation.'
-              : response.data.status === 'ACCEPTED'
-                ? 'This invitation has already been used.'
-                : 'This invitation is not valid.';
-          setTokenError(statusMessage);
-          setIsCheckingInvitation(false);
-          return;
-        }
+  let tokenError: string | null = null;
+  if (!token) {
+    tokenError = 'Invalid invitation link. Missing token parameter.';
+  } else if (invitation.isError) {
+    tokenError = extractErrorMessage(
+      invitation.error,
+      'Failed to validate invitation. Please try again or contact your company administrator.'
+    );
+  } else if (invitation.data && !invitation.data.valid) {
+    tokenError =
+      invitation.data.status === 'EXPIRED'
+        ? 'This invitation has expired. Please contact your company administrator for a new invitation.'
+        : invitation.data.status === 'ACCEPTED'
+          ? 'This invitation has already been used.'
+          : 'This invitation is not valid.';
+  }
 
-        // Set email from API response and make it non-editable
-        if (response.data.email) {
-          setInvitationEmail(response.data.email);
-          setValue('email', response.data.email);
-        }
-
-        // Set company name from API response
-        if (response.data.companyName) {
-          setCompanyName(response.data.companyName);
-        }
-
-        setIsCheckingInvitation(false);
-      } catch (error: unknown) {
-        console.error('Failed to check invitation:', error);
-        const errorMessage = extractErrorMessage(
-          error,
-          'Failed to validate invitation. Please try again or contact your company administrator.'
-        );
-        setTokenError(errorMessage);
-        setIsCheckingInvitation(false);
-      }
-    };
-
-    checkInvitation();
-  }, [token, setValue]);
-
-  const onSubmit = async (data: WorkerSignupFormData) => {
+  const onSubmit = (data: WorkerSignupFormData) => {
     if (!token) {
       setSnackbar({
         open: true,
@@ -134,207 +103,140 @@ export const WorkerSignup: React.FC = () => {
       return;
     }
 
-    setIsLoading(true);
     setSnackbar({ open: false, message: '', variant: 'success' });
 
-    try {
-      const response = await authService.signupWorkerViaInvitation({
+    signup.mutate(
+      {
         invitationToken: token,
         email: data.email,
         name: data.name,
         username: data.username,
         password: data.password,
-      });
+      },
+      {
+        onSuccess: (response) => {
+          setSnackbar({
+            open: true,
+            message: `Account created successfully! Welcome to ${response.data.companyName || 'your company'}. Redirecting to login...`,
+            variant: 'success',
+          });
 
-      console.log('Worker signup successful:', response);
+          setTimeout(() => {
+            navigate('/login');
+          }, 3000);
+        },
+        onError: (error) => {
+          console.error('Worker signup failed:', error);
 
-      const receivedCompanyName = response.data.companyName || 'your company';
-      setCompanyName(receivedCompanyName);
-
-      setSnackbar({
-        open: true,
-        message: `Account created successfully! Welcome to ${receivedCompanyName}. Redirecting to login...`,
-        variant: 'success',
-      });
-
-      setTimeout(() => {
-        navigate('/login');
-      }, 3000);
-    } catch (error: unknown) {
-      console.error('Worker signup failed:', error);
-
-      // Handle specific error cases
-      let errorMessage = extractErrorMessage(error, 'Failed to create account. Please try again.');
-
-      // Check if it's a 409 conflict error
-      if (error instanceof AxiosError) {
-        if (error.response?.status === 409) {
-          if (error.response?.data?.message?.includes('constraint')) {
+          let errorMessage = extractErrorMessage(error, 'Failed to create account. Please try again.');
+          // A database constraint message means the email or username is taken
+          if (getErrorStatus(error) === 409 && errorMessage.includes('constraint')) {
             errorMessage =
               'This email or username is already registered, or the invitation has already been used. Please use a different username or contact your administrator.';
-          } else {
-            errorMessage =
-              error.response?.data?.message || 'This invitation has already been used or account already exists.';
           }
-        }
-      }
 
-      setSnackbar({
-        open: true,
-        message: errorMessage,
-        variant: 'error',
-      });
-    } finally {
-      setIsLoading(false);
-    }
+          setSnackbar({
+            open: true,
+            message: errorMessage,
+            variant: 'error',
+          });
+        },
+      }
+    );
   };
 
-  // Show loading state while checking invitation
+  let content: React.ReactNode;
   if (isCheckingInvitation) {
-    return (
-      <SignupContainer>
-        <LeftSection>
-          <FormContainer>
-            <HeaderSection>
-              <FloowLogo variant="light" showText={true} />
-            </HeaderSection>
-            <ErrorContainer>
-              <ErrorTitle>Validating Invitation...</ErrorTitle>
-              <ErrorMessage>Please wait while we verify your invitation link.</ErrorMessage>
-            </ErrorContainer>
-          </FormContainer>
-        </LeftSection>
-      </SignupContainer>
+    content = (
+      <AuthStatus icon="clock" title="Checking your invitation...">
+        <AuthStatusText>Please wait while we verify your invitation link.</AuthStatusText>
+      </AuthStatus>
     );
-  }
-
-  // Show error if token is invalid
-  if (tokenError || !token) {
-    return (
-      <SignupContainer>
-        <LeftSection>
-          <FormContainer>
-            <HeaderSection>
-              <FloowLogo variant="light" showText={true} />
-            </HeaderSection>
-            <ErrorContainer>
-              <ErrorTitle>Invalid Invitation Link</ErrorTitle>
-              <ErrorMessage>
-                {tokenError ||
-                  'This invitation link is invalid or has expired. Please contact your company administrator for a new invitation.'}
-              </ErrorMessage>
-              <Button variant="contained" color="primary" onClick={() => navigate('/login')} sx={{ marginTop: '20px' }}>
-                Go to Login
-              </Button>
-            </ErrorContainer>
-          </FormContainer>
-        </LeftSection>
-      </SignupContainer>
+  } else if (tokenError || !token) {
+    content = (
+      <AuthStatus icon="alert" title="This invitation link didn't work">
+        <AuthStatusText>
+          {tokenError ||
+            'This invitation link is invalid or has expired. Please contact your company administrator for a new invitation.'}
+        </AuthStatusText>
+        <AuthSubmitButton onClick={() => navigate('/login')}>Go to Login</AuthSubmitButton>
+      </AuthStatus>
+    );
+  } else {
+    content = (
+      <>
+        <AuthHeading
+          title={companyName ? `Join ${companyName}` : 'Join your team'}
+          subtitle="Complete your profile to join your company's workspace."
+        />
+        <RLForm onSubmit={handleSubmit(onSubmit)} noValidate>
+          <Box sx={styles.formStack}>
+            <AuthField<WorkerSignupFormData>
+              name="email"
+              type="email"
+              label={fieldLabels.email}
+              placeholder={placeHolders.email}
+              autoComplete="email"
+              readOnly
+            />
+            <AuthField<WorkerSignupFormData>
+              name="name"
+              label={fieldLabels.name}
+              placeholder={placeHolders.name}
+              autoComplete="name"
+            />
+            <AuthField<WorkerSignupFormData>
+              name="username"
+              label={fieldLabels.username}
+              placeholder={placeHolders.username}
+              autoComplete="username"
+            />
+            <AuthPasswordField<WorkerSignupFormData>
+              name="password"
+              label={fieldLabels.password}
+              placeholder={placeHolders.password}
+              hint={<PasswordStrength password={password} />}
+              options={{
+                // Re-check the match only once the user has typed a confirmation
+                onChange: () => {
+                  if (getValues('confirmPassword')) void trigger('confirmPassword');
+                },
+              }}
+            />
+            <AuthPasswordField<WorkerSignupFormData>
+              name="confirmPassword"
+              label={fieldLabels.confirmPassword}
+              placeholder={placeHolders.confirmPassword}
+            />
+            <AuthSubmitButton disabled={signup.isPending}>
+              {signup.isPending ? 'Creating your account...' : 'Create my account'}
+            </AuthSubmitButton>
+            <AuthLinkButton onClick={() => navigate('/login')}>
+              Already have an account? Log in
+            </AuthLinkButton>
+          </Box>
+        </RLForm>
+      </>
     );
   }
 
   return (
     <FormProvider {...methods}>
-      <SignupContainer>
-        <LeftSection>
-          <FormContainer>
-            <HeaderSection>
-              <FloowLogo variant="light" showText={true} />
-              <Title>{companyName ? `You're Invited to Join ${companyName}` : 'Join Your Team'}</Title>
-              <Subtitle>Complete your profile to join your company's workspace.</Subtitle>
-            </HeaderSection>
-
-            <FormWrapper onSubmit={handleSubmit(onSubmit)}>
-              <Input
-                name="email"
-                label={fieldLabels.email}
-                type="email"
-                placeholder={placeHolders.email}
-                fullWidth
-                required
-                error={errors.email}
-                isDisabled={true}
-                readOnly={true}
-                defaultValue={invitationEmail}
-                styles={{
-                  input: {
-                    '& input': {
-                      color: '#1e293b !important',
-                      WebkitTextFillColor: '#1e293b !important',
-                      fontWeight: 500,
-                    },
-                  },
-                }}
-              />
-
-              <Input
-                name="name"
-                label={fieldLabels.name}
-                type="text"
-                placeholder={placeHolders.name}
-                fullWidth
-                required
-                error={errors.name}
-              />
-
-              <Input
-                name="username"
-                label={fieldLabels.username}
-                type="text"
-                placeholder={placeHolders.username}
-                fullWidth
-                required
-                error={errors.username}
-              />
-
-              <div>
-                <PasswordInput
-                  name="password"
-                  label={fieldLabels.password}
-                  placeholder={placeHolders.password}
-                  fullWidth
-                  required
-                  error={errors.password}
-                  onChange={() => {
-                    trigger('confirmPassword');
-                  }}
-                />
-                <PasswordStrength password={password} />
-              </div>
-
-              <PasswordInput
-                name="confirmPassword"
-                label={fieldLabels.confirmPassword}
-                placeholder={placeHolders.confirmPassword}
-                fullWidth
-                required
-                error={errors.confirmPassword}
-              />
-
-              <Button type="submit" variant="contained" color="primary" size="large" fullWidth disabled={isLoading}>
-                {isLoading ? 'Creating account...' : 'Create Account'}
-              </Button>
-
-              <DividerContainer>
-                <DividerLine />
-                <DividerText>Or</DividerText>
-                <DividerLine />
-              </DividerContainer>
-
-              <SignInLink>
-                Already have an account, <a href="/login">Sign in</a>
-              </SignInLink>
-            </FormWrapper>
-          </FormContainer>
-        </LeftSection>
-
-        <Snackbar
-          open={snackbar.open}
-          message={snackbar.message}
-          variant={snackbar.variant}
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
-        />
-      </SignupContainer>
+      <AuthShell
+        desktopMap={<RouteMapDesktop />}
+        phoneMap={<PhoneStepMap lit={isCheckingInvitation || tokenError || !token ? 0 : 1} />}
+        footer={<AuthFooter supportSubject="Help with my invitation" />}
+        snackbar={
+          <Snackbar
+            open={snackbar.open}
+            message={snackbar.message}
+            variant={snackbar.variant}
+            onClose={() => setSnackbar({ ...snackbar, open: false })}
+          />
+        }
+      >
+        {content}
+      </AuthShell>
     </FormProvider>
   );
 };

@@ -11,7 +11,7 @@ export const SignupFormSchema: IFields = {
   },
   username: {
     title: 'username',
-    rule: InputValidationRules.StringRequired,
+    rule: InputValidationRules.NewUsernameRequired,
     defaultValue: '',
     placeHolder: 'Enter your username',
     label: 'Username',
@@ -29,7 +29,7 @@ export const SignupFormSchema: IFields = {
     title: 'password',
     rule: InputValidationRules.PasswordRequired,
     defaultValue: '',
-    placeHolder: 'Enter your password',
+    placeHolder: '8+ characters with A–Z, a–z, 0–9 and a symbol',
     label: 'Password',
     isRequired: true,
   },

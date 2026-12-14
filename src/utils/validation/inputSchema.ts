@@ -21,23 +21,6 @@ const checkUserEmail = (value?: string) => {
   return false;
 };
 
-const checkUserName = (value: string, { createError }: TestContext) => {
-  if (value) {
-    const emailValidateRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    const usernameRegex = /^[a-zA-Z0-9._-]+$/; // Allow alphanumeric, dots, underscores, and hyphens
-
-    const isValid = value.match(emailValidateRegex) || value.match(usernameRegex);
-
-    if (isValid) {
-      return true;
-    }
-    return createError({
-      message: `Invalid Email or Username.`,
-    });
-  }
-  return false;
-};
-
 const checkEmailList = (value: string, { createError }: TestContext) => {
   if (value) {
     const emailValidateRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -64,20 +47,42 @@ const checkEmailList = (value: string, { createError }: TestContext) => {
   return false;
 };
 
-const checkPassword = (value: string, { createError }: TestContext) => {
-  if (value) {
-    const validRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*()_+.\-=[\]{};':"\\|,.<>/?])[A-Za-z\d!@#$%^&*()_+.\-=[\]{};':"\\|,.<>/?]{6,}$/;
+// One rule for every form that sets a password, so a password accepted on one form is
+// never refused on another. The backend only checks the length.
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_REQUIRED_CHARACTERS = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9\s]/];
 
-    const isValid = value.match(validRegex);
+const checkPassword = (value: string | undefined, { createError }: TestContext) => {
+  // An empty value is left to required(), so it shows one message, not two
+  if (!value) return true;
+  const isValid =
+    value.length >= PASSWORD_MIN_LENGTH && PASSWORD_REQUIRED_CHARACTERS.every((pattern) => pattern.test(value));
+  return (
+    isValid ||
+    createError({
+      message: 'Use at least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
+    })
+  );
+};
 
-    if (isValid) {
-      return true;
-    }
-    return createError({
-      message: `Password must contain at least 6 characters, one uppercase, one lowercase, one number, and one special character.`,
-    });
-  }
-  return false;
+// Login matches the username exactly, so one with a space could sign up but never log in.
+// 3–20 is the backend's limit.
+const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,20}$/;
+
+const checkNewUsername = (value: string | undefined, { createError }: TestContext) => {
+  if (!value) return true;
+  return (
+    USERNAME_PATTERN.test(value) ||
+    createError({ message: 'Use 3–20 letters, numbers, dots, underscores or hyphens, with no spaces.' })
+  );
+};
+
+// Blank keeps the current username; surrounding spaces are trimmed before saving
+const checkOptionalNewUsername = (value: string | null | undefined, context: TestContext) =>
+  !value?.trim() || checkNewUsername(value.trim(), context);
+
+const passwordValidationWithMessage = (requiredMessage: string) => {
+  return string().required(requiredMessage).test(checkPassword);
 };
 
 const checkDropDownField = (fieldName?: string, fullText?: boolean) => {
@@ -360,10 +365,20 @@ export const InputValidationRules = {
   Age: number().positive().integer(),
   Website: string().url().nullable(),
   Date: date().default(() => new Date()),
-  UserNameRequired: string().required('Username or Email is required.').test(checkUserName),
+  // Logging in only checks that something was typed: accounts made before usernames had
+  // a format (some contain spaces) must still be able to log in
+  UserNameRequired: string().required('Username or Email is required.'),
+  // Choosing a username (sign-up, invitations, adding a worker)
+  NewUsernameRequired: string().required('Username is required.').test(checkNewUsername),
+  NewUsernameNotRequired: string().notRequired().test(checkOptionalNewUsername),
   EmailListRequired: string().required('Required!').test(checkEmailList),
   PasswordRequired: string().required('Password is required.').test(checkPassword),
   NewPasswordRequired: string().required('Required').test(checkPassword),
+  PasswordRequiredWithMessage: passwordValidationWithMessage,
+  // The code in a password reset email
+  VerificationCodeRequired: string()
+    .required('Verification code is required')
+    .matches(/^\d{6}$/, 'Code must be 6 digits'),
   RetypePasswordMatched: string()
     .required(`Required`)
     .oneOf([ref('newPassword'), ref('password')], "Password didn't matched."),

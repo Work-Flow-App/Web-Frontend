@@ -98,6 +98,8 @@ export const IconWrapper = styled.div`
 export const Message = styled.span`
   flex: 1;
   word-break: break-word;
+  /* Several reasons from one error arrive one per line */
+  white-space: pre-line;
 `;
 
 export const CloseButton = styled.button`

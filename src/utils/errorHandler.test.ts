@@ -45,6 +45,46 @@ describe('extractErrorMessage', () => {
     expect(extractErrorMessage(error)).toBe('An unexpected error occurred. Please try again.');
   });
 
+  describe('field reasons the backend sends with "Validation failed"', () => {
+    it('shows the reason from a fetch client error instead of "Validation failed"', () => {
+      const error = {
+        message: 'Validation failed',
+        status: 400,
+        validationErrors: { password: 'Password must be at least 8 characters' },
+      };
+      expect(extractErrorMessage(error)).toBe('Password must be at least 8 characters');
+    });
+
+    it('shows the reason from an axios error instead of "Validation failed"', () => {
+      const error = {
+        response: {
+          data: { message: 'Validation failed', validationErrors: { username: 'Username must be between 3 and 20 characters' } },
+        },
+      };
+      expect(extractErrorMessage(error)).toBe('Username must be between 3 and 20 characters');
+    });
+
+    it('lists every reason, one per line, once each', () => {
+      const error = {
+        message: 'Validation failed',
+        validationErrors: { password: 'Too short', username: 'Too long', other: 'Too short' },
+      };
+      expect(extractErrorMessage(error)).toBe('Too short\nToo long');
+    });
+
+    it('keeps a message that says more than "Validation failed" above the reasons', () => {
+      const error = {
+        response: { data: { message: 'Could not save the job', validationErrors: ['Title is required'] } },
+      };
+      expect(extractErrorMessage(error)).toBe('Could not save the job\nTitle is required');
+    });
+
+    it('returns the message alone when there are no reasons', () => {
+      const error = { message: 'Validation failed', validationErrors: {} };
+      expect(extractErrorMessage(error)).toBe('Validation failed');
+    });
+  });
+
   it('should explain a Pro-only feature in plain words instead of the plan enum', () => {
     const error = {
       response: { data: { message: 'This feature requires the PROFESSIONAL plan.', code: 'PLAN_UPGRADE_REQUIRED' } },

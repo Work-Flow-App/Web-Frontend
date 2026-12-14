@@ -1,6 +1,5 @@
 import { InputValidationRules } from '../../../utils/validation';
 import type { IFields } from '../../../utils/validation';
-import { string } from 'yup';
 
 export const ResetPasswordFormSchema: IFields = {
   email: {
@@ -13,9 +12,7 @@ export const ResetPasswordFormSchema: IFields = {
   },
   code: {
     title: 'code',
-    rule: string()
-      .required('Verification code is required')
-      .matches(/^\d{6}$/, 'Code must be 6 digits'),
+    rule: InputValidationRules.VerificationCodeRequired,
     defaultValue: '',
     placeHolder: 'Enter 6-digit code',
     label: 'Verification Code',
@@ -25,7 +22,7 @@ export const ResetPasswordFormSchema: IFields = {
     title: 'newPassword',
     rule: InputValidationRules.NewPasswordRequired,
     defaultValue: '',
-    placeHolder: 'Enter your new password',
+    placeHolder: '8+ characters with A–Z, a–z, 0–9 and a symbol',
     label: 'New Password',
     isRequired: true,
   },

@@ -37,9 +37,9 @@ export const InviteMemberForm: React.FC<InviteMemberFormProps> = ({ onSuccess, o
     mode: 'onChange',
   });
 
-  const { handleSubmit, formState: { errors } } = methods;
+  const { handleSubmit, formState: { errors, isSubmitting } } = methods;
   const { showSuccess, showError } = useSnackbar();
-  const { updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm } =
+  const { updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm, setSkipResetModal } =
     useGlobalModalInnerContext();
 
   const [companyRole, setCompanyRole] = useState<CompanyRole>(MemberInviteRequestCompanyRoleEnum.Editor);
@@ -48,14 +48,18 @@ export const InviteMemberForm: React.FC<InviteMemberFormProps> = ({ onSuccess, o
   useEffect(() => {
     updateModalTitle('Invite Team Member');
     updateGlobalModalInnerConfig({
-      confirmModalButtonText: 'Send Invitation',
+      confirmModalButtonText: isSubmitting ? 'Sending...' : 'Send Invitation',
       cancelButtonText: 'Cancel',
+      isConfirmDisabled: isSubmitting,
     });
+    // Stay open on Save: invalid fields keep their errors in view, and the form closes
+    // the modal itself once the save succeeds
+    setSkipResetModal?.(true);
     updateOnClose(() => onCancel?.());
     updateOnConfirm(() => {
       handleSubmit(onSubmit)();
     });
-  }, [updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm, onCancel]);
+  }, [updateModalTitle, updateGlobalModalInnerConfig, setSkipResetModal, updateOnClose, updateOnConfirm, onCancel, isSubmitting]);
 
   const onSubmit = async (data: InviteFormData) => {
     try {

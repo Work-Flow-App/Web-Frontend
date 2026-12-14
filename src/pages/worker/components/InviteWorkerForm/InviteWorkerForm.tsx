@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -40,17 +40,17 @@ export const InviteWorkerForm: React.FC<InviteWorkerFormProps> = ({
 
   const {
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = methods;
 
   const { showSuccess, showError } = useSnackbar();
-  const [, setLoading] = useState(false);
 
   const {
     updateModalTitle,
     updateGlobalModalInnerConfig,
     updateOnClose,
     updateOnConfirm,
+    setSkipResetModal,
   } = useGlobalModalInnerContext();
 
   // Configure modal
@@ -58,9 +58,14 @@ export const InviteWorkerForm: React.FC<InviteWorkerFormProps> = ({
     updateModalTitle('Invite Worker');
 
     updateGlobalModalInnerConfig({
-      confirmModalButtonText: 'Send Invitation',
+      confirmModalButtonText: isSubmitting ? 'Sending...' : 'Send Invitation',
       cancelButtonText: 'Cancel',
+      isConfirmDisabled: isSubmitting,
     });
+
+    // Stay open on Save: invalid fields keep their errors in view, and the form closes
+    // the modal itself once the save succeeds
+    setSkipResetModal?.(true);
 
     updateOnClose(() => {
       onCancel?.();
@@ -69,10 +74,9 @@ export const InviteWorkerForm: React.FC<InviteWorkerFormProps> = ({
     updateOnConfirm(() => {
       handleSubmit(onSubmit)();
     });
-  }, [updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm, onCancel]);
+  }, [updateModalTitle, updateGlobalModalInnerConfig, setSkipResetModal, updateOnClose, updateOnConfirm, onCancel, isSubmitting]);
 
   const onSubmit = async (data: InviteFormData) => {
-    setLoading(true);
     try {
       const response = await workerService.sendWorkerInvitation({
         email: data.email,
@@ -94,8 +98,6 @@ export const InviteWorkerForm: React.FC<InviteWorkerFormProps> = ({
         'Failed to send invitation. Please try again.'
       );
       showError(errorMessage);
-    } finally {
-      setLoading(false);
     }
   };
 

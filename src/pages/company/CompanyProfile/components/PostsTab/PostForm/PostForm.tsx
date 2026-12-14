@@ -91,7 +91,7 @@ export const PostForm: React.FC<PostFormProps> = ({
   const selectedGroup = groups.find((g) => g.id === groupId);
   const { showSuccess, showError } = useSnackbar();
   const { saving, withSaving } = useFormSubmit();
-  const { updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm } =
+  const { updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm, setSkipResetModal } =
     useGlobalModalInnerContext();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -111,6 +111,9 @@ export const PostForm: React.FC<PostFormProps> = ({
       cancelButtonText: 'Cancel',
       isConfirmDisabled: saving,
     });
+    // Stay open on Save: invalid fields keep their errors in view, and the form closes
+    // the modal itself once the save succeeds
+    setSkipResetModal?.(true);
     updateOnClose(() => onCancel?.());
     updateOnConfirm(() => {
       handleSubmit((data) => onSubmitRef.current(data))();

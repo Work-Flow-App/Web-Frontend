@@ -32,19 +32,7 @@ export function computeRouteProgress({
 }: UseFormRouteProgressArgs): RouteProgressResult {
   // After successful login/signup, all 3 segments are lit
   if (phase === 'success') {
-    return {
-      lit: 3,
-      seg1: 0,
-      seg2: 0,
-      seg3: 0,
-      pin1Fill: ROUTE_COLORS.ink,
-      pin1Stroke: ROUTE_COLORS.lime,
-      pin2Fill: ROUTE_COLORS.ink,
-      pin2Stroke: ROUTE_COLORS.lime,
-      pin3Fill: ROUTE_COLORS.ink,
-      pin3Stroke: ROUTE_COLORS.lime,
-      nextBorder: ROUTE_COLORS.lime,
-    };
+    return routeProgressForLit(3);
   }
 
   let lit = 0;
@@ -60,6 +48,14 @@ export function computeRouteProgress({
     lit = Math.round((filled / 2) * 3);
   }
 
+  return routeProgressForLit(lit);
+}
+
+/**
+ * Map colours with the first `lit` legs of the route done (0 to 3), e.g. for a page
+ * that is one step of a longer flow rather than a form filling in.
+ */
+export function routeProgressForLit(lit: number): RouteProgressResult {
   const segOffset = (i: number) => (lit >= i ? 0 : 1);
   const pinFill = (i: number) => (lit >= i ? ROUTE_COLORS.ink : ROUTE_COLORS.white);
   const pinStroke = (i: number) =>
