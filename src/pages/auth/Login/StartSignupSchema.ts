@@ -15,7 +15,7 @@ export const StartSignupFormSchema: IFields = {
     rule: InputValidationRules.StringRequiredWithMessage('Add your email or mobile number.'),
     defaultValue: '',
     placeHolder: 'sam@taylorplumbing.com',
-    label: 'Email or mobile number',
+    label: 'Email',
     isRequired: true,
   },
   password: {
