@@ -77,24 +77,38 @@ export const assetService = {
   /**
    * Every asset matching the filters, from all pages. The list endpoint has no search,
    * so screens load the whole list and search it in the browser.
+   *
+   * `onPages`, if given, gets every asset loaded so far after the first page and after each
+   * later round of pages; its last call has the same assets as the result. A screen can show
+   * the first page while the rest load, and keep what loaded if a later page fails.
    */
-  async getAllAssetPages({ archived, available, groupId }: AssetListFilters = {}): Promise<{ data: AssetResponse[] }> {
+  async getAllAssetPages(
+    { archived, available, groupId }: AssetListFilters = {},
+    onPages?: (assetsSoFar: AssetResponse[]) => void
+  ): Promise<{ data: AssetResponse[] }> {
     // GET /assets ignores `available` whenever `archived` is sent, and archived=true also
     // returns active assets, so send only one of the two and filter archived ones here.
     const archivedParam = available == null ? archived : undefined;
     const fetchPage = async (page: number) =>
       (await getAssetApi().assetList(page, ASSET_PAGE_SIZE, archivedParam, available, groupId)).data;
 
+    const assets: AssetResponse[] = [];
+    const addPages = (pages: PagedModelAssetResponse[]) => {
+      for (const page of pages) {
+        assets.push(...(page.content ?? []).filter((asset) => !archived || asset.archived));
+      }
+      onPages?.([...assets]);
+    };
+
     const first = await fetchPage(0);
-    const pages = [first];
+    addPages([first]);
     const totalPages = first.page?.totalPages ?? 1;
     for (let start = 1; start < totalPages; start += PAGES_PER_BATCH) {
       const batch = Array.from({ length: Math.min(PAGES_PER_BATCH, totalPages - start) }, (_, i) => start + i);
-      pages.push(...(await Promise.all(batch.map(fetchPage))));
+      addPages(await Promise.all(batch.map(fetchPage)));
     }
 
-    const assets = pages.flatMap((page) => page.content ?? []);
-    return { data: archived ? assets.filter((asset) => asset.archived) : assets };
+    return { data: assets };
   },
 
   async getAssetById(id: number) {

@@ -61,4 +61,6 @@ export interface IDataTableContextProviderProps<T = ITableRow> {
   onSelectionChange?: (selectedIds: (string | number)[]) => void;
   /** Controlled selected row IDs */
   selectedRows?: (string | number)[];
+  /** Go back to the first page whenever this changes */
+  pageResetKey?: string | number;
 }

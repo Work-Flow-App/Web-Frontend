@@ -3,7 +3,12 @@ import { AssetFormSchema, type AssetFormData } from '../../schema/AssetFormSchem
 import { SetupFormWrapper } from '../../../../components/UI/SetupFormWrapper';
 import { AssetFormFields } from '../AssetFormFields';
 import { Loader } from '../../../../components/UI';
-import { assetService, type AssetCreateRequest, type AssetUpdateRequest } from '../../../../services/api';
+import {
+  assetService,
+  type AssetCreateRequest,
+  type AssetResponse,
+  type AssetUpdateRequest,
+} from '../../../../services/api';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { useNavigate } from 'react-router-dom';
@@ -13,7 +18,8 @@ import { extractDropdownValue } from '../../../../utils/dropdownValue';
 export interface AssetFormProps {
   isModal?: boolean;
   assetId?: number;
-  onSuccess?: () => void;
+  /** Called with the asset as the server saved it */
+  onSuccess?: (asset: AssetResponse) => void;
 }
 
 export const AssetForm: React.FC<AssetFormProps> = ({ isModal = false, assetId, onSuccess }) => {
@@ -98,6 +104,7 @@ export const AssetForm: React.FC<AssetFormProps> = ({ isModal = false, assetId, 
         const hasWarehouseAddress = Object.keys(warehouseAddress).length > 0;
         const groupId = extractDropdownValue<number>(data.groupId);
 
+        let saved: AssetResponse;
         if (isEditMode) {
           // Update existing asset - only updatable fields
           const updatePayload: AssetUpdateRequest = {
@@ -114,6 +121,7 @@ export const AssetForm: React.FC<AssetFormProps> = ({ isModal = false, assetId, 
           updatePayload.groupId = groupId;
 
           const response = await assetService.updateAsset(assetId!, updatePayload);
+          saved = response.data;
           showSuccess(response.data.name ? `${response.data.name} updated successfully` : 'Asset updated successfully');
         } else {
           // Create new asset - include all fields
@@ -131,12 +139,13 @@ export const AssetForm: React.FC<AssetFormProps> = ({ isModal = false, assetId, 
           if (groupId !== undefined) createPayload.groupId = groupId;
 
           const response = await assetService.createAsset(createPayload);
+          saved = response.data;
           showSuccess(response.data.name ? `${response.data.name} added successfully` : 'Asset added successfully');
         }
 
         // Call onSuccess callback if provided (for modal usage)
         if (onSuccess) {
-          onSuccess();
+          onSuccess(saved);
         } else {
           // Navigate back to list view (for standalone usage)
           navigate('/company/assets');

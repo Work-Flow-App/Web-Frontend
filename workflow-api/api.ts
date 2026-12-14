@@ -44,6 +44,9 @@ export interface AddressResponse {
     'latitude'?: number;
     'longitude'?: number;
 }
+export interface AiStatusResponse {
+    'enabled'?: boolean;
+}
 export interface AssetAssignmentCreateRequest {
     'assetId'?: number;
     'jobId'?: number;
@@ -489,6 +492,14 @@ export interface DashboardPreferencesUpdateRequest {
     'primaryWorkflowId'?: number;
     'widgets'?: Array<WidgetPreference>;
     'quickActions'?: Array<QuickActionPreference>;
+}
+export interface DescribeWorkRequest {
+    'beforeAttachmentId': number;
+    'afterAttachmentId': number;
+}
+export interface DescribeWorkResponse {
+    'summary'?: string;
+    'completedWorks'?: Array<string>;
 }
 export interface DeviceTokenRegisterRequest {
     'pushToken': string;
@@ -1684,6 +1695,12 @@ export const SubscriptionStatusResponseStatusEnum = {
 
 export type SubscriptionStatusResponseStatusEnum = typeof SubscriptionStatusResponseStatusEnum[keyof typeof SubscriptionStatusResponseStatusEnum];
 
+export interface TidyTextRequest {
+    'text'?: string;
+}
+export interface TidyTextResponse {
+    'text'?: string;
+}
 export interface UpdateSubscriptionAddonsRequest {
     'extraSeats'?: number;
     'extraStorageBlocks'?: number;
@@ -1970,6 +1987,266 @@ export interface WorkflowWithStepsResponse {
     'description'?: string;
     'steps'?: Array<WorkflowStepResponse>;
 }
+
+/**
+ * AIAssistApi - axios parameter creator
+ */
+export const AIAssistApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on a job step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiDescribeWork: async (stepId: number, describeWorkRequest: DescribeWorkRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'stepId' is not null or undefined
+            assertParamExists('aiDescribeWork', 'stepId', stepId)
+            // verify required parameter 'describeWorkRequest' is not null or undefined
+            assertParamExists('aiDescribeWork', 'describeWorkRequest', describeWorkRequest)
+            const localVarPath = `/api/v1/job-workflow-steps/{stepId}/ai/describe-work`
+                .replace(`{${"stepId"}}`, encodeURIComponent(String(stepId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(describeWorkRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Whether AI features are turned on (any logged-in user)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiStatus: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/ai/status`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for a job step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiTidyText: async (stepId: number, tidyTextRequest: TidyTextRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'stepId' is not null or undefined
+            assertParamExists('aiTidyText', 'stepId', stepId)
+            // verify required parameter 'tidyTextRequest' is not null or undefined
+            assertParamExists('aiTidyText', 'tidyTextRequest', tidyTextRequest)
+            const localVarPath = `/api/v1/job-workflow-steps/{stepId}/ai/tidy-text`
+                .replace(`{${"stepId"}}`, encodeURIComponent(String(stepId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(tidyTextRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * AIAssistApi - functional programming interface
+ */
+export const AIAssistApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = AIAssistApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on a job step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async aiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DescribeWorkResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.aiDescribeWork(stepId, describeWorkRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AIAssistApi.aiDescribeWork']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Whether AI features are turned on (any logged-in user)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async aiStatus(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AiStatusResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.aiStatus(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AIAssistApi.aiStatus']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for a job step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async aiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TidyTextResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.aiTidyText(stepId, tidyTextRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AIAssistApi.aiTidyText']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * AIAssistApi - factory interface
+ */
+export const AIAssistApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = AIAssistApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on a job step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig): AxiosPromise<DescribeWorkResponse> {
+            return localVarFp.aiDescribeWork(stepId, describeWorkRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Whether AI features are turned on (any logged-in user)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiStatus(options?: RawAxiosRequestConfig): AxiosPromise<AiStatusResponse> {
+            return localVarFp.aiStatus(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for a job step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig): AxiosPromise<TidyTextResponse> {
+            return localVarFp.aiTidyText(stepId, tidyTextRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * AIAssistApi - object-oriented interface
+ */
+export class AIAssistApi extends BaseAPI {
+    /**
+     * 
+     * @summary Write up the work carried out from a before and an after photo on a job step
+     * @param {number} stepId 
+     * @param {DescribeWorkRequest} describeWorkRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public aiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig) {
+        return AIAssistApiFp(this.configuration).aiDescribeWork(stepId, describeWorkRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Whether AI features are turned on (any logged-in user)
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public aiStatus(options?: RawAxiosRequestConfig) {
+        return AIAssistApiFp(this.configuration).aiStatus(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Tidy up comment text with AI for a job step
+     * @param {number} stepId 
+     * @param {TidyTextRequest} tidyTextRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public aiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig) {
+        return AIAssistApiFp(this.configuration).aiTidyText(stepId, tidyTextRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
 
 /**
  * AssetAssignmentsApi - axios parameter creator
@@ -14171,6 +14448,201 @@ export class SubscriptionApi extends BaseAPI {
      */
     public subscriptionUpdateAddons(updateSubscriptionAddonsRequest: UpdateSubscriptionAddonsRequest, options?: RawAxiosRequestConfig) {
         return SubscriptionApiFp(this.configuration).subscriptionUpdateAddons(updateSubscriptionAddonsRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * WorkerAIAssistApi - axios parameter creator
+ */
+export const WorkerAIAssistApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on an assigned step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        workerAiDescribeWork: async (stepId: number, describeWorkRequest: DescribeWorkRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'stepId' is not null or undefined
+            assertParamExists('workerAiDescribeWork', 'stepId', stepId)
+            // verify required parameter 'describeWorkRequest' is not null or undefined
+            assertParamExists('workerAiDescribeWork', 'describeWorkRequest', describeWorkRequest)
+            const localVarPath = `/api/v1/worker/job-workflow-steps/{stepId}/ai/describe-work`
+                .replace(`{${"stepId"}}`, encodeURIComponent(String(stepId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(describeWorkRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for an assigned step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        workerAiTidyText: async (stepId: number, tidyTextRequest: TidyTextRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'stepId' is not null or undefined
+            assertParamExists('workerAiTidyText', 'stepId', stepId)
+            // verify required parameter 'tidyTextRequest' is not null or undefined
+            assertParamExists('workerAiTidyText', 'tidyTextRequest', tidyTextRequest)
+            const localVarPath = `/api/v1/worker/job-workflow-steps/{stepId}/ai/tidy-text`
+                .replace(`{${"stepId"}}`, encodeURIComponent(String(stepId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(tidyTextRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * WorkerAIAssistApi - functional programming interface
+ */
+export const WorkerAIAssistApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = WorkerAIAssistApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on an assigned step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async workerAiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DescribeWorkResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.workerAiDescribeWork(stepId, describeWorkRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WorkerAIAssistApi.workerAiDescribeWork']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for an assigned step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async workerAiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TidyTextResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.workerAiTidyText(stepId, tidyTextRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WorkerAIAssistApi.workerAiTidyText']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * WorkerAIAssistApi - factory interface
+ */
+export const WorkerAIAssistApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = WorkerAIAssistApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on an assigned step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        workerAiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig): AxiosPromise<DescribeWorkResponse> {
+            return localVarFp.workerAiDescribeWork(stepId, describeWorkRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for an assigned step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        workerAiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig): AxiosPromise<TidyTextResponse> {
+            return localVarFp.workerAiTidyText(stepId, tidyTextRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * WorkerAIAssistApi - object-oriented interface
+ */
+export class WorkerAIAssistApi extends BaseAPI {
+    /**
+     * 
+     * @summary Write up the work carried out from a before and an after photo on an assigned step
+     * @param {number} stepId 
+     * @param {DescribeWorkRequest} describeWorkRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public workerAiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig) {
+        return WorkerAIAssistApiFp(this.configuration).workerAiDescribeWork(stepId, describeWorkRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Tidy up comment text with AI for an assigned step
+     * @param {number} stepId 
+     * @param {TidyTextRequest} tidyTextRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public workerAiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig) {
+        return WorkerAIAssistApiFp(this.configuration).workerAiTidyText(stepId, tidyTextRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

@@ -12,6 +12,7 @@ export interface AssetTableRow {
   currentValue?: number;
   status: 'available' | 'in-use' | 'archived';
   currentLocation?: string;
+  groupId?: number;
   groupName?: string;
   available: boolean;
   archived: boolean;

@@ -232,6 +232,7 @@ const Table = <T extends ITableRow = ITableRow>({
   onSelectionChange,
   selectedRows,
   view = true,
+  pageResetKey,
   ...props
 }: IEnhancedTable<T> & { view?: boolean }) => {
   const allColumnLabels = useMemo(() => columns.map((c) => c.label), [columns]);
@@ -249,6 +250,7 @@ const Table = <T extends ITableRow = ITableRow>({
       initialRowsPerPage={rowsPerPage}
       onSelectionChange={onSelectionChange}
       selectedRows={selectedRows}
+      pageResetKey={pageResetKey}
     >
       <TableInner<T> 
         customiseColumns={customiseColumns}

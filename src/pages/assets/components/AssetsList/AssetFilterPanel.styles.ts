@@ -105,6 +105,15 @@ export const FilterChip = styled(Chip)({
   fontSize: rem(12),
 });
 
+export const LoadingMoreNote = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: rem(8),
+  marginBottom: rem(12),
+  fontSize: rem(13),
+  color: theme.palette.text.secondary,
+}));
+
 export const ClearAllChip = styled(Chip)({
   borderRadius: rem(6),
   fontSize: rem(12),

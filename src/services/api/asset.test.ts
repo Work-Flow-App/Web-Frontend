@@ -63,6 +63,32 @@ describe('assetService.getAllAssetPages', () => {
     expect(assetList).toHaveBeenCalledWith(0, 100, undefined, true, 9);
   });
 
+  it('reports the assets loaded so far after the first page and each later round', async () => {
+    serveAssets(1234, [5, 700]);
+    const counts: number[] = [];
+
+    const { data } = await assetService.getAllAssetPages({ archived: true }, (soFar) => counts.push(soFar.length));
+
+    // Page 0, then pages 1-5, 6-10 and 11-12; only archived ones are kept
+    expect(counts).toEqual([1, 1, 2, 2]);
+    expect(data.map((asset) => asset.id)).toEqual([5, 700]);
+  });
+
+  it('keeps the pages already reported when a later page fails', async () => {
+    serveAssets(250);
+    const failing = assetList.getMockImplementation()!;
+    assetList.mockImplementation(async (page: number, size: number) => {
+      if (page === 2) throw new Error('timeout');
+      return failing(page, size);
+    });
+    let lastReported = 0;
+
+    await expect(
+      assetService.getAllAssetPages({}, (soFar) => (lastReported = soFar.length))
+    ).rejects.toThrow('timeout');
+    expect(lastReported).toBe(100);
+  });
+
   it('keeps only archived assets, since archived=true also returns active ones', async () => {
     serveAssets(5, [1, 3]);
 

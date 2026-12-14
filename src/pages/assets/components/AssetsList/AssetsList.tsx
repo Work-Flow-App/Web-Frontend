@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { CircularProgress } from '@mui/material';
 import { PageWrapper } from '../../../../components/UI/PageWrapper';
-import { Search } from '../../../../components/UI/Search';
 import { IconButton } from '../../../../components/UI/Button';
 import { Badge } from '../../../../components/UI/Badge';
 import Table from '../../../../components/UI/Table/Table';
@@ -16,6 +16,8 @@ import { generateAssetColumns, type AssetTableRow } from './DataColumn';
 import { AssetForm } from '../AssetForm';
 import { formatAddress } from '../../../../utils/googleGeocoding';
 import { AssetFilterPanel, type AssetFilterState } from './AssetFilterPanel';
+import { AssetSearchBox } from './AssetSearchBox';
+import { searchAssets, searchedAssetId, byNewestAssetId } from './assetSearch';
 import {
   HeaderControls,
   FilterButtonWrapper,
@@ -24,7 +26,11 @@ import {
   ChipsRow,
   FilterChip,
   ClearAllChip,
+  LoadingMoreNote,
 } from './AssetFilterPanel.styles';
+
+const ROWS_PER_PAGE = 20;
+const SUGGESTION_LIMIT = 8;
 
 const formatAssetLocation = (asset: AssetResponse): string => {
   switch (asset.locationType) {
@@ -41,12 +47,62 @@ const formatAssetLocation = (asset: AssetResponse): string => {
   }
 };
 
+const toAssetRow = (asset: AssetResponse): AssetTableRow => {
+  let status: AssetTableRow['status'] = 'available';
+  if (asset.archived) {
+    status = 'archived';
+  } else if (!asset.available) {
+    status = 'in-use';
+  }
+
+  return {
+    id: asset.id || 0,
+    assetRef: asset.assetRef,
+    name: asset.name || '',
+    assetTag: asset.assetTag,
+    serialNumber: asset.serialNumber,
+    purchasePrice: asset.purchasePrice,
+    purchaseDate: asset.purchaseDate,
+    currentValue: undefined,
+    status,
+    currentLocation: formatAssetLocation(asset),
+    groupId: asset.groupId,
+    groupName: asset.groupName,
+    available: asset.available || false,
+    archived: asset.archived || false,
+    createdAt: asset.createdAt,
+  };
+};
+
+const toSortedRows = (assets: AssetResponse[]) => assets.map(toAssetRow).sort(byNewestAssetId);
+
+const statusFilterParams = (status: string) => {
+  if (status === 'available') return { available: true };
+  if (status === 'in-use') return { available: false };
+  if (status === 'archived') return { archived: true };
+  return {};
+};
+
+/** Whether a saved asset belongs in the list under the current filters */
+const matchesFilters = (row: AssetTableRow, status: string, group: number | '') => {
+  if (group !== '' && row.groupId !== group) return false;
+  if (status === 'available') return !row.archived && row.available;
+  if (status === 'in-use') return !row.archived && !row.available;
+  if (status === 'archived') return row.archived;
+  return !row.archived;
+};
+
 export const AssetsList: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const hasAutoOpened = useRef(false);
   const [assets, setAssets] = useState<AssetTableRow[]>([]);
   const [loading, setLoading] = useState(true);
+  // The first page is showing and the rest are still loading
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [newAssetId, setNewAssetId] = useState<number>();
+  const loadIdRef = useRef(0);
+  const loadInProgressRef = useRef(false);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [groupFilter, setGroupFilter] = useState<number | ''>('');
   const [groups, setGroups] = useState<AssetGroupResponse[]>([]);
@@ -61,7 +117,7 @@ export const AssetsList: React.FC = () => {
 
   // Debounce search input -> searchQuery
   useEffect(() => {
-    const t = setTimeout(() => setSearchQuery(searchInput), 400);
+    const t = setTimeout(() => setSearchQuery(searchInput), 200);
     return () => clearTimeout(t);
   }, [searchInput]);
 
@@ -79,63 +135,41 @@ export const AssetsList: React.FC = () => {
     fetchGroups();
   }, []);
 
-  // Fetch assets
+  // Fetch assets. The table shows the first page as soon as it arrives and grows as the
+  // rest load; if a later page fails, the assets already loaded stay on screen.
   const fetchAssets = useCallback(async () => {
+    const loadId = ++loadIdRef.current;
+    const isLatest = () => loadId === loadIdRef.current;
+    let loadedCount = 0;
+
+    loadInProgressRef.current = true;
+    setLoading(true);
+    setLoadingMore(false);
     try {
-      setLoading(true);
-
-      // Determine filter params based on status filter
-      let archived: boolean | undefined;
-      let available: boolean | undefined;
-
-      if (statusFilter === 'available') {
-        archived = false;
-        available = true;
-      } else if (statusFilter === 'in-use') {
-        archived = false;
-        available = false;
-      } else if (statusFilter === 'archived') {
-        archived = true;
-      }
-
-      const { data: assetsData } = await assetService.getAllAssetPages({
-        archived,
-        available,
-        groupId: groupFilter || undefined,
-      });
-
-      // Transform API response to table format
-      const transformedData: AssetTableRow[] = assetsData.map((asset: AssetResponse) => {
-        let status: AssetTableRow['status'] = 'available';
-        if (asset.archived) {
-          status = 'archived';
-        } else if (!asset.available) {
-          status = 'in-use';
+      await assetService.getAllAssetPages(
+        { ...statusFilterParams(statusFilter), groupId: groupFilter || undefined },
+        (assetsSoFar) => {
+          if (!isLatest()) return;
+          loadedCount = assetsSoFar.length;
+          setAssets(toSortedRows(assetsSoFar));
+          setLoading(false);
+          setLoadingMore(true);
         }
-
-        return {
-          id: asset.id || 0,
-          assetRef: asset.assetRef,
-          name: asset.name || '',
-          assetTag: asset.assetTag,
-          serialNumber: asset.serialNumber,
-          purchasePrice: asset.purchasePrice,
-          purchaseDate: asset.purchaseDate,
-          currentValue: undefined,
-          status,
-          currentLocation: formatAssetLocation(asset),
-          groupName: asset.groupName,
-          available: asset.available || false,
-          archived: asset.archived || false,
-          createdAt: asset.createdAt,
-        };
-      });
-      setAssets(transformedData);
+      );
     } catch (error) {
+      if (!isLatest()) return;
       console.error('Error fetching assets:', error);
-      showError(extractErrorMessage(error, 'Failed to load assets'));
+      showError(
+        loadedCount > 0
+          ? `Only ${loadedCount} assets could be loaded. Refresh the page to load the rest.`
+          : extractErrorMessage(error, 'Failed to load assets')
+      );
     } finally {
-      setLoading(false);
+      if (isLatest()) {
+        loadInProgressRef.current = false;
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   }, [statusFilter, groupFilter, showError]);
 
@@ -143,21 +177,29 @@ export const AssetsList: React.FC = () => {
     fetchAssets();
   }, [fetchAssets]);
 
-  // Client-side search filtering
-  const displayAssets = useMemo(() => {
-    if (!searchQuery.trim()) return assets;
-    const query = searchQuery.toLowerCase().trim();
-    return assets.filter((asset) => {
-      return (
-        asset.name.toLowerCase().includes(query) ||
-        (asset.assetRef && String(asset.assetRef).toLowerCase().includes(query)) ||
-        (asset.assetTag && asset.assetTag.toLowerCase().includes(query)) ||
-        (asset.serialNumber && asset.serialNumber.toLowerCase().includes(query)) ||
-        (asset.groupName && asset.groupName.toLowerCase().includes(query)) ||
-        (asset.currentLocation && asset.currentLocation.toLowerCase().includes(query))
-      );
-    });
-  }, [assets, searchQuery]);
+  // Put a saved asset into the list instead of loading every asset again
+  const applySavedAsset = useCallback(
+    (saved: AssetResponse) => {
+      // A load still running would overwrite the change, so load again instead
+      if (loadInProgressRef.current || saved.id == null) {
+        fetchAssets();
+        return;
+      }
+      const row = toAssetRow(saved);
+      setAssets((rows) => {
+        const others = rows.filter((r) => r.id !== row.id);
+        return matchesFilters(row, statusFilter, groupFilter) ? [...others, row].sort(byNewestAssetId) : others;
+      });
+    },
+    [fetchAssets, statusFilter, groupFilter]
+  );
+
+  // Search in the browser over ID, name, tag and serial number, best match first
+  const displayAssets = useMemo(() => searchAssets(assets, searchQuery), [assets, searchQuery]);
+  const suggestions = useMemo(
+    () => searchAssets(assets, searchInput).slice(0, SUGGESTION_LIMIT),
+    [assets, searchInput]
+  );
 
   // Handle add asset
   const handleAddAsset = useCallback(() => {
@@ -168,14 +210,16 @@ export const AssetsList: React.FC = () => {
       children: (
         <AssetForm
           isModal={true}
-          onSuccess={() => {
+          onSuccess={(saved) => {
             resetGlobalModalOuterProps();
-            fetchAssets();
+            applySavedAsset(saved);
+            // Newest first, so going back to page 1 shows the new asset at the top
+            setNewAssetId(saved.id);
           }}
         />
       ),
     });
-  }, [setGlobalModalOuterProps, resetGlobalModalOuterProps, fetchAssets]);
+  }, [setGlobalModalOuterProps, resetGlobalModalOuterProps, applySavedAsset]);
 
   // Automatically trigger asset creation modal if ?openAddModal=true query parameter is present in URL
   useEffect(() => {
@@ -198,15 +242,15 @@ export const AssetsList: React.FC = () => {
           <AssetForm
             isModal={true}
             assetId={asset.id}
-            onSuccess={() => {
+            onSuccess={(saved) => {
               resetGlobalModalOuterProps();
-              fetchAssets();
+              applySavedAsset(saved);
             }}
           />
         ),
       });
     },
-    [setGlobalModalOuterProps, resetGlobalModalOuterProps, fetchAssets]
+    [setGlobalModalOuterProps, resetGlobalModalOuterProps, applySavedAsset]
   );
 
   // Handle archive asset
@@ -234,7 +278,12 @@ export const AssetsList: React.FC = () => {
                 await assetService.archiveAsset(asset.id);
                 showSuccess(`${asset.name} archived successfully`);
                 resetGlobalModalOuterProps();
-                fetchAssets();
+                // Only active assets have Archive, and an archived one leaves this list
+                if (loadInProgressRef.current) {
+                  fetchAssets();
+                } else {
+                  setAssets((rows) => rows.filter((row) => row.id !== asset.id));
+                }
               } catch (error) {
                 console.error('Error archiving asset:', error);
                 showError(extractErrorMessage(error, 'Failed to archive asset'));
@@ -369,6 +418,17 @@ export const AssetsList: React.FC = () => {
     return chips;
   }, [searchQuery, groupFilter, statusFilter, groups, statusFilterOptions]);
 
+  const emptyMessage = useMemo(() => {
+    if (loading || loadingMore) return 'No matches yet. Still loading assets…';
+    const searchedId = searchedAssetId(searchQuery);
+    if (searchedId !== null && statusFilter !== 'archived') {
+      return `No asset with ID ${searchedId} in this list. If it was archived, set Status to Archived to find it.`;
+    }
+    return activeChips.length > 0
+      ? 'No assets match the current filters.'
+      : 'No assets found. Add your first asset to get started.';
+  }, [loading, loadingMore, searchQuery, statusFilter, activeChips.length]);
+
   const currentFilterState: AssetFilterState = useMemo(
     () => ({
       status: statusFilter,
@@ -391,15 +451,17 @@ export const AssetsList: React.FC = () => {
       ]}
       headerExtra={
         <HeaderControls>
-          <Search
-            key={searchKey}
-            placeholder="Search assets..."
+          <AssetSearchBox
+            resetKey={searchKey}
+            input={searchInput}
+            suggestions={suggestions}
+            stillLoading={loading || loadingMore}
             onChange={setSearchInput}
             onSearch={(v) => {
               setSearchInput(v);
               setSearchQuery(v);
             }}
-            size="small"
+            onSelect={handleRowClick}
           />
           <FilterButtonWrapper>
             <IconButton
@@ -431,6 +493,13 @@ export const AssetsList: React.FC = () => {
         </ChipsRow>
       )}
 
+      {loadingMore && (
+        <LoadingMoreNote>
+          <CircularProgress size={12} />
+          Loading more assets… {assets.length.toLocaleString()} so far
+        </LoadingMoreNote>
+      )}
+
       <Table<AssetTableRow>
         columns={assetColumns}
         data={displayAssets}
@@ -439,12 +508,10 @@ export const AssetsList: React.FC = () => {
         actions={tableActions}
         onRowClick={handleRowClick}
         loading={loading}
-        emptyMessage={
-          activeChips.length > 0
-            ? 'No assets match the current filters.'
-            : 'No assets found. Add your first asset to get started.'
-        }
-        rowsPerPage={20}
+        emptyMessage={emptyMessage}
+        rowsPerPage={ROWS_PER_PAGE}
+        pageResetKey={`${searchQuery}|${statusFilter}|${groupFilter}|${newAssetId ?? ''}`}
+        highlightedRowId={newAssetId}
         showPagination={true}
         enableStickyLeft={true}
       />

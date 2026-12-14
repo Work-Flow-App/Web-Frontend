@@ -36,6 +36,7 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
   initialRowsPerPage = 10,
   onSelectionChange,
   selectedRows: controlledSelectedRows,
+  pageResetKey,
 }: IDataTableContextProviderProps<T>) => {
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -161,10 +162,17 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
     return filtered;
   }, [rows, globalSearchQuery, columnSearchQueries, sortConfig, columns]);
 
-  // Update totalRows when filteredRows changes
+  // Update totalRows when filteredRows changes. When the rows shrink under the current
+  // page (a search or filter), move back to the last page so the table isn't left empty.
   React.useEffect(() => {
     setTotalRows(filteredRows.length);
-  }, [filteredRows]);
+    const lastPage = Math.max(1, Math.ceil(filteredRows.length / rowsPerPage));
+    setCurrentPage((page) => Math.min(page, lastPage));
+  }, [filteredRows, rowsPerPage]);
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [pageResetKey]);
 
   const toggleRowSelection = useCallback((id: string | number) => {
     setSelectedRows((prev) => {

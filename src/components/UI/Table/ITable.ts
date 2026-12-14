@@ -87,6 +87,8 @@ export interface ITable<T = ITableRow> {
   highlightedRowId?: string | number;
   /** Show the view button on mobile responsive cards */
   view?: boolean;
+  /** Go back to the first page whenever this changes, e.g. pass the search text and filters */
+  pageResetKey?: string | number;
 }
 
 export interface IStyledTableProps {
