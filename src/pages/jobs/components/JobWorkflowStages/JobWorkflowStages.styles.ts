@@ -1,4 +1,4 @@
-import { styled } from '@mui/material/styles';
+import { styled, alpha, lighten } from '@mui/material/styles';
 import { Box, Chip, Button, IconButton, TextField, FormControl, Select } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
@@ -65,13 +65,13 @@ export const TimelineLineCompleted = styled(Box)(() => ({
   backgroundColor: '#4CAF50',
 }));
 
-export const TimelineLinePending = styled(Box)(() => ({
+export const TimelineLinePending = styled(Box)(({ theme }) => ({
   position: 'absolute',
   left: 13,
   top: 28,
   bottom: 0,
   width: 2,
-  backgroundColor: '#E0E0E0',
+  backgroundColor: theme.palette.colors.grey_200,
 }));
 
 export const StepDragGrip = styled(Box)(({ theme }) => ({
@@ -98,18 +98,18 @@ export const ReorderDragRow = styled(Box)(({ theme }) => ({
   marginBottom: theme.spacing(0.75),
   borderRadius: theme.spacing(1),
   border: `1px solid ${theme.palette.divider}`,
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.palette.background.paper,
   cursor: 'grab',
   userSelect: 'none',
   boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
   transition: 'box-shadow 0.15s ease, background-color 0.15s ease',
   '&:hover': {
-    backgroundColor: '#F5F8FF',
+    backgroundColor: theme.palette.action.hover,
     boxShadow: '0 2px 8px rgba(0,0,0,0.10)',
   },
   '&:active': {
     cursor: 'grabbing',
-    backgroundColor: '#EEF3FF',
+    backgroundColor: theme.palette.action.hover,
   },
 }));
 
@@ -311,21 +311,26 @@ export const ChipsRowBox = styled(Box)(({ theme }) => ({
   cursor: 'pointer',
 }));
 
-export const StyledStatusChip = styled(Chip)<{ chipbg?: string; chipcolor?: string }>(({ chipbg, chipcolor }) => ({
-  height: 24,
-  fontSize: 11,
-  fontWeight: 600,
-  borderRadius: '4px',
-  backgroundColor: chipbg || '#F5F5F5',
-  color: chipcolor || '#616161',
-}));
+export const StyledStatusChip = styled(Chip)<{ chipbg?: string; chipcolor?: string }>(({ theme, chipbg, chipcolor }) => {
+  const dark = theme.palette.mode === 'dark';
+  const base = chipcolor || '#9CA3AF';
+  return {
+    height: 24,
+    fontSize: 11,
+    fontWeight: 600,
+    borderRadius: '4px',
+    // Pastel chips would glow in dark mode, so use a soft tint of the chip's own colour instead
+    backgroundColor: dark ? alpha(base, 0.22) : chipbg || '#F5F5F5',
+    color: dark ? lighten(base, 0.45) : chipcolor || '#616161',
+  };
+});
 
-export const AssignedYouChip = styled(Chip)(() => ({
+export const AssignedYouChip = styled(Chip)(({ theme }) => ({
   height: 24,
   fontSize: 11,
   fontWeight: 600,
-  backgroundColor: '#F5F5F5',
-  color: '#616161',
+  backgroundColor: theme.palette.colors.grey_100,
+  color: theme.palette.text.secondary,
   borderRadius: '4px',
 }));
 
@@ -428,14 +433,14 @@ export const ReOrderWhiteButton = styled(Button)<{ isreordering?: string }>(({ t
   fontWeight: 600,
   borderRadius: theme.spacing(0.75),
   padding: '4px 12px',
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.palette.background.paper,
   borderColor: isreordering === 'true' ? theme.palette.primary.main : theme.palette.grey[300],
   color: isreordering === 'true' ? theme.palette.primary.main : theme.palette.text.primary,
   boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
   whiteSpace: 'nowrap',
   flexShrink: 0,
   '&:hover': {
-    backgroundColor: '#FAFAFA',
+    backgroundColor: theme.palette.colors.grey_100,
     borderColor: theme.palette.primary.main,
   },
   '@media (max-width: 600px)': {
@@ -452,7 +457,7 @@ export const AddStepWhiteButton = styled(Button)(({ theme }) => ({
   fontWeight: 600,
   borderRadius: theme.spacing(0.75),
   padding: '4px 12px',
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.palette.background.paper,
   borderColor: theme.palette.grey[300],
   color: theme.palette.primary.main,
   boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
@@ -460,7 +465,7 @@ export const AddStepWhiteButton = styled(Button)(({ theme }) => ({
   alignItems: 'center',
   gap: theme.spacing(0.5),
   '&:hover': {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: theme.palette.colors.grey_100,
     borderColor: theme.palette.primary.main,
   },
 }));
@@ -517,7 +522,7 @@ export const AddStepCardButton = styled(Button)(({ theme }) => ({
   padding: theme.spacing(1, 2),
   borderRadius: theme.spacing(1),
   border: `1px solid ${theme.palette.primary.main}`,
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.palette.background.paper,
   color: theme.palette.primary.main,
   fontWeight: 600,
   fontSize: '0.875rem',
@@ -526,7 +531,7 @@ export const AddStepCardButton = styled(Button)(({ theme }) => ({
   justifyContent: 'center',
   boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
   '&:hover': {
-    backgroundColor: '#F0F7FF',
+    backgroundColor: theme.palette.action.hover,
     borderColor: theme.palette.primary.dark,
   },
 }));

@@ -51,7 +51,7 @@ export const ColumnSwitch = styled(Switch)(({ theme }) => ({
     boxSizing: 'border-box',
     width: 22,
     height: 22,
-    backgroundColor: '#fff', // White thumb always
+    backgroundColor: theme.palette.background.paper, // White thumb always
   },
   '& .MuiSwitch-track': {
     borderRadius: 26 / 2,

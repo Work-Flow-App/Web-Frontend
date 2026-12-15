@@ -333,7 +333,7 @@ export const AttachmentCard = styled(Box)(({ theme }) => ({
   flexDirection: 'column',
   gap: rem(10),
   minWidth: 0,
-  backgroundColor: '#fafafa',
+  backgroundColor: theme.palette.colors.grey_100,
   transition: 'box-shadow 0.2s',
   '&:hover': {
     boxShadow: `0 ${rem(2)} ${rem(8)} rgba(0, 0, 0, 0.05)`,

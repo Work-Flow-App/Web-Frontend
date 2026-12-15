@@ -2,8 +2,8 @@ import { Box, styled } from '@mui/material';
 import { rem } from '../../../../components/UI/Typography/utility';
 import { floowColors } from '../../../../theme/colors';
 
-export const WorkflowContainer = styled(Box)(() => ({
-  background: 'white',
+export const WorkflowContainer = styled(Box)(({ theme }) => ({
+  background: theme.palette.background.paper,
   border: `${rem(1)} solid ${floowColors.grey[300]}`,
   borderRadius: rem(8),
   padding: rem(24),

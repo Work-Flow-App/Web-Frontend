@@ -52,7 +52,7 @@ export const WidgetItemRow = styled(Box)(({ theme }) => ({
   transition: 'border-color 0.15s ease',
   '&:hover': {
     borderColor: theme.palette.primary.light,
-    backgroundColor: '#fff',
+    backgroundColor: theme.palette.background.paper,
   },
 }));
 

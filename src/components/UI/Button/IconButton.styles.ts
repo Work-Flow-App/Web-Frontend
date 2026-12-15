@@ -17,7 +17,7 @@ export const StyledIconButton = styled(MuiIconButton)<StyledIconButtonProps>(
     const getColor = () => {
       switch (buttonColor) {
         case 'primary':
-          return palette.primary.main;
+          return palette.buttonColors.primaryText;
         case 'secondary':
           return palette.secondary.main;
         case 'tertiary':
@@ -29,7 +29,7 @@ export const StyledIconButton = styled(MuiIconButton)<StyledIconButtonProps>(
         case 'warning':
           return palette.warning.main;
         default:
-          return palette.primary.main;
+          return palette.buttonColors.primaryText;
       }
     };
 
@@ -94,10 +94,17 @@ export const StyledIconButton = styled(MuiIconButton)<StyledIconButtonProps>(
 
     return {
       ...getSizeStyles(),
-      borderRadius: rem(8),
+      // Squircle tile: the signature icon-button shape
+      borderRadius: rem(12),
       boxShadow: shadows[0],
-      transition: 'all 0.2s ease-in-out',
+      transition: 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease',
       position: 'relative',
+      '&:focus-visible': {
+        outline: 'none',
+        boxShadow: `0 0 0 ${rem(2)} ${palette.background.paper}, 0 0 0 ${rem(4)} ${palette.buttonColors.primary}`,
+      },
+      '&:active:not(.Mui-disabled)': { transform: 'scale(0.94)' },
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 
       // Contained variant
       ...(buttonVariant === 'contained' && {
@@ -135,7 +142,7 @@ export const StyledIconButton = styled(MuiIconButton)<StyledIconButtonProps>(
         backgroundColor: 'transparent',
         color: color,
         '&:hover': {
-          backgroundColor: `${color}14`, // 8% opacity
+          backgroundColor: `${color}1F`, // ~12% opacity
           color: color,
         },
         '&.Mui-disabled': {

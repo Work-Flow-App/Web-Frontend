@@ -3,7 +3,7 @@ import { Box, Typography, Button } from '@mui/material';
 import GoogleMap from '../../../../components/UI/GoogleMap/GoogleMap';
 
 export const SectionContainer = styled(Box)(({ theme }) => ({
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.palette.background.paper,
   borderRadius: '0.75rem',
   border: `0.0625rem solid ${theme.palette.divider}`,
   overflow: 'hidden',
@@ -106,13 +106,13 @@ export const MapEditWrapper = styled(Box)(({ theme }) => ({
   flexDirection: 'column',
   gap: '0.5rem',
   borderBottom: `0.0625rem solid ${theme.palette.divider}`,
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.palette.background.paper,
   // Target the autocomplete search input inside GoogleMap
   '& .MuiAutocomplete-root .MuiOutlinedInput-root': {
     height: '2.25rem',
     fontSize: '0.875rem',
     borderRadius: '0.375rem',
-    backgroundColor: '#fff',
+    backgroundColor: theme.palette.background.paper,
     padding: '0.125rem 0.5625rem',
     '& input': {
       padding: '0 !important',

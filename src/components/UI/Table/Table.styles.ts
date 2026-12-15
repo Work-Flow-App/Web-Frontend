@@ -1,8 +1,7 @@
-import { styled, keyframes } from '@mui/material/styles';
+import { styled, keyframes, alpha } from '@mui/material/styles';
 import { Box, TableContainer, Table, TableHead, TableBody, TableRow, TableCell, Typography } from '@mui/material';
 import { rem } from '../Typography/utility';
 import type { IStyledTableProps, IStyledTableCellProps, IStyledCheckboxProps, IStyledStatusPillProps } from './ITable';
-import { floowColors } from '../../../theme/colors';
 
 export const HeaderActionsContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -341,13 +340,13 @@ export const EmptyState = styled(Box)(({ theme }) => ({
   fontFamily: 'Manrope, sans-serif',
 }));
 
-export const LoadingOverlay = styled(Box)(() => ({
+export const LoadingOverlay = styled(Box)(({ theme }) => ({
   position: 'absolute',
   top: 0,
   left: 0,
   right: 0,
   bottom: 0,
-  background: floowColors.whiteAlpha[80],
+  background: alpha(theme.palette.background.paper, 0.8),
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

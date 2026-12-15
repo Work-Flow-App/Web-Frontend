@@ -42,14 +42,14 @@ export const Frame = styled('a', {
 
 export const PreviewImage = styled('img', {
   shouldForwardProp: (prop) => prop !== 'isDocument',
-})<{ isDocument: boolean }>(({ isDocument }) => ({
+})<{ isDocument: boolean }>(({ theme, isDocument }) => ({
   display: 'block',
   width: '100%',
   height: '100%',
   objectFit: 'cover',
   // A document's thumbnail is its first page, so show the top of it
   objectPosition: isDocument ? 'top center' : 'center',
-  backgroundColor: '#fff',
+  backgroundColor: theme.palette.background.paper,
   transition: 'opacity 0.15s',
 }));
 

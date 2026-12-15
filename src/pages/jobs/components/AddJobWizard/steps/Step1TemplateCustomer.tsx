@@ -169,8 +169,15 @@ export const Step1TemplateCustomer: React.FC<Step1Props> = ({ onStepComplete, in
   useEffect(() => {
     onConfirmRef.current = () => {
       handleSubmit((data) => {
-        const templateIdNum = Number((data.templateId as { value: string }).value);
+        const templateOption = data.templateId as { label: string; value: string };
+        const templateIdNum = Number(templateOption.value);
         const update: Partial<WizardData> = { templateId: templateIdNum };
+        const customerOption = data.customerId as { label: string; value: string } | null | undefined;
+        update.summary = {
+          templateName: templateOption.label,
+          customerName:
+            data.customerMode === 'create' ? data.customerName || undefined : customerOption?.label || undefined,
+        };
 
         if (data.customerMode === 'select' && data.customerId) {
           update.customerId = Number((data.customerId as { value: string }).value);

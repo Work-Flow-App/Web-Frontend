@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Box, OutlinedInput, IconButton, CircularProgress, Select, MenuItem } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Box, Button, OutlinedInput, IconButton, CircularProgress, Select, MenuItem } from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import PersonIcon from '@mui/icons-material/Person';
 import BusinessIcon from '@mui/icons-material/Business';
-import EmailIcon from '@mui/icons-material/Email';
-import PhoneIcon from '@mui/icons-material/Phone';
-import PhoneAndroidIcon from '@mui/icons-material/PhoneAndroid';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
 import PlaceIcon from '@mui/icons-material/Place';
 import DescriptionIcon from '@mui/icons-material/Description';
 import FlagIcon from '@mui/icons-material/Flag';
@@ -45,6 +44,7 @@ import {
 } from '../../../../utils/customAddressField';
 import { isPhoneField } from '../../../../utils/customPhoneField';
 import * as S from './JobDetailsSection.styles';
+import { PartyCard } from './PartyCard';
 
 interface JobDetailsSectionProps {
   job: JobResponse;
@@ -94,6 +94,52 @@ const CLIENT_CONTACT_FIELDS: Record<string, 'telephone' | 'email' | 'mobile' | '
   clientAddress: 'address',
 };
 
+// ── Duplicate check: is the customer/client being added already on file? ──
+type PartyKind = 'customer' | 'client';
+type PartyAttr = 'name' | 'telephone' | 'mobile' | 'email';
+
+const PARTY_FIELD: Record<string, { kind: PartyKind; attr: PartyAttr }> = {
+  customerName: { kind: 'customer', attr: 'name' },
+  customerTelephone: { kind: 'customer', attr: 'telephone' },
+  customerMobile: { kind: 'customer', attr: 'mobile' },
+  customerEmail: { kind: 'customer', attr: 'email' },
+  clientName: { kind: 'client', attr: 'name' },
+  clientTelephone: { kind: 'client', attr: 'telephone' },
+  clientMobile: { kind: 'client', attr: 'mobile' },
+  clientEmail: { kind: 'client', attr: 'email' },
+};
+
+const normName = (v?: string) => (v || '').trim().replace(/\s+/g, ' ').toLowerCase();
+const normPhone = (v?: string) => (v || '').replace(/\D/g, '').replace(/^44/, '0');
+const normEmail = (v?: string) => (v || '').trim().toLowerCase();
+
+interface PartyRecord {
+  id?: number;
+  name?: string;
+  telephone?: string;
+  mobile?: string;
+  email?: string;
+  archived?: boolean;
+}
+
+/** Finds an existing record with the same name, phone number or email. */
+const findExisting = (list: PartyRecord[], attr: PartyAttr, value: string): PartyRecord | undefined => {
+  if (attr === 'name') {
+    const v = normName(value);
+    return v.length >= 2 ? list.find((p) => !p.archived && normName(p.name) === v) : undefined;
+  }
+  if (attr === 'email') {
+    const v = normEmail(value);
+    return v.includes('@') ? list.find((p) => !p.archived && normEmail(p.email) === v) : undefined;
+  }
+  const v = normPhone(value);
+  return v.length >= 7
+    ? list.find((p) => !p.archived && (normPhone(p.telephone) === v || normPhone(p.mobile) === v))
+    : undefined;
+};
+
+const ATTR_WORD: Record<PartyAttr, string> = { name: 'name', telephone: 'phone number', mobile: 'phone number', email: 'email' };
+
 export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
   job,
   client,
@@ -131,15 +177,87 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
     country: customer?.address?.country,
   });
 
-  // Customer and client each keep their own contact details, so they're shown as two
-  // separate groups rather than one merged set where it's unclear whose details they are.
-  const customerCaption = customer
-    ? 'From the customer record. Edits update this customer everywhere it is used.'
-    : 'No customer linked. Adding any detail here creates a customer and links it to this job.';
-  const clientCaption = client
-    ? 'From the client record. Edits update this client everywhere it is used.'
-    : 'No client linked. Adding any detail here creates a client and links it to this job.';
   const templateDisplayName = template?.name || job.templateName;
+
+  // Which card is showing the "change who's linked" search (null when none)
+  const [changingParty, setChangingParty] = useState<PartyKind | null>(null);
+
+  // Lists used to spot an existing customer/client while adding one (cached app-wide)
+  const customersQuery = useQuery<PartyRecord[]>({
+    queryKey: ['customers', 'all'],
+    queryFn: async () => {
+      const res = await customerService.getAllCustomers();
+      return Array.isArray(res.data) ? res.data : [];
+    },
+    enabled: !customer?.id || changingParty === 'customer',
+    staleTime: 60_000,
+  });
+  const clientsQuery = useQuery<PartyRecord[]>({
+    queryKey: ['clients', 'all'],
+    queryFn: async () => {
+      const res = await companyClientService.getAllClients();
+      return Array.isArray(res.data) ? res.data : [];
+    },
+    enabled: !client?.id || changingParty === 'client',
+    staleTime: 60_000,
+  });
+  const [dupNudge, setDupNudge] = useState<string | null>(null);
+  const [linkingExisting, setLinkingExisting] = useState(false);
+
+  /** The existing record that matches what's being typed, only when adding (nothing linked yet). */
+  const duplicateFor = (field: string, value: string): { kind: PartyKind; attr: PartyAttr; match: PartyRecord } | null => {
+    const meta = PARTY_FIELD[field];
+    if (!meta) return null;
+    if (meta.kind === 'customer' ? customer?.id : client?.id) return null;
+    const list = (meta.kind === 'customer' ? customersQuery.data : clientsQuery.data) ?? [];
+    const match = findExisting(list, meta.attr, value);
+    return match?.id ? { ...meta, match } : null;
+  };
+
+  const handleUseExisting = async (kind: PartyKind, id: number) => {
+    if (!job.id) return;
+    setLinkingExisting(true);
+    try {
+      const jobRes = await jobService.patchJob(job.id, kind === 'customer' ? { customerId: id } : { clientId: id });
+      onJobUpdate?.(jobRes.data);
+      if (kind === 'customer') onCustomerUpdate?.((await customerService.getCustomerById(id)).data);
+      else onClientUpdate?.((await companyClientService.getClientById(id)).data);
+      showSuccess(kind === 'customer' ? 'Existing customer linked to this job' : 'Existing client linked to this job');
+      setEditingField(null);
+      setDupNudge(null);
+      setChangingParty(null);
+    } catch (err) {
+      showError(extractErrorMessage(err, `Couldn't link the ${kind}. Try again.`));
+    } finally {
+      setLinkingExisting(false);
+    }
+  };
+
+  /** Creates a brand-new customer/client with just a name and links it to this job. */
+  const handleCreateAndLink = async (kind: PartyKind, name: string) => {
+    if (!job.id || !name.trim()) return;
+    setLinkingExisting(true);
+    try {
+      let createdId: number | undefined;
+      if (kind === 'customer') {
+        const created = (await customerService.createCustomer({ name: name.trim() })).data;
+        createdId = created.id;
+        if (createdId) onJobUpdate?.((await jobService.patchJob(job.id, { customerId: createdId })).data);
+        onCustomerUpdate?.(created);
+      } else {
+        const created = (await companyClientService.createClient({ name: name.trim() })).data;
+        createdId = created.id;
+        if (createdId) onJobUpdate?.((await jobService.patchJob(job.id, { clientId: createdId })).data);
+        onClientUpdate?.(created);
+      }
+      showSuccess(`${name.trim()} added as a new ${kind}`);
+      setChangingParty(null);
+    } catch (err) {
+      showError(extractErrorMessage(err, `Couldn't add the ${kind}. Try again.`));
+    } finally {
+      setLinkingExisting(false);
+    }
+  };
 
   const handleAddressEditClick = async (target: 'address' | 'siteAddress') => {
     setEditingField(target);
@@ -275,11 +393,18 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
   };
 
   const handleCancelEdit = () => {
+    setDupNudge(null);
     setEditingField(null);
     setEditValue('');
   };
 
-  const handleSaveField = async (field: string) => {
+  const handleSaveField = async (field: string, createAnyway = false) => {
+    if (!createAnyway && duplicateFor(field, editValue)) {
+      // Stop and ask: use the existing record or create a second one
+      setDupNudge(field);
+      return;
+    }
+    setDupNudge(null);
     setSavingField(field);
     try {
       if (field === 'customerName') {
@@ -488,7 +613,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
         <S.FieldRow>
           <S.FieldIconContainer>{icon}</S.FieldIconContainer>
           <S.FieldLabel>{label}</S.FieldLabel>
-          <S.FieldValue $notSet={notSet}>{notSet ? 'Not set' : displayValue}</S.FieldValue>
+          <S.FieldValue $notSet={notSet}>{notSet ? 'Not added' : displayValue}</S.FieldValue>
           {allowEdit && (
             <S.FieldAction>
               <S.ActionButton
@@ -505,7 +630,13 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
       );
     }
 
+    const dup = isEditing ? duplicateFor(fieldKey, editValue) : null;
+    const isPhone = /Telephone$|Mobile$/.test(fieldKey);
+    const isEmail = /Email$/.test(fieldKey);
+    const linkHref = notSet ? undefined : isPhone ? `tel:${displayValue.replace(/\s/g, '')}` : isEmail ? `mailto:${displayValue}` : undefined;
+
     return (
+      <>
       <S.FieldRow>
         <S.FieldIconContainer>{icon}</S.FieldIconContainer>
         <S.FieldLabel>{label}</S.FieldLabel>
@@ -515,7 +646,14 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
             <OutlinedInput
               size="small"
               value={editValue}
-              onChange={(e) => setEditValue(e.target.value)}
+              onChange={(e) => {
+                setEditValue(e.target.value);
+                setDupNudge(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSaveField(fieldKey);
+                if (e.key === 'Escape') handleCancelEdit();
+              }}
               disabled={isSaving}
               autoFocus
               sx={{ flex: 1, height: '2rem', fontSize: '0.875rem' }}
@@ -524,7 +662,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
               <CircularProgress size={16} sx={{ ml: 1 }} />
             ) : (
               <Box display="flex">
-                <IconButton size="small" onClick={() => handleSaveField(fieldKey)} color="primary">
+                <IconButton size="small" onClick={() => handleSaveField(fieldKey)} color="primary" aria-label="Save">
                   <CheckIcon fontSize="small" />
                 </IconButton>
                 <IconButton size="small" onClick={handleCancelEdit} color="error">
@@ -535,7 +673,18 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
           </S.InlineEditContainer>
         ) : (
           <>
-            <S.FieldValue $notSet={notSet}>{notSet ? 'Not set' : displayValue}</S.FieldValue>
+            <S.FieldValue $notSet={notSet}>
+              {linkHref ? (
+                <Box
+                  component="a"
+                  href={linkHref}
+                  title={isPhone ? 'Call' : 'Send email'}
+                  sx={{ color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline', textUnderlineOffset: '3px' } }}
+                >
+                  {displayValue}
+                </Box>
+              ) : notSet ? 'Not added' : displayValue}
+            </S.FieldValue>
             {allowEdit && (
               <S.FieldAction>
                 <S.ActionButton
@@ -549,6 +698,52 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
           </>
         )}
       </S.FieldRow>
+
+      {dup && (
+        <Box
+          role="status"
+          sx={{
+            mx: 2.5,
+            mb: 1,
+            p: 1.5,
+            borderRadius: '12px',
+            border: '1px solid',
+            borderColor: dupNudge === fieldKey ? 'warning.main' : 'divider',
+            bgcolor: dupNudge === fieldKey ? 'rgba(245,158,11,0.08)' : 'rgba(119,226,13,0.08)',
+            display: 'flex',
+            gap: 1.25,
+            alignItems: 'flex-start',
+            transition: 'border-color 0.2s, background-color 0.2s',
+          }}
+        >
+          <InfoOutlinedIcon sx={{ fontSize: 20, mt: '1px', color: dupNudge === fieldKey ? 'warning.dark' : 'success.dark' }} />
+          <Box sx={{ flex: 1, minWidth: 0, fontSize: 14 }}>
+            <Box sx={{ fontWeight: 700 }}>
+              {dup.match.name || `This ${dup.kind}`} already exists as a {dup.kind}
+            </Box>
+            <Box sx={{ color: 'text.secondary', fontSize: 13 }}>
+              {dup.attr === 'name'
+                ? [dup.match.telephone || dup.match.mobile, dup.match.email].filter(Boolean).join(', ') || `Same name as an existing ${dup.kind}.`
+                : `Same ${ATTR_WORD[dup.attr]} as this ${dup.kind}.`}
+              {dupNudge === fieldKey && ' Choose one to continue.'}
+            </Box>
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
+              <Button
+                size="small"
+                variant="contained"
+                disabled={linkingExisting}
+                onClick={() => handleUseExisting(dup.kind, dup.match.id!)}
+              >
+                {linkingExisting ? 'Linking…' : `Use existing ${dup.kind}`}
+              </Button>
+              <Button size="small" variant="outlined" disabled={linkingExisting} onClick={() => handleSaveField(fieldKey, true)}>
+                Create a new one anyway
+              </Button>
+            </Box>
+          </Box>
+        </Box>
+      )}
+      </>
     );
   };
 
@@ -655,7 +850,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
           <S.FieldRow>
             <S.FieldIconContainer><LabelIcon /></S.FieldIconContainer>
             <S.FieldLabel>{label}</S.FieldLabel>
-            <S.FieldValue $notSet={notSet}>{notSet ? 'Not set' : displayValue}</S.FieldValue>
+            <S.FieldValue $notSet={notSet}>{notSet ? 'Not added' : displayValue}</S.FieldValue>
             <S.FieldAction>
               <S.ActionButton
                 variant="text"
@@ -806,7 +1001,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
           </S.InlineEditContainer>
         ) : (
           <>
-            <S.FieldValue $notSet={notSet}>{notSet ? 'Not set' : displayValue}</S.FieldValue>
+            <S.FieldValue $notSet={notSet}>{notSet ? 'Not added' : displayValue}</S.FieldValue>
             <S.FieldAction>
               <S.ActionButton variant="text" onClick={handleFieldEditClick}>
                 {notSet ? 'Add' : 'Edit'}
@@ -824,23 +1019,78 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
         <S.SectionTitle>{title}</S.SectionTitle>
       </S.SectionHeader>
 
+      {(!customer?.id || !client?.id) && (
+        <Box
+          role="status"
+          sx={(theme) => ({
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 1.25,
+            mx: 2,
+            mt: 1.5,
+            mb: 0.5,
+            p: '12px 14px',
+            borderRadius: '12px',
+            backgroundColor: alpha('#F59E0B', theme.palette.mode === 'dark' ? 0.14 : 0.1),
+            border: `1px solid ${alpha('#F59E0B', theme.palette.mode === 'dark' ? 0.35 : 0.45)}`,
+          })}
+        >
+          <InfoOutlinedIcon sx={{ fontSize: 20, mt: '1px', flexShrink: 0, color: theme => (theme.palette.mode === 'dark' ? '#FBBF24' : '#B45309') }} />
+          <Box sx={{ minWidth: 0 }}>
+            <Box sx={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3, color: 'text.primary' }}>
+              {!customer?.id && !client?.id
+                ? 'No customer or client linked yet'
+                : !customer?.id
+                  ? 'No customer linked yet'
+                  : 'No client linked yet'}
+            </Box>
+            <Box sx={{ mt: 0.5, fontSize: 13, lineHeight: 1.45, color: 'text.secondary' }}>
+              Already on file? Search below to avoid a duplicate, or add a new one.
+            </Box>
+          </Box>
+        </Box>
+      )}
+
       <S.FieldsList>
         <S.GroupHeader>
           <S.GroupTitle>
             <PersonIcon />
             Customer
           </S.GroupTitle>
-          <S.GroupCaption>{customerCaption}</S.GroupCaption>
         </S.GroupHeader>
-        {renderEditableRow(<PersonIcon />, 'Name', 'customerName', customer?.name)}
-        {renderEditableRow(<PhoneIcon />, 'Telephone', 'customerTelephone', customer?.telephone)}
-        {renderEditableRow(<EmailIcon />, 'Email', 'customerEmail', customer?.email)}
-        {renderEditableRow(<PhoneAndroidIcon />, 'Mobile', 'customerMobile', customer?.mobile)}
-        {renderEditableRow(<LocationOnIcon />, 'Address', 'address', customerAddress)}
+        <Box sx={{ px: 2, pb: 1.5 }}>
+          <PartyCard
+            kind="customer"
+            record={customer}
+            addressText={customerAddress}
+            keys={{
+              name: 'customerName',
+              telephone: 'customerTelephone',
+              mobile: 'customerMobile',
+              email: 'customerEmail',
+              address: 'address',
+            }}
+            addressOnMap
+            editingField={editingField}
+            editValue={editValue}
+            savingField={savingField}
+            candidates={customersQuery.data ?? []}
+            busy={linkingExisting}
+            changing={changingParty === 'customer'}
+            onChangingChange={(v) => setChangingParty(v ? 'customer' : null)}
+            onEditValueChange={setEditValue}
+            onStartEdit={(field, current) =>
+              field === 'address' ? handleAddressEditClick('address') : handleEditClick(field, current)
+            }
+            onCancelEdit={handleCancelEdit}
+            onSave={(field) => handleSaveField(field)}
+            onUseExisting={(id) => handleUseExisting('customer', id)}
+            onCreateNew={(name) => handleCreateAndLink('customer', name)}
+          />
+        </Box>
 
-        {/* Customer address (key 'address') is structured, so it's edited on the map. If no
-            customer is linked yet, confirming a pick creates one and links it to this job,
-            which is expected here since the row sits under the Customer heading. */}
+        {/* Customer address is structured, so it's picked on the map. If no customer is linked yet,
+            confirming a pick creates one and links it to this job. */}
         {editingField === 'address' && (
           <S.MapEditWrapper>
             <S.StyledGoogleMap
@@ -858,19 +1108,39 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
           </S.MapEditWrapper>
         )}
 
-        <S.DividerLine />
         <S.GroupHeader>
           <S.GroupTitle>
             <BusinessIcon />
             Client
           </S.GroupTitle>
-          <S.GroupCaption>{clientCaption}</S.GroupCaption>
         </S.GroupHeader>
-        {renderEditableRow(<BusinessIcon />, 'Name', 'clientName', client?.name)}
-        {renderEditableRow(<PhoneIcon />, 'Telephone', 'clientTelephone', client?.telephone)}
-        {renderEditableRow(<EmailIcon />, 'Email', 'clientEmail', client?.email)}
-        {renderEditableRow(<PhoneAndroidIcon />, 'Mobile', 'clientMobile', client?.mobile)}
-        {renderEditableRow(<LocationOnIcon />, 'Address', 'clientAddress', client?.address)}
+        <Box sx={{ px: 2, pb: 1.5 }}>
+          <PartyCard
+            kind="client"
+            record={client}
+            addressText={client?.address || ''}
+            keys={{
+              name: 'clientName',
+              telephone: 'clientTelephone',
+              mobile: 'clientMobile',
+              email: 'clientEmail',
+              address: 'clientAddress',
+            }}
+            editingField={editingField}
+            editValue={editValue}
+            savingField={savingField}
+            candidates={clientsQuery.data ?? []}
+            busy={linkingExisting}
+            changing={changingParty === 'client'}
+            onChangingChange={(v) => setChangingParty(v ? 'client' : null)}
+            onEditValueChange={setEditValue}
+            onStartEdit={handleEditClick}
+            onCancelEdit={handleCancelEdit}
+            onSave={(field) => handleSaveField(field)}
+            onUseExisting={(id) => handleUseExisting('client', id)}
+            onCreateNew={(name) => handleCreateAndLink('client', name)}
+          />
+        </Box>
 
         <S.DividerLine />
         <S.GroupHeader>

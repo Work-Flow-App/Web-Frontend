@@ -11,7 +11,7 @@ export const OverviewContainer = styled(Box)(({ theme }) => ({
 export const OverviewCard = styled(Box)(({ theme }) => ({
   flex: '1 1 11.25rem',
   minWidth: '11.25rem',
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.palette.background.paper,
   border: `1px solid ${theme.palette.divider}`,
   borderRadius: '0.75rem',
   padding: theme.spacing(1, 2),

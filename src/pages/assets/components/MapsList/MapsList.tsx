@@ -286,7 +286,7 @@ export const MapsList: React.FC = () => {
                           alignItems: 'center',
                           px: 2,
                           py: 0.75,
-                          backgroundColor: '#fafafa',
+                          backgroundColor: 'colors.grey_100',
                           borderBottom: '1px solid #e0e0e0',
                           position: 'sticky',
                           top: 0,
@@ -425,11 +425,11 @@ export const MapsList: React.FC = () => {
                               sx={{
                                 px: 2,
                                 py: 1.25,
-                                backgroundColor: '#f5f5f5',
+                                backgroundColor: 'colors.grey_100',
                                 display: 'flex',
                                 alignItems: 'center',
                                 cursor: 'pointer',
-                                '&:hover': { backgroundColor: '#eeeeee' },
+                                '&:hover': { backgroundColor: 'colors.grey_200' },
                               }}
                               onClick={() => handleJobRowClick(marker)}
                             >
@@ -454,7 +454,7 @@ export const MapsList: React.FC = () => {
                                     px: 2,
                                     py: 0.75,
                                     borderBottom: '1px solid #f0f0f0',
-                                    '&:hover': { backgroundColor: '#fafafa' },
+                                    '&:hover': { backgroundColor: 'colors.grey_100' },
                                   }}
                                 >
                                   <Box

@@ -64,18 +64,14 @@ export const RightActionsContainer = styled(Box)(({ theme }) => ({
  */
 export const ActionButton = styled(Box)(({ theme }) => ({
   cursor: 'pointer',
-  color: theme.palette.mode === 'dark'
-    ? theme.palette.text.secondary
-    : theme.palette.colors.grey_300,
+  color: theme.palette.text.secondary,
   fontSize: rem(20),
   display: 'flex',
   alignItems: 'center',
   transition: 'color 0.2s ease',
 
   '&:hover': {
-    color: theme.palette.mode === 'dark'
-      ? theme.palette.text.primary
-      : theme.palette.colors.grey_100,
+    color: theme.palette.text.primary,
   },
 
   [theme.breakpoints.down('sm')]: {
@@ -91,7 +87,7 @@ export const ActionDivider = styled(Box)(({ theme }) => ({
   height: rem(24),
   backgroundColor: theme.palette.mode === 'dark'
     ? theme.palette.text.disabled
-    : theme.palette.colors.grey_600,
+    : theme.palette.divider,
 }));
 
 /**
@@ -100,10 +96,10 @@ export const ActionDivider = styled(Box)(({ theme }) => ({
 export const UserAvatar = styled(Avatar)(({ theme }) => ({
   width: rem(32),
   height: rem(32),
-  background: theme.palette.colors.white,
+  background: theme.palette.mode === 'dark' ? theme.palette.colors.white : '#101A32',
   cursor: 'pointer',
   fontSize: rem(12),
-  color: theme.palette.colors.black,
+  color: theme.palette.mode === 'dark' ? theme.palette.colors.black : '#FFFFFF',
   fontWeight: theme.typography.fontWeightBold,
   transition: 'opacity 0.2s ease',
 
@@ -168,7 +164,7 @@ export const TrialUpgradeButton = styled(Box)(() => ({
   borderRadius: rem(12),
   backgroundColor: 'transparent',
   border: `1px solid #FFA500`,
-  color: '#FFD966',
+  color: '#B45309',
   fontSize: rem(11),
   fontWeight: 700,
   cursor: 'pointer',
@@ -183,7 +179,7 @@ export const TrialUpgradeButton = styled(Box)(() => ({
 export const TrialBadgeText = styled(Typography)(() => ({
   fontSize: rem(12),
   fontWeight: 700,
-  color: '#FFD966',
+  color: '#B45309',
   whiteSpace: 'nowrap',
 }));
 

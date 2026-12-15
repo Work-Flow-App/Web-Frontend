@@ -1113,7 +1113,7 @@ export const AttachmentTileActions = styled(Box)(({ theme }) => ({
   '& button': {
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.15)',
-    '&:hover': { backgroundColor: '#fff' },
+    '&:hover': { backgroundColor: theme.palette.background.paper },
   },
 }));
 

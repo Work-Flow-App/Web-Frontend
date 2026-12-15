@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Stepper, Step, StepLabel } from '@mui/material';
+import { keyframes } from '@mui/material/styles';
 import { useGlobalModalInnerContext } from '../../../../components/UI/GlobalModal/context';
 import { jobService } from '../../../../services/api';
 import { Loader } from '../../../../components/UI';
@@ -7,8 +8,23 @@ import { Step1TemplateCustomer } from './steps/Step1TemplateCustomer';
 import { Step2Client } from './steps/Step2Client';
 import { Step3AssignDetails } from './steps/Step3AssignDetails';
 import { Step4CustomFields } from './steps/Step4CustomFields';
+import { WIZARD_STEPS } from './wizardSteps';
+
+/**
+ * Display names collected as each step is completed. Used only for read-only
+ * summaries (e.g. the work-order ticket in CreateJobSheet) — never sent to the API.
+ */
+export interface WizardSummary {
+  templateName?: string;
+  customerName?: string;
+  clientName?: string;
+  workerNames?: string[];
+  workflowName?: string;
+  location?: string;
+}
 
 export interface WizardData {
+  summary?: WizardSummary;
   templateId?: number;
   customerId?: number;
   newCustomerData?: {
@@ -48,14 +64,25 @@ export interface WizardData {
   };
 }
 
-const WIZARD_STEPS = ['Template & Customer', 'Client', 'Assign Details', 'Custom Fields'];
+
+const stepIn = keyframes`
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+`;
 
 interface AddJobWizardProps {
   onSuccess?: () => void;
   jobId?: number;
+  /**
+   * 'modal' (default) renders its own MUI Stepper, for use inside GlobalModal.
+   * 'sheet' leaves the stepper to the host (CreateJobSheet) and animates step changes.
+   */
+  variant?: 'modal' | 'sheet';
+  /** Called whenever the collected wizard data changes. */
+  onDataChange?: (data: WizardData) => void;
 }
 
-export const AddJobWizard: React.FC<AddJobWizardProps> = ({ onSuccess, jobId }) => {
+export const AddJobWizard: React.FC<AddJobWizardProps> = ({ onSuccess, jobId, variant = 'modal', onDataChange }) => {
   const { activeScreen } = useGlobalModalInnerContext();
   const [wizardData, setWizardData] = useState<WizardData>({});
   const [originalAssetIds, setOriginalAssetIds] = useState<number[]>([]);
@@ -111,8 +138,17 @@ export const AddJobWizard: React.FC<AddJobWizardProps> = ({ onSuccess, jobId }) 
       .finally(() => setLoadingJob(false));
   }, [jobId]);
 
+  useEffect(() => {
+    onDataChange?.(wizardData);
+  }, [wizardData, onDataChange]);
+
   const onStepComplete = (data: Partial<WizardData>) => {
-    setWizardData((prev) => ({ ...prev, ...data }));
+    setWizardData((prev) => ({
+      ...prev,
+      ...data,
+      // Merge display names rather than replacing them, so each step only sets its own.
+      summary: { ...prev.summary, ...data.summary },
+    }));
   };
 
   const renderStep = () => {
@@ -136,6 +172,21 @@ export const AddJobWizard: React.FC<AddJobWizardProps> = ({ onSuccess, jobId }) 
   };
 
   if (loadingJob) return <Loader size={40} centered minHeight="380px" />;
+
+  if (variant === 'sheet') {
+    return (
+      <Box
+        key={activeScreen}
+        sx={{
+          width: '100%',
+          animation: `${stepIn} 0.26s cubic-bezier(0.16, 1, 0.3, 1)`,
+          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+        }}
+      >
+        {renderStep()}
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, width: '100%' }}>

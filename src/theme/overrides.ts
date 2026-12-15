@@ -1,6 +1,7 @@
 import type { Theme } from '@mui/material/styles';
 import { rem, em } from '../components/UI/Typography/utility';
 import { floowColors } from './colors';
+import { buttonMotion } from './buttonMotion';
 
 // Scrollbar colors per mode
 const SCROLLBAR_THUMB_DARK = '#4a4a4a';
@@ -36,13 +37,15 @@ export default {
   MuiButton: {
     styleOverrides: {
       root: {
-        borderRadius: rem(8),
+        borderRadius: rem(12),
         padding: `${rem(12)} ${rem(24)}`,
         fontSize: rem(16),
         fontWeight: 600,
         textTransform: 'none' as const,
         boxShadow: 'none',
         letterSpacing: em(0.08),
+        transition: 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease',
+        ...buttonMotion({ sheen: false }),
         '&:hover': {
           boxShadow: 'none',
         },
@@ -50,10 +53,13 @@ export default {
       // Theme-aware contained fallback — our custom StyledButton overrides this,
       // but raw MUI <Button variant="contained"> picks this up.
       contained: ({ theme }: { theme: Theme }) => ({
+        ...buttonMotion({ sheen: true }),
         backgroundColor: theme.palette.buttonColors.primary,
-        color: floowColors.white,
+        color: theme.palette.buttonColors.primaryContrast,
         '&:hover': {
           backgroundColor: theme.palette.buttonColors.primaryHover,
+          transform: 'translateY(-1px)',
+          boxShadow: `0 10px 22px -10px ${theme.palette.buttonColors.primary}`,
         },
         '&.Mui-disabled': {
           backgroundColor: theme.palette.mode === 'dark'
@@ -66,6 +72,7 @@ export default {
       }),
       // Theme-aware outlined fallback
       outlined: ({ theme }: { theme: Theme }) => ({
+        '&:hover:not(.Mui-disabled)': { transform: 'translateY(-1px)' },
         borderColor: theme.palette.mode === 'dark'
           ? floowColors.grey[700]
           : floowColors.grey[200],
@@ -93,17 +100,17 @@ export default {
       sizeLarge: {
         padding: `${rem(12)} ${rem(24)}`,
         height: rem(48),
-        borderRadius: rem(6),
+        borderRadius: rem(12),
       },
       sizeMedium: {
         padding: `${rem(12)} ${rem(24)}`,
         height: rem(44),
-        borderRadius: rem(6),
+        borderRadius: rem(12),
       },
       sizeSmall: {
         padding: `${rem(8)} ${rem(16)}`,
         height: rem(36),
-        borderRadius: rem(4),
+        borderRadius: rem(10),
       },
     },
     defaultProps: {
@@ -115,7 +122,11 @@ export default {
     styleOverrides: {
       root: ({ theme }: { theme: Theme }) => ({
         '& .MuiOutlinedInput-root': {
-          borderRadius: rem(6),
+          borderRadius: rem(12),
+          transition: 'box-shadow 0.18s ease',
+          '&.Mui-focused': {
+            boxShadow: `0 0 0 ${rem(4)} ${theme.palette.buttonColors.primary}33`,
+          },
           backgroundColor: theme.palette.mode === 'dark'
             ? floowColors.grey[900]
             : floowColors.grey[50],
@@ -132,7 +143,8 @@ export default {
               : floowColors.grey[200],
           },
           '&.Mui-focused fieldset': {
-            borderColor: theme.palette.buttonColors.primary,
+            borderColor: theme.palette.buttonColors.primaryText,
+            borderWidth: rem(1.5),
           },
           '& .MuiOutlinedInput-input': {
             color: theme.palette.mode === 'dark'
@@ -152,7 +164,7 @@ export default {
             : floowColors.text.secondary,
         },
         '& .MuiInputLabel-root.Mui-focused': {
-          color: theme.palette.buttonColors.primary,
+          color: theme.palette.buttonColors.primaryText,
         },
       }),
     },
@@ -188,7 +200,7 @@ export default {
   MuiCard: {
     styleOverrides: {
       root: ({ theme }: { theme: Theme }) => ({
-        borderRadius: rem(16),
+        borderRadius: rem(20),
         background: theme.palette.mode === 'dark'
           ? floowColors.dark.tertiary
           : floowColors.whiteAlpha[2],
@@ -210,7 +222,7 @@ export default {
         backgroundColor: theme.palette.background.paper,
       }),
       rounded: {
-        borderRadius: rem(12),
+        borderRadius: rem(16),
       },
       elevation1: ({ theme }: { theme: Theme }) => ({
         boxShadow: theme.palette.mode === 'dark'
@@ -290,6 +302,11 @@ export default {
   MuiMenu: {
     styleOverrides: {
       paper: ({ theme }: { theme: Theme }) => ({
+        borderRadius: rem(14),
+        marginTop: rem(6),
+        boxShadow: theme.palette.mode === 'dark'
+          ? `0 ${rem(16)} ${rem(40)} rgba(0,0,0,0.55)`
+          : `0 ${rem(16)} ${rem(40)} -${rem(8)} rgba(20,23,28,0.22)`,
         backgroundColor: theme.palette.mode === 'dark'
           ? floowColors.grey[900]
           : floowColors.white,
@@ -323,8 +340,31 @@ export default {
     },
   },
 
+  // Raw MUI IconButtons share the squircle tile shape of our IconButton component
+  MuiIconButton: {
+    styleOverrides: {
+      root: ({ theme }: { theme: Theme }) => ({
+        borderRadius: rem(12),
+        transition: 'background-color 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
+        '&:active': { transform: 'scale(0.94)' },
+        '&.Mui-focusVisible': {
+          boxShadow: `0 0 0 ${rem(3)} ${theme.palette.buttonColors.primary}66`,
+        },
+      }),
+    },
+  },
+
   MuiSwitch: {
     styleOverrides: {
+      switchBase: ({ theme }: { theme: Theme }) => ({
+        '&.Mui-checked': {
+          color: theme.palette.buttonColors.primaryContrast,
+          '& + .MuiSwitch-track': {
+            backgroundColor: theme.palette.buttonColors.primary,
+            opacity: 1,
+          },
+        },
+      }),
       track: ({ theme }: { theme: Theme }) => ({
         backgroundColor: theme.palette.mode === 'dark'
           ? floowColors.grey[700]

@@ -32,7 +32,7 @@ import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { generateJobColumns, type JobTableRow } from './DataColumn';
 import { getCurrentStepName } from '../../utils/jobStepUtils';
-import { AddJobWizard } from '../AddJobWizard';
+import { CreateJobSheet } from '../CreateJobSheet';
 import { useFetch, useCanMutate } from '../../../../hooks';
 import { JobFilterPanel } from './JobFilterPanel';
 import { FilterChip, ClearAllChip } from './JobsList.styles';
@@ -68,9 +68,25 @@ export const JobsList: React.FC = () => {
     }
   }, [searchParams, setSearchParams]);
 
+  // "Created today" view, opened from the sidebar's Today card (?created=today)
+  // "New jobs" view, opened from the dashboard's Needs attention list (?status=NEW)
+  const [newOnly] = useState(() => searchParams.get('status') === 'NEW');
+  const [createdToday, setCreatedToday] = useState(() => searchParams.get('created') === 'today');
+  useEffect(() => {
+    if (searchParams.get('created') === 'today') {
+      setCreatedToday(true);
+      setViewTab('active');
+      searchParams.delete('created');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
   const [hasShownNoTemplateModal, setHasShownNoTemplateModal] = useState(false);
-  const [searchInput, setSearchInput] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
+  // Design 6 create/edit job side sheet (replaces the AddJobWizard GlobalModal).
+  const [jobSheet, setJobSheet] = useState<{ open: boolean; jobId?: number }>({ open: false });
+  // ?search= comes from the search box in the top bar
+  const [searchInput, setSearchInput] = useState(() => searchParams.get('search') ?? '');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') ?? '');
   const [searchKey, setSearchKey] = useState(0);
   const [filters, setFilters] = useState<JobFilters>({});
   const [filterAnchorEl, setFilterAnchorEl] = useState<HTMLElement | null>(null);
@@ -92,6 +108,15 @@ export const JobsList: React.FC = () => {
       localStorage.removeItem('highlightJobId');
     }
   }, []);
+
+  // A new search from the top bar while already on this page
+  const urlSearch = searchParams.get('search');
+  useEffect(() => {
+    if (urlSearch === null) return;
+    setSearchInput(urlSearch);
+    setSearchQuery(urlSearch);
+    setSearchKey((k) => k + 1);
+  }, [urlSearch]);
 
   // Debounce search input → searchQuery (triggers API refetch)
   useEffect(() => {
@@ -230,9 +255,10 @@ export const JobsList: React.FC = () => {
       if (viewTab === 'archived') return jobService.getArchivedJobs();
       if (viewTab === 'completed') return jobService.getAllJobs({ ...apiFilters, status: 'COMPLETED' });
       if (viewTab === 'cancelled') return jobService.getAllJobs({ ...apiFilters, status: 'CANCELLED' });
+      if (newOnly) return jobService.getAllJobs({ ...apiFilters, status: 'NEW' });
       return jobService.getAllJobs(apiFilters);
     },
-    [viewTab, apiFilters],
+    [viewTab, apiFilters, newOnly],
     {
       skip: loadingTemplates,
       onError: (error) => showError(extractErrorMessage(error, 'Failed to load jobs')),
@@ -263,7 +289,7 @@ export const JobsList: React.FC = () => {
     }
   }, [fetchJobs, rawJobs, fetchJobWorkflows]);
 
-  const jobs = useMemo<JobTableRow[]>(() => {
+  const allJobs = useMemo<JobTableRow[]>(() => {
     const fieldsById = new Map(templateFields.filter((f) => f.id != null).map((f) => [String(f.id), f]));
     const mapped = (rawJobs ?? []).map((job: JobResponse) => {
       const fieldValues: { [key: string]: unknown } = {};
@@ -335,6 +361,13 @@ export const JobsList: React.FC = () => {
     return mapped;
   }, [rawJobs, assets, templates, customers, clients, workflows, templateStepsMap, jobWorkflowsMap, viewTab, templateFields]);
 
+  const jobs = useMemo<JobTableRow[]>(() => {
+    if (!createdToday) return allJobs;
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    return allJobs.filter((job) => new Date(job.createdAt) >= startOfToday);
+  }, [allJobs, createdToday]);
+
   // No-template modal on first load
   useEffect(() => {
     if (!loadingTemplates && templates.length === 0 && !hasShownNoTemplateModal) {
@@ -398,20 +431,8 @@ export const JobsList: React.FC = () => {
       });
       return;
     }
-    setGlobalModalOuterProps({
-      isOpen: true,
-      size: ModalSizes.LARGE,
-      fieldName: 'addJob',
-      children: (
-        <AddJobWizard
-          onSuccess={() => {
-            resetGlobalModalOuterProps();
-            refetchJobs();
-          }}
-        />
-      ),
-    });
-  }, [canMutate, reason, templates, navigate, setGlobalModalOuterProps, resetGlobalModalOuterProps, refetchJobs, showError]);
+    setJobSheet({ open: true });
+  }, [canMutate, reason, templates, navigate, setGlobalModalOuterProps, resetGlobalModalOuterProps, showError]);
 
   // Automatically trigger job creation modal if ?openAddModal=true query parameter is present in URL
   useEffect(() => {
@@ -433,22 +454,9 @@ export const JobsList: React.FC = () => {
 
   const handleEditJob = useCallback(
     (job: JobTableRow) => {
-      setGlobalModalOuterProps({
-        isOpen: true,
-        size: ModalSizes.LARGE,
-        fieldName: 'editJob',
-        children: (
-          <AddJobWizard
-            jobId={job.id}
-            onSuccess={() => {
-              resetGlobalModalOuterProps();
-              refetchJobs();
-            }}
-          />
-        ),
-      });
+      setJobSheet({ open: true, jobId: job.id });
     },
-    [setGlobalModalOuterProps, resetGlobalModalOuterProps, refetchJobs]
+    []
   );
 
   const handleDeleteJob = useCallback(
@@ -704,6 +712,14 @@ export const JobsList: React.FC = () => {
       });
     }
 
+    if (createdToday) {
+      chips.push({
+        key: 'created-today',
+        label: 'Created today',
+        onDelete: () => setCreatedToday(false),
+      });
+    }
+
     if (viewTab === 'archived') {
       chips.push({
         key: 'archived',
@@ -790,18 +806,19 @@ export const JobsList: React.FC = () => {
       });
     }
     return chips;
-  }, [filters, searchQuery, viewTab]);
+  }, [filters, searchQuery, viewTab, createdToday]);
 
   const clearAllFilters = useCallback(() => {
     setFilters({});
     setViewTab('active');
+    setCreatedToday(false);
     setSearchInput('');
     setSearchQuery('');
     setSearchKey((k) => k + 1);
   }, []);
 
   // Badge count: one per active filter dimension + 1 if archived
-  const activeBadgeCount = Object.keys(filters).length + (viewTab !== 'active' ? 1 : 0);
+  const activeBadgeCount = Object.keys(filters).length + (viewTab !== 'active' ? 1 : 0) + (createdToday ? 1 : 0);
   const hasActiveFilters = activeBadgeCount > 0;
 
   return (
@@ -826,6 +843,7 @@ export const JobsList: React.FC = () => {
         <HeaderControls>
           <Search
             key={searchKey}
+            value={searchInput}
             placeholder="Search jobs..."
             onChange={setSearchInput}
             onSearch={(v) => {
@@ -904,6 +922,15 @@ export const JobsList: React.FC = () => {
         customerOptions={customerOptions}
         clientOptions={clientOptions}
         workflowOptions={workflowOptions}
+      />
+      <CreateJobSheet
+        open={jobSheet.open}
+        jobId={jobSheet.jobId}
+        onClose={() => setJobSheet({ open: false })}
+        onSuccess={() => {
+          setJobSheet({ open: false });
+          refetchJobs();
+        }}
       />
     </PageWrapper>
   );

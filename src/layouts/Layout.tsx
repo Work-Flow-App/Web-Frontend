@@ -3,7 +3,10 @@ import { Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { Menu, MenuItem, ListItemIcon, ListItemText, Badge, Box } from '@mui/material';
 import { TopNav } from '../components/UI/TopNav';
 import { Sidebar, BottomTab } from '../components/UI/Sidebar';
-import type { SidebarItem } from '../components/UI/Sidebar';
+import type { SidebarItem, SidebarTodayCard } from '../components/UI/Sidebar';
+import { useQuery } from '@tanstack/react-query';
+import { queries } from '../services/queries';
+import { useThemeContext } from '../contexts/ThemeContext';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import PeopleIcon from '@mui/icons-material/People';
@@ -24,6 +27,7 @@ import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined';
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { Loader } from '../components/UI/Loader';
 import { loginPathFor } from '../utils/authFlow';
 import { SubscriptionBanner } from '../components/UI/SubscriptionBanner';
@@ -139,6 +143,62 @@ const RightActions = ({
 };
 
 /**
+ * Search box in the top bar. Searches jobs by customer, client, address or reference
+ * and opens the Jobs page with the results.
+ */
+const TopBarSearch = () => {
+  const navigate = useNavigate();
+  const [value, setValue] = useState('');
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = value.trim();
+    navigate(q ? `/company/jobs?search=${encodeURIComponent(q)}` : '/company/jobs');
+  };
+  return (
+    <Box
+      component="form"
+      role="search"
+      onSubmit={submit}
+      sx={{
+        display: { xs: 'none', md: 'flex' },
+        alignItems: 'center',
+        gap: 1,
+        width: { md: 280, lg: 380 },
+        height: 40,
+        px: 1.5,
+        borderRadius: '10px',
+        border: '1px solid',
+        borderColor: 'divider',
+        bgcolor: 'background.default',
+        transition: 'border-color 0.15s, box-shadow 0.15s',
+        '&:focus-within': { borderColor: 'text.secondary', boxShadow: '0 0 0 3px rgba(119,226,13,0.25)' },
+      }}
+    >
+      <SearchRoundedIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
+      <Box
+        component="input"
+        type="search"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
+        placeholder="Search jobs by customer, address or number"
+        aria-label="Search jobs"
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          border: 0,
+          outline: 'none',
+          bgcolor: 'transparent',
+          color: 'text.primary',
+          font: 'inherit',
+          fontSize: 14,
+          '&::placeholder': { color: 'text.secondary', opacity: 1 },
+        }}
+      />
+    </Box>
+  );
+};
+
+/**
  * Notification bell with unread badge and dropdown, wired to NotificationContext.
  */
 const NotificationBell = () => {
@@ -239,7 +299,10 @@ const NotificationBell = () => {
  * ```
  */
 export const Layout: React.FC = () => {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  // On phones the sidebar is a slide-in drawer, so it starts closed there
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width:599.95px)').matches
+  );
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -321,43 +384,128 @@ export const Layout: React.FC = () => {
    * Sidebar items with their icons
    * Links are handled in Sidebar component using React Router Link
    */
+  // Switch for the sidebar's live data (Today card + menu counts). It is off for now
+  // so the menu adds no extra requests. Set to true to show them again.
+  const SHOW_SIDEBAR_LIVE_DATA = false;
+
+  // Menu counts: only company accounts, loaded after the page shows and cached for a minute
+  const countsEnabled = SHOW_SIDEBAR_LIVE_DATA && hasSession && !isWorker;
+  const jobStatsQuery = useQuery({ ...queries.jobStats(), enabled: countsEnabled });
+  const invitationCountQuery = useQuery({ ...queries.pendingInvitationCount(), enabled: countsEnabled });
+  const leaveCountQuery = useQuery({ ...queries.pendingLeaveRequestCount(), enabled: countsEnabled });
+  const newJobsCount = SHOW_SIDEBAR_LIVE_DATA ? (jobStatsQuery.data?.newJobs ?? 0) : 0;
+  const invitationCount = SHOW_SIDEBAR_LIVE_DATA ? (invitationCountQuery.data ?? 0) : 0;
+  const leaveCount = SHOW_SIDEBAR_LIVE_DATA ? (leaveCountQuery.data ?? 0) : 0;
+
+  // Plainer menu names for non-technical users (Workers -> Team, and so on).
+  // Set USE_PLAIN_MENU_NAMES to false to go back to the original names.
+  const USE_PLAIN_MENU_NAMES = true;
+  const plain = (plainName: string, original: string) => (USE_PLAIN_MENU_NAMES ? plainName : original);
+
   const companySidebarItems: SidebarItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: <DashboardIcon />, href: '/company' },
-    {
-      id: 'workers',
-      label: 'Workers',
-      icon: <PeopleIcon />,
-      children: [
-        { id: 'workers-list', label: 'All Workers', icon: <PeopleIcon />, href: '/company/workers' },
-        { id: 'invitations', label: 'Invitations', icon: <MailOutlineIcon />, href: '/company/invitations' },
-        { id: 'compliance', label: 'Compliance', icon: <VerifiedUserOutlinedIcon />, href: '/company/compliance' },
-        { id: 'leave-requests', label: 'Leave Requests', icon: <EventAvailableOutlinedIcon />, href: '/company/leave-requests' },
-      ],
-    },
+    { id: 'dashboard', group: 'Work', label: 'Dashboard', icon: <DashboardIcon />, href: '/company' },
     {
       id: 'jobs',
+      group: 'Work',
       label: 'Jobs',
+      count: newJobsCount,
       icon: <WorkIcon />,
       children: [
         { id: 'jobs-list', label: 'All Jobs', icon: <WorkIcon />, href: '/company/jobs' },
-        { id: 'templates', label: 'Templates', icon: <DescriptionIcon />, href: '/company/jobs/templates' },
+        {
+          id: 'templates',
+          label: plain('Job templates', 'Templates'),
+          altLabel: 'Templates',
+          icon: <DescriptionIcon />,
+          href: '/company/jobs/templates',
+        },
         { id: 'workflows', label: 'Workfloow', icon: <AccountTreeIcon />, href: '/company/workflows' },
       ],
     },
-    { id: 'line-items', label: 'Line Items', icon: <ListAltIcon />, href: '/company/line-items' },
-    { id: 'clients', label: 'Clients', icon: <BusinessIcon />, href: '/company/clients' },
     {
-      id: 'assets',
-      label: 'Assets',
-      icon: <BuildIcon />,
+      id: 'maps',
+      group: 'Work',
+      label: plain('Map', 'Maps'),
+      altLabel: 'Maps',
+      icon: <Place />,
+      href: '/company/maps',
+    },
+    { id: 'customers', group: 'People', label: 'Customers', icon: <PersonIcon />, href: '/company/customers' },
+    { id: 'clients', group: 'People', label: 'Clients', icon: <BusinessIcon />, href: '/company/clients' },
+    {
+      id: 'workers',
+      group: 'People',
+      label: plain('Team', 'Workers'),
+      altLabel: 'Workers',
+      count: invitationCount + leaveCount,
+      countTone: 'attention',
+      icon: <PeopleIcon />,
       children: [
-        { id: 'assets-list', label: 'All Assets', icon: <BuildIcon />, href: '/company/assets' },
-        { id: 'asset-groups', label: 'Asset Groups', icon: <CategoryIcon />, href: '/company/assets/groups' },
+        {
+          id: 'workers-list',
+          label: plain('All team members', 'All Workers'),
+          altLabel: 'All Workers',
+          icon: <PeopleIcon />,
+          href: '/company/workers',
+        },
+        {
+          id: 'invitations',
+          label: 'Invitations',
+          icon: <MailOutlineIcon />,
+          href: '/company/invitations',
+          count: invitationCount,
+          countTone: 'attention',
+        },
+        {
+          id: 'compliance',
+          label: plain('Certificates and checks', 'Compliance'),
+          altLabel: 'Compliance',
+          icon: <VerifiedUserOutlinedIcon />,
+          href: '/company/compliance',
+        },
+        {
+          id: 'leave-requests',
+          label: plain('Time off', 'Leave Requests'),
+          altLabel: 'Leave Requests',
+          icon: <EventAvailableOutlinedIcon />,
+          href: '/company/leave-requests',
+          count: leaveCount,
+          countTone: 'attention',
+        },
       ],
     },
-    { id: 'maps', label: 'Maps', icon: <Place />, href: '/company/maps' },
-    { id: 'forms', label: 'Forms', icon: <DescriptionOutlinedIcon />, href: '/company/forms' },
-    { id: 'customers', label: 'Customers', icon: <PersonIcon />, href: '/company/customers' },
+    {
+      id: 'assets',
+      group: 'Resources',
+      label: plain('Equipment', 'Assets'),
+      altLabel: 'Assets',
+      icon: <BuildIcon />,
+      children: [
+        {
+          id: 'assets-list',
+          label: plain('All equipment', 'All Assets'),
+          altLabel: 'All Assets',
+          icon: <BuildIcon />,
+          href: '/company/assets',
+        },
+        {
+          id: 'asset-groups',
+          label: plain('Equipment groups', 'Asset Groups'),
+          altLabel: 'Asset Groups',
+          icon: <CategoryIcon />,
+          href: '/company/assets/groups',
+        },
+      ],
+    },
+    {
+      id: 'line-items',
+      group: 'Resources',
+      label: plain('Price list', 'Line Items'),
+      altLabel: 'Line Items',
+      icon: <ListAltIcon />,
+      href: '/company/line-items',
+    },
+    { id: 'forms', group: 'Resources', label: 'Forms', icon: <DescriptionOutlinedIcon />, href: '/company/forms' },
   ];
 
   const workerSidebarItems: SidebarItem[] = [
@@ -370,6 +518,26 @@ export const Layout: React.FC = () => {
   ];
 
   const sidebarItems: SidebarItem[] = isWorker ? workerSidebarItems : companySidebarItems;
+
+  // "Today" card: jobs created today (uses the job list's created date, no extra backend)
+  const todayJobsQuery = useQuery({
+    ...queries.newestJobs(50),
+    enabled: SHOW_SIDEBAR_LIVE_DATA && hasSession && !isWorker,
+  });
+  const todayCard = useMemo<SidebarTodayCard | undefined>(() => {
+    if (isWorker || !todayJobsQuery.data) return undefined;
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const count = todayJobsQuery.data.filter((job) => job.createdAt && new Date(job.createdAt) >= startOfToday).length;
+    const summary = count === 0 ? 'No new jobs yet' : `${count} new job${count === 1 ? '' : 's'}`;
+    return { summary, count, href: '/company/jobs?created=today' };
+  }, [isWorker, todayJobsQuery.data]);
+
+  // The menu's light/dark switch changes the whole app (same setting as Settings > Theme)
+  const { mode: colorMode, toggleColorMode } = useThemeContext();
+  const handleSidebarToneChange = (tone: 'light' | 'dark') => {
+    if (tone !== colorMode) toggleColorMode();
+  };
 
   const handleToggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -393,6 +561,9 @@ export const Layout: React.FC = () => {
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={handleToggleSidebar}
         subtitle={isWorker ? 'Worker' : 'Company'}
+        todayCard={todayCard}
+        tone={colorMode}
+        onToneChange={handleSidebarToneChange}
       />
 
       {/* Mobile Bottom Tab Navigation */}
@@ -403,6 +574,7 @@ export const Layout: React.FC = () => {
         {/* Persistent TopNav */}
         <TopNav
           isCollapsed={isSidebarCollapsed}
+          searchContent={isWorker ? undefined : <TopBarSearch />}
           rightContent={
             <>
               <NotificationBell />
