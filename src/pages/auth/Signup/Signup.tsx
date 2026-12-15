@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useForm, useWatch, FormProvider } from 'react-hook-form';
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import type { ObjectSchema } from 'yup';
 import { Box } from '@mui/material';
@@ -11,6 +11,7 @@ import { extractErrorMessage } from '../../../utils/errorHandler';
 import { getErrorCode, getErrorStatus } from '../../../utils/authFlow';
 import { AuthErrorCode } from '../../../enums/AuthErrorCode';
 import { useSignup } from '../authQueries';
+import { GoogleAuthButton } from '../components/GoogleAuthButton';
 import { AuthShell } from '../Login/AuthShell';
 import { RouteMapDesktop } from '../Login/RouteMapDesktop';
 import {
@@ -31,29 +32,14 @@ import { SignupFormSchema } from './SignupSchema';
 import type { SignupFormData } from './ISignup';
 
 /** What the login page's "I'm new here" tab passes on */
-interface SignupLocationState {
-  name?: string;
-  email?: string;
-}
-
-// The login tab also takes a mobile number, which this form can't use
-const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-
 export const Signup: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const fromLogin = (location.state ?? {}) as SignupLocationState;
-  const firstName = fromLogin.name?.trim().split(/\s+/)[0] ?? '';
-  const emailFromLogin = fromLogin.email?.trim() ?? '';
 
   const { fieldRules, defaultValues, placeHolders, fieldLabels } = useSchema(SignupFormSchema);
 
   const methods = useForm<SignupFormData>({
     resolver: yupResolver(fieldRules as unknown as ObjectSchema<SignupFormData>),
-    defaultValues: {
-      ...defaultValues,
-      email: looksLikeEmail(emailFromLogin) ? emailFromLogin : '',
-    },
+    defaultValues,
     mode: 'onChange',
   });
 
@@ -65,6 +51,7 @@ export const Signup: React.FC = () => {
 
   const signup = useSignup();
   const [signupSuccess, setSignupSuccess] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
   const [submittedEmail, setSubmittedEmail] = useState('');
   const [emailConflict, setEmailConflict] = useState<{ code: string; message: string } | null>(null);
   const [snackbar, setSnackbar] = useState<{
@@ -146,10 +133,27 @@ export const Signup: React.FC = () => {
   ) : (
     <>
       <AuthHeading
-        title={firstName ? `Hi ${firstName}, let's set you up` : 'Start free today'}
+        title="Start free today"
         subtitle="Free for 14 days. No card needed. Takes about a minute."
       />
       <AuthTabs active="signup" onSelect={(mode) => mode === 'login' && navigate('/login')} />
+
+      <GoogleAuthButton
+        onStart={() => setGoogleError(null)}
+        onError={(msg) => setGoogleError(msg)}
+      />
+      {googleError && (
+        <Box role="alert" sx={styles.errorAlert}>
+          <Box component="span" sx={styles.errorAlertText}>
+            {googleError}
+          </Box>
+        </Box>
+      )}
+      <Box aria-hidden="true" sx={styles.dividerRow}>
+        <Box sx={styles.dividerLine} />
+        <Box component="span">or</Box>
+        <Box sx={styles.dividerLine} />
+      </Box>
 
       <RLForm onSubmit={handleSubmit(onSubmit)} noValidate>
         <Box sx={styles.formStack}>

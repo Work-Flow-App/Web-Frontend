@@ -1,17 +1,16 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import type { ObjectSchema } from 'yup';
-import { GoogleLogin } from '@react-oauth/google';
-import { Box, Link, useMediaQuery, useTheme } from '@mui/material';
+import { Box, Link } from '@mui/material';
 import { getRoleFromToken } from '../../../utils/jwt';
 import { extractErrorMessage } from '../../../utils/errorHandler';
 import { safeRedirectPath } from '../../../utils/authFlow';
 import { useSchema } from '../../../utils/validation';
-import { useGoogleLogin, useLogin } from '../authQueries';
+import { useLogin } from '../authQueries';
 import { LoginFormSchema } from './LoginSchema';
-import { StartSignupFormSchema, type StartSignupFormData } from './StartSignupSchema';
+import { GoogleAuthButton } from '../components/GoogleAuthButton';
 import { SUPPORT_EMAIL } from './constants';
 import { useGreeting } from './useGreeting';
 import { useFormRouteProgress } from './useFormRouteProgress';
@@ -25,62 +24,30 @@ import type { LoginFormData } from './ILogin';
 import type { AuthResponse } from '../../../services/api';
 import type { ApiResponse } from '../../../services/api/client';
 
-// ─── Google SVG icon ──────────────────────────────────────────────────────────
-
-const GoogleIcon = () => (
-  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48">
-    <path
-      fill="#FFC107"
-      d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34.1 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"
-    />
-    <path
-      fill="#FF3D00"
-      d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
-    />
-    <path
-      fill="#4CAF50"
-      d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"
-    />
-    <path
-      fill="#1976D2"
-      d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"
-    />
-  </svg>
-);
-
-// ─── Success content ───────────────────────────────────────────────────────────
-
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export const Login: React.FC = () => {
   const loginSchema = useSchema(LoginFormSchema);
-  const signupSchema = useSchema(StartSignupFormSchema);
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
-  // Both tabs share the fields, so one form serves them; each tab checks its own fields
-  const schema = mode === 'signup' ? signupSchema : loginSchema;
+  const schema = loginSchema;
 
-  const methods = useForm<StartSignupFormData>({
-    resolver: yupResolver(schema.fieldRules as unknown as ObjectSchema<StartSignupFormData>),
-    defaultValues: { ...loginSchema.defaultValues, ...signupSchema.defaultValues },
+  const methods = useForm<LoginFormData>({
+    resolver: yupResolver(schema.fieldRules as unknown as ObjectSchema<LoginFormData>),
+    defaultValues: loginSchema.defaultValues,
   });
 
   const {
     handleSubmit,
     watch,
     register,
-    clearErrors,
     formState: { errors },
   } = methods;
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectTo = safeRedirectPath(searchParams.get('redirect'));
-  const theme = useTheme();
-  const isPhone = useMediaQuery(theme.breakpoints.down('md'));
   const greeting = useGreeting();
   const login = useLogin();
-  const googleLogin = useGoogleLogin();
-  const isLoading = login.isPending || googleLogin.isPending;
+  const isLoading = login.isPending;
 
   // ── UI state ────────────────────────────────────────────────────────────────
   const [showResendLink, setShowResendLink] = useState(false);
@@ -88,55 +55,26 @@ export const Login: React.FC = () => {
   const [showPass, setShowPass] = useState(false);
 
   // ── Watch form values for route progress ────────────────────────────────────
-  const signupName = watch('name') ?? '';
   const watchedUserName = watch('userName') ?? '';
   const watchedPassword = watch('password') ?? '';
 
   // ── Dynamic Heading and Subheading ──────────────────────────────────────────
-  const firstName = useMemo(() => {
-    return signupName.trim() ? signupName.trim().split(' ')[0] : '';
-  }, [signupName]);
-
-  const heading = useMemo(() => {
-    if (mode === 'signup') {
-      if (firstName) {
-        return isPhone ? `Hi ${firstName}!` : `Hi ${firstName}, let's set you up`;
-      }
-      return 'Start free today';
-    }
-    return greeting || 'Good afternoon';
-  }, [mode, firstName, isPhone, greeting]);
-
-  const subheading = useMemo(() => {
-    if (mode === 'signup') {
-      return isPhone
-        ? 'Free for 14 days. No card needed.'
-        : 'Free for 14 days. No card needed. Takes about a minute.';
-    }
-    return 'Log in to see today\u2019s jobs. Your day fills in as you type.';
-  }, [mode, isPhone]);
+  const heading = greeting || 'Good afternoon';
+  const subheading = 'Log in to see today\u2019s jobs. Your day fills in as you type.';
 
   // ── Route progress for phone ────────────────────────────────────────────────
   const routeProgress = useFormRouteProgress({
-    name: signupName,
+    name: '',
     userName: watchedUserName,
     password: watchedPassword,
-    mode,
+    mode: 'login',
   });
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
-  const switchMode = (next: 'login' | 'signup') => {
-    setMode(next);
-    setErrorMsg(null);
-    // One tab's errors don't apply to the other, e.g. after a failed login and a tab switch
-    clearErrors();
-  };
-
-  const continueSignup = (data: StartSignupFormData) => {
-    navigate('/signup', {
-      state: { name: data.name.trim(), email: data.userName.trim() },
-    });
+  const goToSignup = () => {
+    const rawRedirect = searchParams.get('redirect');
+    navigate(rawRedirect ? `/signup?redirect=${encodeURIComponent(rawRedirect)}` : '/signup');
   };
 
   const goToHome = (response: ApiResponse<AuthResponse>) => {
@@ -169,14 +107,6 @@ export const Login: React.FC = () => {
     );
   };
 
-  const handleGoogleSuccess = (credential: string) => {
-    setErrorMsg(null);
-    googleLogin.mutate(credential, {
-      onSuccess: goToHome,
-      onError: (error) => setErrorMsg(extractErrorMessage(error, 'Google sign-in failed. Please try again.')),
-    });
-  };
-
   // ── Shared UI sub-elements ──────────────────────────────────────────────────
 
   const FormHeading = (
@@ -196,9 +126,8 @@ export const Login: React.FC = () => {
         component="button"
         type="button"
         role="tab"
-        aria-selected={mode === 'login'}
-        sx={mode === 'login' ? styles.tabBtnActive : styles.tabBtnInactive}
-        onClick={() => switchMode('login')}
+        aria-selected
+        sx={styles.tabBtnActive}
       >
         I have an account
       </Box>
@@ -206,9 +135,9 @@ export const Login: React.FC = () => {
         component="button"
         type="button"
         role="tab"
-        aria-selected={mode === 'signup'}
-        sx={mode === 'signup' ? styles.tabBtnActive : styles.tabBtnInactive}
-        onClick={() => switchMode('signup')}
+        aria-selected={false}
+        sx={styles.tabBtnInactive}
+        onClick={goToSignup}
       >
         I&apos;m new here
       </Box>
@@ -216,26 +145,11 @@ export const Login: React.FC = () => {
   );
 
   const GoogleWrapper = (
-    <Box component="div" sx={styles.googleBtn}>
-      <GoogleIcon />
-      <Box component="span">Continue with Google</Box>
-      <Box sx={styles.googleIframeOverlay}>
-        <GoogleLogin
-          onSuccess={(credentialResponse) => {
-            if (credentialResponse.credential) {
-              handleGoogleSuccess(credentialResponse.credential);
-            }
-          }}
-          onError={() => {
-            setErrorMsg('Google sign-in was cancelled or failed.');
-          }}
-          width="100%"
-          text="signin_with"
-          shape="rectangular"
-          theme="outline"
-        />
-      </Box>
-    </Box>
+    <GoogleAuthButton
+      redirectTo={redirectTo}
+      onStart={() => setErrorMsg(null)}
+      onError={(msg) => setErrorMsg(msg)}
+    />
   );
 
   const DividerEl = (
@@ -247,31 +161,15 @@ export const Login: React.FC = () => {
   );
 
   // One message at a time, for the first field that needs attention
-  const errorText = errorMsg ?? errors.name?.message ?? errors.userName?.message ?? errors.password?.message ?? null;
+  const errorText = errorMsg ?? errors.userName?.message ?? errors.password?.message ?? null;
   const hasError = !!errorText;
 
   const FormBody = (
     <RLForm
-      onSubmit={mode === 'signup' ? handleSubmit(continueSignup) : handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(onSubmit)}
       noValidate
     >
       <Box sx={styles.formStack}>
-        {/* Name field (signup mode only) */}
-        {mode === 'signup' && (
-          <Box sx={styles.fieldWrapper}>
-            <Box component="label" htmlFor="rl-name" sx={styles.fieldLabel}>
-              {schema.fieldLabels.name}
-            </Box>
-            <RLInput
-              id="rl-name"
-              type="text"
-              autoComplete="name"
-              placeholder={schema.placeHolders.name}
-              aria-invalid={!!errors.name}
-              {...register('name')}
-            />
-          </Box>
-        )}
 
         {/* Username/Email field */}
         <Box sx={styles.fieldWrapper}>
@@ -297,7 +195,7 @@ export const Login: React.FC = () => {
             <RLInput
               id="rl-pass"
               type={showPass ? 'text' : 'password'}
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              autoComplete="current-password"
               placeholder={schema.placeHolders.password}
               aria-invalid={!!errors.password}
               {...register('password')}
@@ -355,11 +253,7 @@ export const Login: React.FC = () => {
           sx={styles.submitBtn}
         >
           <Box component="span">
-            {isLoading
-              ? 'Checking...'
-              : mode === 'signup'
-              ? 'Continue'
-              : 'Log in'}
+            {isLoading ? 'Checking...' : 'Log in'}
           </Box>
           <svg
             width="18"
@@ -375,17 +269,15 @@ export const Login: React.FC = () => {
           </svg>
         </Box>
 
-        {/* Reset link (login mode only) */}
-        {mode === 'login' && (
-          <Box
-            component="button"
-            type="button"
-            sx={styles.resetLink}
-            onClick={() => navigate('/forgot-password')}
-          >
-            Can&apos;t get in? Reset your password
-          </Box>
-        )}
+        {/* Reset link */}
+        <Box
+          component="button"
+          type="button"
+          sx={styles.resetLink}
+          onClick={() => navigate('/forgot-password')}
+        >
+          Can&apos;t get in? Reset your password
+        </Box>
       </Box>
     </RLForm>
   );
