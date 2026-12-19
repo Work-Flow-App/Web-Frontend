@@ -7,6 +7,7 @@ import type { SidebarItem, SidebarTodayCard } from '../components/UI/Sidebar';
 import { useQuery } from '@tanstack/react-query';
 import { queries } from '../services/queries';
 import { useThemeContext } from '../contexts/ThemeContext';
+import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import PeopleIcon from '@mui/icons-material/People';
@@ -32,6 +33,7 @@ import { Loader } from '../components/UI/Loader';
 import { loginPathFor } from '../utils/authFlow';
 import { SubscriptionBanner } from '../components/UI/SubscriptionBanner';
 import { UpgradePrompt } from '../components/UI/UpgradePrompt';
+import { UsageWarningBanner } from '../components/UI/UsageWarningBanner';
 import { NotificationDropdown, resolveNotificationTargetUrl } from '../components/UI/NotificationList';
 import type { INotification } from '../components/UI/NotificationList';
 import { mapNotificationToItem } from '../components/UI/NotificationList/mapNotification';
@@ -580,13 +582,15 @@ export const Layout: React.FC = () => {
               <NotificationBell />
               {trialDaysLeft !== null && (
                 <S.TrialBadge>
-                  <S.TrialBadgeIcon>!</S.TrialBadgeIcon>
+                  <S.TrialBadgeIcon aria-hidden="true">
+                    <HourglassBottomRoundedIcon />
+                  </S.TrialBadgeIcon>
                   <S.TrialBadgeText>
                     {trialDaysLeft > 0
-                      ? `${trialDaysLeft} day${trialDaysLeft !== 1 ? 's' : ''} left in trial`
-                      : 'Trial ending soon'}
+                      ? `${trialDaysLeft} day${trialDaysLeft !== 1 ? 's' : ''} left in your trial`
+                      : 'Your trial ends today'}
                   </S.TrialBadgeText>
-                  <S.TrialUpgradeButton onClick={() => navigate('/subscribe')}>Upgrade Now</S.TrialUpgradeButton>
+                  <S.TrialUpgradeButton onClick={() => navigate('/subscribe')}>Choose a plan</S.TrialUpgradeButton>
                 </S.TrialBadge>
               )}
               <RightActions
@@ -603,6 +607,7 @@ export const Layout: React.FC = () => {
 
         {/* Subscription status banner — visible for non-active company accounts */}
         <SubscriptionBanner />
+        {!isWorker && <UsageWarningBanner />}
         <UpgradePrompt />
 
         {/* Dynamic Content Area - Changes based on route */}

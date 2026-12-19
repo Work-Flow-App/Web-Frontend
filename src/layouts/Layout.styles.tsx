@@ -1,6 +1,6 @@
 import { styled } from '@mui/material/styles';
 import type { SxProps, Theme } from '@mui/material/styles';
-import { Box, Avatar, Typography } from '@mui/material';
+import { Box, Avatar, Typography, ButtonBase } from '@mui/material';
 import { rem } from '../components/UI/Typography/utility';
 
 /**
@@ -129,57 +129,54 @@ export const menuSx: SxProps<Theme> = {
 /**
  * Yellow trial badge shown in TopNav right section
  */
-export const TrialBadge = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: rem(8),
-  padding: `${rem(4)} ${rem(8)}`,
+export const TrialBadge = styled(Box)(({ theme }) => {
+  const dark = theme.palette.mode === 'dark';
+  return {
+    display: 'flex',
+    alignItems: 'center',
+    gap: rem(8),
+    padding: `${rem(3)} ${rem(4)} ${rem(3)} ${rem(10)}`,
+    borderRadius: rem(20),
+    border: `1px solid ${dark ? 'rgba(251, 191, 36, 0.4)' : 'rgba(180, 83, 9, 0.28)'}`,
+    backgroundColor: dark ? 'rgba(251, 191, 36, 0.1)' : 'rgba(245, 158, 11, 0.1)',
 
-  [theme.breakpoints.down('sm')]: {
-    display: 'none',
-  },
-}));
+    [theme.breakpoints.down('sm')]: {
+      display: 'none',
+    },
+  };
+});
 
-export const TrialBadgeIcon = styled(Box)(() => ({
+export const TrialBadgeIcon = styled(Box)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: rem(20),
-  height: rem(20),
-  borderRadius: '50%',
-  background: 'linear-gradient(135deg, #FFB300 0%, #FF8C00 100%)',
-  boxShadow: '0 2px 6px rgba(255, 140, 0, 0.5)',
-  color: '#FFFFFF',
-  fontSize: rem(11),
-  fontWeight: 800,
+  color: theme.palette.mode === 'dark' ? '#FBBF24' : '#B45309',
   flexShrink: 0,
-  lineHeight: 1,
-  letterSpacing: '-0.5px',
+  '& svg': { fontSize: rem(16) },
 }));
 
-export const TrialUpgradeButton = styled(Box)(({ theme }) => ({
+export const TrialUpgradeButton = styled(ButtonBase)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
-  padding: `${rem(3)} ${rem(10)}`,
-  borderRadius: rem(12),
-  backgroundColor: 'transparent',
-  border: `1px solid #FFA500`,
-  color: theme.palette.mode === 'dark' ? '#FBBF24' : '#B45309',
-  fontSize: rem(11),
-  fontWeight: 700,
-  cursor: 'pointer',
-  whiteSpace: 'nowrap',
-  transition: 'background-color 0.2s ease',
-
-  '&:hover': {
-    backgroundColor: 'rgba(255, 165, 0, 0.1)',
-  },
-}));
-
-export const TrialBadgeText = styled(Typography)(() => ({
+  padding: `${rem(4)} ${rem(12)}`,
+  borderRadius: rem(16),
+  backgroundColor: theme.palette.mode === 'dark' ? '#FBBF24' : '#14171C',
+  color: theme.palette.mode === 'dark' ? '#14171C' : '#FFFFFF',
+  fontFamily: 'inherit',
   fontSize: rem(12),
   fontWeight: 700,
-  color: '#B45309',
+  whiteSpace: 'nowrap',
+  transition: 'transform 0.15s ease',
+  '&:hover': {
+    transform: 'translateY(-1px)',
+  },
+  '&:focus-visible': { outline: `2px solid ${theme.palette.mode === 'dark' ? '#FBBF24' : '#14171C'}`, outlineOffset: 2 },
+}));
+
+export const TrialBadgeText = styled(Typography)(({ theme }) => ({
+  fontSize: rem(12),
+  fontWeight: 700,
+  color: theme.palette.mode === 'dark' ? '#FBBF24' : '#B45309',
   whiteSpace: 'nowrap',
 }));
 
