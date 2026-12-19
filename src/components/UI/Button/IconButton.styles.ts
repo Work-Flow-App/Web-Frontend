@@ -9,7 +9,9 @@ interface StyledIconButtonProps {
   buttonSize: IconButtonSize;
 }
 
-export const StyledIconButton = styled(MuiIconButton)<StyledIconButtonProps>(
+export const StyledIconButton = styled(MuiIconButton, {
+  shouldForwardProp: (prop) => !['buttonColor', 'buttonVariant', 'buttonSize'].includes(prop as string),
+})<StyledIconButtonProps>(
   ({ theme, buttonColor, buttonVariant, buttonSize }) => {
     const { palette, shadows } = theme;
 

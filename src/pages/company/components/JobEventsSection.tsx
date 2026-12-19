@@ -191,6 +191,7 @@ export const JobEventsSection: React.FC = () => {
       ) : (
         <WorkflowStageBoard
           groups={groups}
+          loadFailed={workflowsQuery.isError || eventsQuery.isError}
           onSelectStep={handleSelectStep}
           onJobClick={(jobId) => navigate(`/company/jobs/${jobId}/details?tab=overview`)}
         />

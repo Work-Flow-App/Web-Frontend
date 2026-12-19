@@ -14,7 +14,9 @@ export interface AssetArchiveRow {
 /**
  * Asset archive table columns configuration
  */
-export const assetArchiveColumns: ITableColumn<AssetArchiveRow>[] = [
+export const getAssetArchiveColumns = (
+  formatCurrency: (val?: number | null) => string
+): ITableColumn<AssetArchiveRow>[] => [
   {
     id: 'id',
     label: 'Asset ID',
@@ -52,7 +54,7 @@ export const assetArchiveColumns: ITableColumn<AssetArchiveRow>[] = [
     accessor: 'purchasePrice',
     sortable: true,
     width: 'auto',
-    render: (row) => (row.purchasePrice ? `$${row.purchasePrice.toFixed(2)}` : '-'),
+    render: (row) => (row.purchasePrice ? formatCurrency(row.purchasePrice) : '-'),
   },
   {
     id: 'purchaseDate',

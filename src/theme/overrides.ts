@@ -1,4 +1,4 @@
-import type { Theme } from '@mui/material/styles';
+import { alpha, type Theme } from '@mui/material/styles';
 import { rem, em } from '../components/UI/Typography/utility';
 import { floowColors } from './colors';
 import { buttonMotion } from './buttonMotion';
@@ -125,7 +125,7 @@ export default {
           borderRadius: rem(12),
           transition: 'box-shadow 0.18s ease',
           '&.Mui-focused': {
-            boxShadow: `0 0 0 ${rem(4)} ${theme.palette.buttonColors.primary}33`,
+            boxShadow: `0 0 0 ${rem(4)} ${alpha(theme.palette.buttonColors.primary, 0.2)}`,
           },
           backgroundColor: theme.palette.mode === 'dark'
             ? floowColors.grey[900]

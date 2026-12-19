@@ -15,10 +15,12 @@ export interface AttentionItem {
 interface NeedsAttentionWidgetProps {
   items: AttentionItem[];
   loading?: boolean;
+  /** Job stats failed to load, so an empty list must not read as "all caught up". */
+  error?: boolean;
 }
 
 /** Short list of things the owner should act on, each linking straight to the right page. */
-export const NeedsAttentionWidget: React.FC<NeedsAttentionWidgetProps> = ({ items, loading }) => (
+export const NeedsAttentionWidget: React.FC<NeedsAttentionWidgetProps> = ({ items, loading, error }) => (
   <DashCard aria-labelledby="needs-attention-title">
     <DashCardHeader id="needs-attention-title" title="Needs attention" />
     <Box sx={{ p: 1, pb: 1.25 }}>
@@ -30,7 +32,13 @@ export const NeedsAttentionWidget: React.FC<NeedsAttentionWidgetProps> = ({ item
           </Box>
         ))}
 
-      {!loading && items.length === 0 && (
+      {!loading && error && items.length === 0 && (
+        <Box role="alert" sx={{ p: 1.5, color: 'error.main' }}>
+          <Typography>Couldn't load this. Refresh the page to try again.</Typography>
+        </Box>
+      )}
+
+      {!loading && !error && items.length === 0 && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, color: 'text.secondary' }}>
           <CheckCircleOutlineRoundedIcon sx={{ color: 'success.main' }} />
           <Typography>You're all caught up.</Typography>

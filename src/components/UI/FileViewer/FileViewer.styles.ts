@@ -82,13 +82,13 @@ export const Image = styled('img', {
   visibility: loaded ? 'visible' : 'hidden',
 }));
 
-export const PdfFrame = styled('iframe')(({ theme }) => ({
+export const PdfFrame = styled('iframe')(() => ({
   width: '100%',
   height: '100%',
   maxWidth: rem(1100),
   border: 0,
   borderRadius: rem(4),
-  backgroundColor: theme.palette.background.paper,
+  backgroundColor: '#fff', // stays white in dark mode so transparent pages remain readable
 }));
 
 export const Spinner = styled(Box)(() => ({
@@ -124,11 +124,11 @@ export const NoPreview = styled(Box)(() => ({
   color: 'rgba(255, 255, 255, 0.85)',
 }));
 
-export const NoPreviewThumbnail = styled('img')(({ theme }) => ({
+export const NoPreviewThumbnail = styled('img')(() => ({
   maxWidth: rem(320),
   maxHeight: rem(320),
   borderRadius: rem(6),
-  backgroundColor: theme.palette.background.paper,
+  backgroundColor: '#fff', // stays white in dark mode so transparent images remain visible
 }));
 
 export const NoPreviewText = styled(Typography)(() => ({

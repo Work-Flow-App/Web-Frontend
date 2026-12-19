@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
-import { Menu, MenuItem, ListItemIcon, ListItemText, Badge, Box } from '@mui/material';
+import { Menu, MenuItem, ListItemIcon, ListItemText, Badge, Box, CircularProgress } from '@mui/material';
 import { TopNav } from '../components/UI/TopNav';
 import { Sidebar, BottomTab } from '../components/UI/Sidebar';
 import type { SidebarItem, SidebarTodayCard } from '../components/UI/Sidebar';
@@ -607,7 +607,15 @@ export const Layout: React.FC = () => {
 
         {/* Dynamic Content Area - Changes based on route */}
         <S.MainContent>
-          <Outlet />
+          <Suspense
+            fallback={
+              <div role="status" aria-label="Loading" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>
+                <CircularProgress />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </S.MainContent>
       </S.PageRightSection>
     </S.PageWrapper>

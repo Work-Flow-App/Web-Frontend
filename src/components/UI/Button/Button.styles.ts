@@ -1,4 +1,4 @@
-import { styled } from '@mui/material/styles';
+import { styled, alpha } from '@mui/material/styles';
 import { Button as MuiButton, LinearProgress as MuiLinearProgress } from '@mui/material';
 import { rem, em, Bold } from '../Typography/utility';
 import type { ButtonColor, ButtonVariant, ButtonSize } from './Button.types';
@@ -206,9 +206,11 @@ export const StyledButton = styled(MuiButton, {
       color: isNonPrimary ? color : palette.buttonColors.primaryContrast,
       '&:hover': {
         backgroundColor: hoverColor,
-        color: isNonPrimary ? color : palette.buttonColors.primaryContrast,
+        // The hover fill is the button's own colour, so the label needs a contrast colour
+        // (using the same colour made the label vanish, e.g. the red Delete button).
+        color: isNonPrimary ? palette.getContrastText(hoverColor) : palette.buttonColors.primaryContrast,
         transform: 'translateY(-1px)',
-        boxShadow: `0 ${rem(8)} ${rem(20)} -${rem(6)} ${color}99`,
+        boxShadow: `0 ${rem(8)} ${rem(20)} -${rem(6)} ${alpha(color, 0.6)}`,
       },
       '&.Mui-disabled': {
         backgroundColor: palette.mode === 'dark' ? palette.grey[800] : palette.colors.black_25,
@@ -242,7 +244,7 @@ export const StyledButton = styled(MuiButton, {
       fontSize: '90%',
       fontWeight: theme.typography.fontWeightRegular,
       '&:hover': {
-        backgroundColor: `${textColor}14`,
+        backgroundColor: alpha(textColor, 0.08),
         color: textColor,
       },
       '&.Mui-disabled': {

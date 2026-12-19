@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useCurrency } from '../../../../contexts/CurrencyContext';
 import { useFileViewer } from '../../../../components/UI/FileViewer';
 import { FilePreview } from '../../../../components/UI/FilePreview';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -169,9 +170,10 @@ export const AssetHistory: React.FC = () => {
     return new Date(dateString).toLocaleDateString();
   };
 
+  const { formatCurrency: formatCompanyCurrency } = useCurrency();
   const formatCurrency = (amount?: number) => {
     if (amount === undefined || amount === null) return '-';
-    return `$${amount.toFixed(2)}`;
+    return formatCompanyCurrency(amount);
   };
 
   const handleBackToAssets = () => {

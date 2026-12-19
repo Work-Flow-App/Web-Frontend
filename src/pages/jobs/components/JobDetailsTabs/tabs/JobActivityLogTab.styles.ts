@@ -266,7 +266,7 @@ export const PillToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
     transition: 'all 0.2s ease',
     '&.Mui-selected': {
       backgroundColor: theme.palette.primary.main,
-      color: floowColors.white,
+      color: theme.palette.primary.contrastText,
       fontWeight: Bold._600,
       boxShadow: `0 ${rem(2)} ${rem(6)} rgba(59, 130, 246, 0.35)`,
     },
@@ -834,7 +834,7 @@ export const StepPopoverNumberBadge = styled(Box)(({ theme }) => ({
   padding: `${rem(2)} ${rem(7)}`,
   borderRadius: rem(6),
   backgroundColor: theme.palette.colors.grey_100,
-  color: '#374151',
+  color: theme.palette.text.primary,
 }));
 
 export const StepPopoverTitle = styled(Typography)(({ theme }) => ({

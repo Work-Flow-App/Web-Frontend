@@ -53,6 +53,11 @@ function daysSince(dateStr: string): number {
   return Math.floor(ms / (1000 * 60 * 60 * 24));
 }
 
+/** When the job reached this stage; falls back to when it was created if the server doesn't say. */
+function waitingSince(job: { currentStepStartedAt?: string; createdAt?: string }): string | undefined {
+  return job.currentStepStartedAt || job.createdAt;
+}
+
 function formatAddress(a?: AddressResponse): string | null {
   if (!a) return null;
   const parts = [a.street, a.city, a.state, a.postalCode, a.country].filter(Boolean);
@@ -113,7 +118,7 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
     (job) => job.currentStepStatus === 'STARTED' || job.currentStepStatus === 'ONGOING'
   ).length;
   const waitingCount = stepGroup.count - activeCount;
-  const longestWait = stepGroup.jobs.reduce((m, j) => Math.max(m, j.createdAt ? daysSince(j.createdAt) : 0), 0);
+  const longestWait = stepGroup.jobs.reduce((m, j) => Math.max(m, waitingSince(j) ? daysSince(waitingSince(j)!) : 0), 0);
 
   const handleGoToJob = (jobId: number) => {
     navigate(`/company/jobs/${jobId}/details`);
@@ -348,9 +353,9 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
                       fontWeight: 700,
                       fontSize: rem(14),
                       border: '2px solid',
-                      borderColor: reached ? INK : t.palette.divider,
+                      borderColor: reached ? (t.palette.mode === 'dark' ? LIME : INK) : t.palette.divider,
                       bgcolor: current ? INK : reached ? t.palette.background.paper : t.palette.action.hover,
-                      color: current ? LIME : reached ? INK : t.palette.text.disabled,
+                      color: current ? LIME : reached ? t.palette.text.primary : t.palette.text.disabled,
                       boxShadow: current ? `0 0 0 5px ${alpha(LIME, 0.35)}` : 'none',
                       transition: 'background-color .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease',
                       animation: current ? `${popIn} .4s ease` : 'none',
@@ -424,7 +429,7 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
               </Typography>
               <Box role="group" aria-label="Jobs at this step" sx={{ display: 'flex', flexDirection: 'column', gap: rem(8) }}>
                 {stepGroup.jobs.map((job, index) => {
-                  const days = job.createdAt ? daysSince(job.createdAt) : null;
+                  const days = waitingSince(job) ? daysSince(waitingSince(job)!) : null;
                   const overdue = days !== null && days > OVERDUE_DAYS;
                   const isSel = job === selected;
                   return (
@@ -506,7 +511,7 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
               {selected && (() => {
                 const job = selected;
                 const addressStr = formatAddress(job.address);
-                const days = job.createdAt ? daysSince(job.createdAt) : null;
+                const days = waitingSince(job) ? daysSince(waitingSince(job)!) : null;
                 const statusStyle = STATUS_COLORS[job.currentStepStatus ?? ''] ?? STATUS_COLORS.NOT_STARTED;
                 const statusLabel = STATUS_LABELS[job.currentStepStatus ?? ''] ?? job.currentStepStatus ?? '';
                 return (
@@ -584,11 +589,11 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
                         <Typography sx={{ fontSize: rem(13), color: 'text.secondary' }}>{addressStr}</Typography>
                       </Box>
                     )}
-                    {job.createdAt && (
+                    {waitingSince(job) && (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: rem(6) }}>
                         <AccessTimeIcon sx={{ fontSize: rem(16), color: 'text.secondary' }} />
                         <Typography sx={{ fontSize: rem(13), color: 'text.secondary' }}>
-                          Received {formatDate(job.createdAt)} · waiting {days} day{days !== 1 ? 's' : ''}
+                          {job.currentStepStartedAt ? 'Here since' : 'Received'} {formatDate(waitingSince(job)!)} · waiting {days} day{days !== 1 ? 's' : ''}
                         </Typography>
                       </Box>
                     )}

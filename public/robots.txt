@@ -1,0 +1,14 @@
+# WorkFloow app. The marketing site (workfloow.app) is the part meant to be found in search.
+# Everything behind a login is private, so keep crawlers out of it.
+User-agent: *
+Disallow: /company
+Disallow: /worker
+Disallow: /notifications
+Disallow: /subscribe
+Disallow: /subscription
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /resend-verification
+Allow: /login
+Allow: /signup
+Allow: /public/

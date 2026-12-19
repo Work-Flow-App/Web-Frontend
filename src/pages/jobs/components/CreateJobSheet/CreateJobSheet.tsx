@@ -43,7 +43,11 @@ export const CreateJobSheet: React.FC<CreateJobSheetProps> = ({ open, onClose, o
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      // A stray click or Escape must not throw away what was typed; use Close or Cancel.
+      onClose={(_event, reason) => {
+        if (reason === 'backdropClick' || reason === 'escapeKeyDown') return;
+        onClose();
+      }}
       closeAfterTransition
       aria-labelledby="create-job-sheet-title"
       slotProps={{

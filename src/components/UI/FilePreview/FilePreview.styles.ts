@@ -42,14 +42,15 @@ export const Frame = styled('a', {
 
 export const PreviewImage = styled('img', {
   shouldForwardProp: (prop) => prop !== 'isDocument',
-})<{ isDocument: boolean }>(({ theme, isDocument }) => ({
+})<{ isDocument: boolean }>(({ isDocument }) => ({
   display: 'block',
   width: '100%',
   height: '100%',
   objectFit: 'cover',
   // A document's thumbnail is its first page, so show the top of it
   objectPosition: isDocument ? 'top center' : 'center',
-  backgroundColor: theme.palette.background.paper,
+  // Always white: transparent images with dark content must stay visible in dark mode.
+  backgroundColor: '#fff',
   transition: 'opacity 0.15s',
 }));
 

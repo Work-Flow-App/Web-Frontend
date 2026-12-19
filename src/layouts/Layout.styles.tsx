@@ -157,14 +157,14 @@ export const TrialBadgeIcon = styled(Box)(() => ({
   letterSpacing: '-0.5px',
 }));
 
-export const TrialUpgradeButton = styled(Box)(() => ({
+export const TrialUpgradeButton = styled(Box)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   padding: `${rem(3)} ${rem(10)}`,
   borderRadius: rem(12),
   backgroundColor: 'transparent',
   border: `1px solid #FFA500`,
-  color: '#B45309',
+  color: theme.palette.mode === 'dark' ? '#FBBF24' : '#B45309',
   fontSize: rem(11),
   fontWeight: 700,
   cursor: 'pointer',

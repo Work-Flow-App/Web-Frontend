@@ -3,6 +3,7 @@ import { Box, ButtonBase, Typography } from '@mui/material';
 import { useGlobalModalInnerContext } from '../../../../../components/UI/GlobalModal/context';
 import { workerService, workflowService } from '../../../../../services/api';
 import type { WorkerResponse, WorkflowResponse } from '../../../../../services/api';
+import { useDashboardPreferences } from '../../../../company/dashboardQueries';
 import type { WizardData } from '../AddJobWizard';
 import GoogleMap from '../../../../../components/UI/GoogleMap/GoogleMap';
 import type { PlaceDetails } from '../../../../../components/UI/GoogleMap';
@@ -146,6 +147,18 @@ export const Step3AssignDetails: React.FC<Step3Props> = ({ onStepComplete, initi
 
   const [selectedWorkerIds, setSelectedWorkerIds] = useState<number[]>(initialData.assignedWorkerIds ?? []);
   const [selectedWorkflowId, setSelectedWorkflowId] = useState<number | undefined>(initialData.workflowId);
+  const { primaryWorkflowId } = useDashboardPreferences();
+  const didPreselectWorkflow = useRef(false);
+
+  // A workflow is required, so start with the company's default one picked (or the first).
+  // Done once, so a user who then un-picks it is not overruled.
+  useEffect(() => {
+    if (didPreselectWorkflow.current || isEditMode || loadingWorkflows || workflows.length === 0) return;
+    didPreselectWorkflow.current = true;
+    if (selectedWorkflowId !== undefined) return;
+    const preferred = workflows.find((w) => w.id === primaryWorkflowId) ?? workflows[0];
+    if (preferred?.id != null) setSelectedWorkflowId(preferred.id);
+  }, [isEditMode, loadingWorkflows, workflows, primaryWorkflowId, selectedWorkflowId]);
 
 
   // Selected location from the map search

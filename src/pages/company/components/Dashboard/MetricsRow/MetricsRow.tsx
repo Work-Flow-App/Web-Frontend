@@ -48,9 +48,9 @@ export const MetricsRow: React.FC<MetricsRowProps> = ({
         onClick={() => onCardClick?.('approved')}
       />
       <MetricCard
-        label="Invoiced, not paid yet"
+        label="Invoiced so far"
         value={formatCurrency(invoicedValue ?? 0)}
-        description="Money on its way to you"
+        description="Total invoiced, including any already paid"
         loading={loadingFinancial}
         onClick={() => onCardClick?.('invoiced')}
       />

@@ -49,6 +49,8 @@ export interface WizardData {
   workflowId?: number;
   assetIds?: number[];
   fieldValues?: { [key: string]: unknown };
+  // Step 4 form state, kept when the user steps back so custom fields are not lost.
+  draftFormValues?: { [key: string]: unknown };
   address?: {
     fullAddress: string;
     street?: string;
@@ -146,6 +148,8 @@ export const AddJobWizard: React.FC<AddJobWizardProps> = ({ onSuccess, jobId, va
     setWizardData((prev) => ({
       ...prev,
       ...data,
+      // A different template has different custom fields, so drop the old draft.
+      ...(data.templateId !== undefined && data.templateId !== prev.templateId ? { draftFormValues: undefined } : {}),
       // Merge display names rather than replacing them, so each step only sets its own.
       summary: { ...prev.summary, ...data.summary },
     }));
@@ -164,6 +168,7 @@ export const AddJobWizard: React.FC<AddJobWizardProps> = ({ onSuccess, jobId, va
     return (
       <Step4CustomFields
         wizardData={wizardData}
+        onStepComplete={onStepComplete}
         onSuccess={onSuccess}
         jobId={jobId}
         originalAssetIds={originalAssetIds}

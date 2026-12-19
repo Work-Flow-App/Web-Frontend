@@ -70,7 +70,6 @@ export const JobsList: React.FC = () => {
 
   // "Created today" view, opened from the sidebar's Today card (?created=today)
   // "New jobs" view, opened from the dashboard's Needs attention list (?status=NEW)
-  const [newOnly] = useState(() => searchParams.get('status') === 'NEW');
   const [createdToday, setCreatedToday] = useState(() => searchParams.get('created') === 'today');
   useEffect(() => {
     if (searchParams.get('created') === 'today') {
@@ -88,7 +87,18 @@ export const JobsList: React.FC = () => {
   const [searchInput, setSearchInput] = useState(() => searchParams.get('search') ?? '');
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') ?? '');
   const [searchKey, setSearchKey] = useState(0);
-  const [filters, setFilters] = useState<JobFilters>({});
+  const [filters, setFilters] = useState<JobFilters>(() =>
+    searchParams.get('status') === 'NEW' ? { status: 'NEW' } : {}
+  );
+  // Opened (or re-opened) with ?status=NEW: use the normal status filter, then tidy the URL.
+  useEffect(() => {
+    if (searchParams.get('status') === 'NEW') {
+      setFilters((prev) => ({ ...prev, status: 'NEW' }));
+      setViewTab('active');
+      searchParams.delete('status');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const [filterAnchorEl, setFilterAnchorEl] = useState<HTMLElement | null>(null);
   const [selectedJobIds, setSelectedJobIds] = useState<(string | number)[]>([]);
   const [highlightedJobId, setHighlightedJobId] = useState<string | number | undefined>(undefined);
@@ -111,12 +121,33 @@ export const JobsList: React.FC = () => {
 
   // A new search from the top bar while already on this page
   const urlSearch = searchParams.get('search');
+  const droppedUrlSearchRef = useRef(false);
   useEffect(() => {
-    if (urlSearch === null) return;
-    setSearchInput(urlSearch);
-    setSearchQuery(urlSearch);
+    // The list removed ?search= itself (see below): keep whatever was typed in the list.
+    if (urlSearch === null && droppedUrlSearchRef.current) {
+      droppedUrlSearchRef.current = false;
+      return;
+    }
+    // Otherwise a missing ?search= means the top-bar box was cleared, so clear the list search too.
+    const next = urlSearch ?? '';
+    setSearchInput(next);
+    setSearchQuery(next);
     setSearchKey((k) => k + 1);
   }, [urlSearch]);
+
+  // Once the search is changed or cleared in the list, drop the old ?search= so the same
+  // term can be searched again from the top bar. Runs only when the list's own search changes.
+  const searchParamsRef = useRef(searchParams);
+  searchParamsRef.current = searchParams;
+  useEffect(() => {
+    const params = searchParamsRef.current;
+    const inUrl = params.get('search');
+    if (inUrl !== null && inUrl !== searchQuery) {
+      droppedUrlSearchRef.current = true;
+      params.delete('search');
+      setSearchParams(params, { replace: true });
+    }
+  }, [searchQuery, setSearchParams]);
 
   // Debounce search input → searchQuery (triggers API refetch)
   useEffect(() => {
@@ -255,10 +286,9 @@ export const JobsList: React.FC = () => {
       if (viewTab === 'archived') return jobService.getArchivedJobs();
       if (viewTab === 'completed') return jobService.getAllJobs({ ...apiFilters, status: 'COMPLETED' });
       if (viewTab === 'cancelled') return jobService.getAllJobs({ ...apiFilters, status: 'CANCELLED' });
-      if (newOnly) return jobService.getAllJobs({ ...apiFilters, status: 'NEW' });
       return jobService.getAllJobs(apiFilters);
     },
-    [viewTab, apiFilters, newOnly],
+    [viewTab, apiFilters],
     {
       skip: loadingTemplates,
       onError: (error) => showError(extractErrorMessage(error, 'Failed to load jobs')),

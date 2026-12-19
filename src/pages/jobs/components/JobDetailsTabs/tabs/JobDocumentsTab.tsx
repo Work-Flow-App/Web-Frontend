@@ -10,6 +10,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import type { JobResponse, StepAttachmentResponse, JobWorkflowStepResponse, InvoiceResponse } from '../../../../../services/api';
 import { jobWorkflowService, stepActivityService, estimateService } from '../../../../../services/api';
 import { useSnackbar } from '../../../../../contexts/SnackbarContext';
+import { useCurrency } from '../../../../../contexts/CurrencyContext';
 import { Loader } from '../../../../../components/UI/Loader/Loader';
 import {
   ExpandableDescription,
@@ -38,6 +39,7 @@ const formatDate = (dateStr?: string) => {
 };
 
 export const JobDocumentsTab: React.FC<JobDocumentsTabProps> = ({ job }) => {
+  const { formatCurrency } = useCurrency();
   const { showSuccess, showError } = useSnackbar();
   const [documents, setDocuments] = useState<DocumentWithStep[]>([]);
   const { openFile, viewer } = useFileViewer(documents);
@@ -202,7 +204,7 @@ export const JobDocumentsTab: React.FC<JobDocumentsTabProps> = ({ job }) => {
                 </S.DocumentCardHeader>
 
                 <S.DocInvoiceAmount>
-                  £{inv.grandTotal != null ? Number(inv.grandTotal).toFixed(2) : '0.00'}
+                  {formatCurrency(inv.grandTotal != null ? Number(inv.grandTotal) : 0)}
                 </S.DocInvoiceAmount>
 
                 <S.DocumentCardActions>

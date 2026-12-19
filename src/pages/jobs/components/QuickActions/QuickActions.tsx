@@ -103,7 +103,7 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ job }) => {
             {loadingEstimate ? <CircularProgress size={20} color="inherit" /> : <DescriptionOutlinedIcon />}
           </S.IconContainer>
           <S.ActionTitle>Generate estimate</S.ActionTitle>
-          <S.ActionSubtitle>From all available items</S.ActionSubtitle>
+          <S.ActionSubtitle>From all estimate items</S.ActionSubtitle>
         </S.ActionCard>
         
         <S.ActionCard onClick={loadingInvoice ? undefined : handleCreateInvoice}>
@@ -111,7 +111,7 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ job }) => {
             {loadingInvoice ? <CircularProgress size={20} color="inherit" /> : <ReceiptLongOutlinedIcon />}
           </S.IconContainer>
           <S.ActionTitle>Create invoice</S.ActionTitle>
-          <S.ActionSubtitle>From all approved items</S.ActionSubtitle>
+          <S.ActionSubtitle>From approved estimate items</S.ActionSubtitle>
         </S.ActionCard>
       </S.ActionsGrid>
     </S.QuickActionsContainer>

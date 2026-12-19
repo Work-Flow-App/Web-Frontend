@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Box, Button, OutlinedInput, IconButton, CircularProgress, Select, MenuItem } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -6,6 +6,8 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import PersonIcon from '@mui/icons-material/Person';
+import { CollapsibleGroup } from './CollapsibleGroup';
+import { ExpandableValue } from './ExpandableValue';
 import BusinessIcon from '@mui/icons-material/Business';
 import PlaceIcon from '@mui/icons-material/Place';
 import DescriptionIcon from '@mui/icons-material/Description';
@@ -189,7 +191,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
       const res = await customerService.getAllCustomers();
       return Array.isArray(res.data) ? res.data : [];
     },
-    enabled: !customer?.id || changingParty === 'customer',
+    enabled: !(customer?.id || job.customerId) || changingParty === 'customer',
     staleTime: 60_000,
   });
   const clientsQuery = useQuery<PartyRecord[]>({
@@ -198,7 +200,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
       const res = await companyClientService.getAllClients();
       return Array.isArray(res.data) ? res.data : [];
     },
-    enabled: !client?.id || changingParty === 'client',
+    enabled: !(client?.id || job.clientId) || changingParty === 'client',
     staleTime: 60_000,
   });
   const [dupNudge, setDupNudge] = useState<string | null>(null);
@@ -208,7 +210,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
   const duplicateFor = (field: string, value: string): { kind: PartyKind; attr: PartyAttr; match: PartyRecord } | null => {
     const meta = PARTY_FIELD[field];
     if (!meta) return null;
-    if (meta.kind === 'customer' ? customer?.id : client?.id) return null;
+    if (meta.kind === 'customer' ? customer?.id || job.customerId : client?.id || job.clientId) return null;
     const list = (meta.kind === 'customer' ? customersQuery.data : clientsQuery.data) ?? [];
     const match = findExisting(list, meta.attr, value);
     return match?.id ? { ...meta, match } : null;
@@ -233,27 +235,43 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
     }
   };
 
+  // A record created by "Add new" whose link to the job failed. Kept so a retry only
+  // links it again instead of creating a second copy.
+  const createdPartyRef = useRef<{ kind: PartyKind; name: string; record: CustomerResponse | ClientResponse } | null>(null);
+
   /** Creates a brand-new customer/client with just a name and links it to this job. */
   const handleCreateAndLink = async (kind: PartyKind, name: string) => {
-    if (!job.id || !name.trim()) return;
+    const cleanName = name.trim();
+    if (!job.id || !cleanName) return;
     setLinkingExisting(true);
+    let record: CustomerResponse | ClientResponse | undefined;
+    const pending = createdPartyRef.current;
+    if (pending && pending.kind === kind && pending.name === cleanName) record = pending.record;
     try {
-      let createdId: number | undefined;
-      if (kind === 'customer') {
-        const created = (await customerService.createCustomer({ name: name.trim() })).data;
-        createdId = created.id;
-        if (createdId) onJobUpdate?.((await jobService.patchJob(job.id, { customerId: createdId })).data);
-        onCustomerUpdate?.(created);
-      } else {
-        const created = (await companyClientService.createClient({ name: name.trim() })).data;
-        createdId = created.id;
-        if (createdId) onJobUpdate?.((await jobService.patchJob(job.id, { clientId: createdId })).data);
-        onClientUpdate?.(created);
+      if (!record) {
+        record =
+          kind === 'customer'
+            ? (await customerService.createCustomer({ name: cleanName })).data
+            : (await companyClientService.createClient({ name: cleanName })).data;
+        createdPartyRef.current = { kind, name: cleanName, record };
       }
-      showSuccess(`${name.trim()} added as a new ${kind}`);
+      const createdId = record.id;
+      if (createdId) {
+        const patched = await jobService.patchJob(job.id, kind === 'customer' ? { customerId: createdId } : { clientId: createdId });
+        onJobUpdate?.(patched.data);
+      }
+      createdPartyRef.current = null;
+      if (kind === 'customer') onCustomerUpdate?.(record as CustomerResponse);
+      else onClientUpdate?.(record as ClientResponse);
+      showSuccess(`${cleanName} added as a new ${kind}`);
       setChangingParty(null);
     } catch (err) {
-      showError(extractErrorMessage(err, `Couldn't add the ${kind}. Try again.`));
+      showError(
+        extractErrorMessage(
+          err,
+          record ? `Added the ${kind}, but couldn't link it to this job. Try again to link it.` : `Couldn't add the ${kind}. Try again.`
+        )
+      );
     } finally {
       setLinkingExisting(false);
     }
@@ -642,7 +660,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
         <S.FieldLabel>{label}</S.FieldLabel>
 
         {isEditing ? (
-          <S.InlineEditContainer>
+          <S.InlineEditContainer className="edit-box">
             <OutlinedInput
               size="small"
               value={editValue}
@@ -656,18 +674,18 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
               }}
               disabled={isSaving}
               autoFocus
-              sx={{ flex: 1, height: '2rem', fontSize: '0.875rem' }}
+              sx={{ flex: 1, minHeight: '2.5rem', fontSize: '1rem' }}
             />
             {isSaving ? (
               <CircularProgress size={16} sx={{ ml: 1 }} />
             ) : (
-              <Box display="flex">
-                <IconButton size="small" onClick={() => handleSaveField(fieldKey)} color="primary" aria-label="Save">
-                  <CheckIcon fontSize="small" />
-                </IconButton>
-                <IconButton size="small" onClick={handleCancelEdit} color="error">
-                  <CloseIcon fontSize="small" />
-                </IconButton>
+              <Box className="edit-actions">
+                <S.ActionButton variant="text" onClick={handleCancelEdit}>
+                  Cancel
+                </S.ActionButton>
+                <S.ActionButton variant="contained" disableElevation onClick={() => handleSaveField(fieldKey)}>
+                  Save
+                </S.ActionButton>
               </Box>
             )}
           </S.InlineEditContainer>
@@ -927,7 +945,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
             onChange={(e) => setEditValue(e.target.value)}
             disabled={isSaving}
             autoFocus
-            sx={{ flex: 1, height: '2rem', fontSize: '0.875rem' }}
+            sx={{ flex: 1, minHeight: '2.5rem', fontSize: '1rem' }}
           >
             <MenuItem value="true">Yes</MenuItem>
             <MenuItem value="false">No</MenuItem>
@@ -955,6 +973,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
       // "07598655422" lose the leading 0), since it treats the value as a real number.
       const isNumberField = field.jobFieldType === 'NUMBER';
       const isPhone = isPhoneField(field);
+      const isFreeText = !isNumberField && !isPhone && field.jobFieldType !== 'DATE';
       return (
         <OutlinedInput
           size="small"
@@ -971,9 +990,16 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
             const next = isNumberField ? e.target.value.replace(/[^0-9.-]/g, '') : e.target.value;
             setEditValue(next);
           }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') handleCancelEdit();
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) handleFieldSave();
+          }}
+          multiline={isFreeText}
+          minRows={isFreeText ? 2 : undefined}
+          maxRows={isFreeText ? 8 : undefined}
           disabled={isSaving}
           autoFocus
-          sx={{ flex: 1, height: '2rem', fontSize: '0.875rem' }}
+          sx={{ flex: 1, fontSize: '1rem', ...(isFreeText ? {} : { minHeight: '2.5rem' }) }}
         />
       );
     };
@@ -984,24 +1010,28 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
         <S.FieldLabel>{label}</S.FieldLabel>
 
         {isEditing ? (
-          <S.InlineEditContainer>
+          <S.InlineEditContainer className="edit-box">
             {renderInput()}
             {isSaving ? (
               <CircularProgress size={16} sx={{ ml: 1 }} />
             ) : (
-              <Box display="flex">
-                <IconButton size="small" onClick={handleFieldSave} color="primary">
-                  <CheckIcon fontSize="small" />
-                </IconButton>
-                <IconButton size="small" onClick={handleCancelEdit} color="error">
-                  <CloseIcon fontSize="small" />
-                </IconButton>
+              <Box className="edit-actions">
+                <S.ActionButton variant="text" onClick={handleCancelEdit}>
+                  Cancel
+                </S.ActionButton>
+                <S.ActionButton variant="contained" disableElevation onClick={handleFieldSave}>
+                  Save
+                </S.ActionButton>
               </Box>
             )}
           </S.InlineEditContainer>
         ) : (
           <>
-            <S.FieldValue $notSet={notSet}>{notSet ? 'Not added' : displayValue}</S.FieldValue>
+            {notSet ? (
+              <S.FieldValue $notSet>Not added</S.FieldValue>
+            ) : (
+              <ExpandableValue value={String(displayValue)} />
+            )}
             <S.FieldAction>
               <S.ActionButton variant="text" onClick={handleFieldEditClick}>
                 {notSet ? 'Add' : 'Edit'}
@@ -1019,7 +1049,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
         <S.SectionTitle>{title}</S.SectionTitle>
       </S.SectionHeader>
 
-      {(!customer?.id || !client?.id) && (
+      {(!(customer?.id || job.customerId) || !(client?.id || job.clientId)) && (
         <Box
           role="status"
           sx={(theme) => ({
@@ -1029,7 +1059,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
             mx: 2,
             mt: 1.5,
             mb: 0.5,
-            p: '12px 14px',
+            p: '9px 12px',
             borderRadius: '12px',
             backgroundColor: alpha('#F59E0B', theme.palette.mode === 'dark' ? 0.14 : 0.1),
             border: `1px solid ${alpha('#F59E0B', theme.palette.mode === 'dark' ? 0.35 : 0.45)}`,
@@ -1038,16 +1068,29 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
           <InfoOutlinedIcon sx={{ fontSize: 20, mt: '1px', flexShrink: 0, color: theme => (theme.palette.mode === 'dark' ? '#FBBF24' : '#B45309') }} />
           <Box sx={{ minWidth: 0 }}>
             <Box sx={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3, color: 'text.primary' }}>
-              {!customer?.id && !client?.id
+              {!(customer?.id || job.customerId) && !(client?.id || job.clientId)
                 ? 'No customer or client linked yet'
-                : !customer?.id
+                : !(customer?.id || job.customerId)
                   ? 'No customer linked yet'
                   : 'No client linked yet'}
             </Box>
-            <Box sx={{ mt: 0.5, fontSize: 13, lineHeight: 1.45, color: 'text.secondary' }}>
+            <Box sx={{ mt: 0.25, fontSize: 12, lineHeight: 1.4, color: 'text.secondary' }}>
               Already on file? Search below to avoid a duplicate, or add a new one.
             </Box>
           </Box>
+        </Box>
+      )}
+
+      {((job.customerId && !customer?.id) || (job.clientId && !client?.id)) && (
+        <Box
+          role="alert"
+          sx={{ mx: 2, mt: 1.5, mb: 0.5, p: '10px 14px', borderRadius: '12px', fontSize: 13, color: 'error.main', border: '1px solid', borderColor: 'error.main' }}
+        >
+          {job.customerId && !customer?.id && job.clientId && !client?.id
+            ? "Couldn't load the customer and client details. Refresh the page to try again."
+            : job.customerId && !customer?.id
+              ? "Couldn't load the customer details. Refresh the page to try again."
+              : "Couldn't load the client details. Refresh the page to try again."}
         </Box>
       )}
 
@@ -1153,7 +1196,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
           <S.FieldLabel>Job Status</S.FieldLabel>
 
           {editingField === 'status' ? (
-            <S.InlineEditContainer>
+            <S.InlineEditContainer className="edit-box">
               <Select
                 size="small"
                 value={editValue}
@@ -1241,6 +1284,7 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
           )}
         </S.FieldRow>
 
+        <CollapsibleGroup title="Dates and system info" defaultOpen={false}>
         <S.FieldRow>
           <S.FieldIconContainer><CalendarTodayIcon /></S.FieldIconContainer>
           <S.FieldLabel>Created</S.FieldLabel>
@@ -1253,19 +1297,20 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
           <S.FieldValue>{formatDate(job.updatedAt)}</S.FieldValue>
         </S.FieldRow>
 
+        </CollapsibleGroup>
+
         {sortedTemplateFields.length > 0 && (
           <>
             <S.DividerLine />
-            <S.GroupHeader>
-              <S.GroupTitle>
-                {templateDisplayName ? `${templateDisplayName} Template Fields` : 'Template Fields'}
-              </S.GroupTitle>
-              <S.GroupCaption>
-                Custom fields defined by the {templateDisplayName ? `“${templateDisplayName}”` : 'job'} template. Values
-                are saved on this job only and don&apos;t change the customer or client records.
+            <CollapsibleGroup
+              title={templateDisplayName ? `${templateDisplayName} template fields` : 'Template fields'}
+              count={sortedTemplateFields.length}
+            >
+              <S.GroupCaption sx={{ px: 2.5, pb: 0.5, display: 'block' }}>
+                Values are saved on this job only and don&apos;t change the customer or client records.
               </S.GroupCaption>
-            </S.GroupHeader>
             {sortedTemplateFields.map((field) => renderCustomFieldRow(field))}
+            </CollapsibleGroup>
           </>
         )}
 

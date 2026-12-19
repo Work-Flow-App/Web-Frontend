@@ -38,6 +38,20 @@ export const FieldRow = styled(Box)(({ theme }) => ({
   alignItems: 'center',
   padding: theme.spacing(1.25, 2.5),
   minHeight: '3.5rem',
+  // A long value drops to its own full-width line under the label (Edit stays on the label line)
+  // While editing, the box drops under the label at full width, with Cancel / Save underneath
+  '&:has(.edit-box)': {
+    flexWrap: 'wrap',
+    '& > .edit-box': { order: 3, flexBasis: '100%', marginTop: theme.spacing(1) },
+    '& > :not(.edit-box)': { order: 1 },
+    '& > .MuiTypography-root:first-of-type + .MuiTypography-root, & > .MuiTypography-root': { flex: 1 },
+  },
+  '&:has(.long-value)': {
+    flexWrap: 'wrap',
+    '& > .long-value': { order: 3, flexBasis: '100%', marginTop: theme.spacing(0.5) },
+    '& > :not(.long-value)': { order: 1 },
+    '& > .MuiTypography-root:first-of-type + .MuiTypography-root': { flex: 1 },
+  },
 }));
 
 export const FieldIconContainer = styled(Box)(({ theme }) => ({
@@ -58,7 +72,9 @@ export const FieldLabel = styled(Typography)(({ theme }) => ({
   flexShrink: 0,
 }));
 
-export const FieldValue = styled(Typography)<{ $notSet?: boolean }>(({ theme, $notSet }) => ({
+export const FieldValue = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== '$notSet',
+})<{ $notSet?: boolean }>(({ theme, $notSet }) => ({
   fontSize: '0.875rem',
   color: $notSet ? theme.palette.text.disabled : theme.palette.text.primary,
   fontWeight: $notSet ? 400 : 500,
@@ -96,8 +112,11 @@ export const InlineEditContainer = styled(Box)(() => ({
   flex: 1,
   minWidth: 0,
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
   gap: '0.5rem',
+  '& > .MuiInputBase-root, & > .MuiSelect-root': { flex: '1 1 100%', minWidth: 0 },
+  '& .edit-actions': { display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', flexBasis: '100%' },
 }));
 
 export const MapEditWrapper = styled(Box)(({ theme }) => ({

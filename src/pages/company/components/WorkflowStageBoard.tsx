@@ -20,6 +20,8 @@ interface Props {
   groups: StepEventGroup[];
   onSelectStep: (stepName: string) => void;
   onJobClick: (jobId: number) => void;
+  /** The workflow or its jobs failed to load, so an empty board does not mean "no stages". */
+  loadFailed?: boolean;
 }
 
 /**
@@ -27,11 +29,19 @@ interface Props {
  * stage with its count and first few jobs. Replaces the separate stat card, chip
  * row, events list and summary panel, which repeated the same numbers.
  */
-export const WorkflowStageBoard: React.FC<Props> = ({ groups, onSelectStep, onJobClick }) => {
+export const WorkflowStageBoard: React.FC<Props> = ({ groups, onSelectStep, onJobClick, loadFailed }) => {
   const total = groups.reduce((n, g) => n + g.count, 0);
   const last = groups[groups.length - 1];
   const finished = last?.count ?? 0;
   const stuck = groups.reduce((n, g) => n + g.jobs.filter((j) => j.currentStepSlaBreached).length, 0);
+
+  if (groups.length === 0 && loadFailed) {
+    return (
+      <Typography role="alert" sx={{ color: 'error.main', py: 3 }}>
+        Couldn't load this workflow. Refresh the page to try again.
+      </Typography>
+    );
+  }
 
   if (groups.length === 0) {
     return (

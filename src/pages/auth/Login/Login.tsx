@@ -23,6 +23,7 @@ import * as styles from './styles';
 import type { LoginFormData } from './ILogin';
 import type { AuthResponse } from '../../../services/api';
 import type { ApiResponse } from '../../../services/api/client';
+import { trackEvent } from '../../../utils/analytics';
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
@@ -78,6 +79,7 @@ export const Login: React.FC = () => {
   };
 
   const goToHome = (response: ApiResponse<AuthResponse>) => {
+    trackEvent('login', { method: 'password' });
     const role = response.data.accessToken ? getRoleFromToken(response.data.accessToken) : null;
     if (role) localStorage.setItem('user_role', role);
 

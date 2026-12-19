@@ -314,7 +314,7 @@ export const CompanyPage: React.FC = () => {
           />
         </S.GridItem>
         <S.GridItem lgSpan={4} mdSpan={12} smSpan={12}>
-          <NeedsAttentionWidget items={getAttentionItems()} loading={loadingJobStats || loadingFinancial} />
+          <NeedsAttentionWidget items={getAttentionItems()} loading={loadingJobStats} error={jobStatsQuery.isError} />
         </S.GridItem>
       </S.DashboardGrid>
 

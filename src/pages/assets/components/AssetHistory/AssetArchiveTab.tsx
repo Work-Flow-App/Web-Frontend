@@ -4,12 +4,14 @@ import Table from '../../../../components/UI/Table/Table';
 import { assetService } from '../../../../services/api';
 import type { AssetResponse } from '../../../../services/api';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
+import { useCurrency } from '../../../../contexts/CurrencyContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { assetArchiveColumns, type AssetArchiveRow } from './AssetArchiveDataColumn';
+import { getAssetArchiveColumns, type AssetArchiveRow } from './AssetArchiveDataColumn';
 import * as S from './AssetHistory.styles';
 
 export const AssetArchiveTab: React.FC = () => {
   const { showError } = useSnackbar();
+  const { formatCurrency } = useCurrency();
   const [archivedAssets, setArchivedAssets] = useState<AssetArchiveRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -56,7 +58,7 @@ export const AssetArchiveTab: React.FC = () => {
   return (
     <Box>
       <Table<AssetArchiveRow>
-        columns={assetArchiveColumns}
+        columns={getAssetArchiveColumns(formatCurrency)}
         data={archivedAssets}
         selectable={false}
         showActions={false}

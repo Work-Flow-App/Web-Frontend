@@ -118,7 +118,7 @@ export const ReorderDragIndex = styled('span')(({ theme }) => ({
   height: 22,
   borderRadius: '50%',
   backgroundColor: theme.palette.primary.main,
-  color: '#FFFFFF',
+  color: theme.palette.primary.contrastText,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -485,7 +485,7 @@ export const WorkerAvatarBox = styled(Box)(({ theme }) => ({
   height: 24,
   borderRadius: '50%',
   backgroundColor: theme.palette.primary.main,
-  color: 'white',
+  color: theme.palette.primary.contrastText,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -587,4 +587,4 @@ export const HiddenFileInput = styled('input')(() => ({
 
 // ─── Legacy style object export for backwards compatibility ────────────────
 
-export const styles = {};
+export const styles = {};
