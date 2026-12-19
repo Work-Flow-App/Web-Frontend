@@ -87,7 +87,7 @@ export const TimelineItem = styled(Box)(({ theme }) => ({
     top: `calc(${rem(6)} + ${rem(30)})`,
     bottom: 0,
     width: rem(2),
-    backgroundColor: '#F3F4F6',
+    backgroundColor: theme.palette.colors.grey_100,
   },
 }));
 

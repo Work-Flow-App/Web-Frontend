@@ -429,7 +429,7 @@ export const WorkerStepDetail: React.FC = () => {
       <Collapse in={showWorkLogs} timeout="auto" unmountOnExit>
         <Box
           sx={{
-            background: '#fff',
+            backgroundColor: 'background.paper',
             border: '1px solid #e5e7eb',
             borderRadius: '14px',
             padding: '14px',
@@ -450,7 +450,7 @@ export const WorkerStepDetail: React.FC = () => {
       <Collapse in={activityTab !== null} timeout="auto" unmountOnExit>
         <Box
           sx={{
-            background: '#fff',
+            backgroundColor: 'background.paper',
             border: '1px solid #e5e7eb',
             borderRadius: '14px',
             padding: '12px',

@@ -32,6 +32,7 @@ import { extractErrorMessage } from '../../utils/errorHandler';
 import { computeExtraSeatsFromHeadcount, computePlanMonthlyTotal, PLAN_TIERS } from '../../utils/subscriptionPricing';
 import { floowColors } from '../../theme/colors';
 import * as S from './SubscribePage.styles';
+import { trackEvent } from '../../utils/analytics';
 
 interface PlanConfig {
   label: string;
@@ -199,6 +200,7 @@ export const SubscribePage: React.FC = () => {
         return;
       }
 
+      trackEvent('begin_checkout', { plan_type: planType });
       paddle.Checkout.open({
         transactionId,
         customData: {
@@ -212,6 +214,7 @@ export const SubscribePage: React.FC = () => {
         // @ts-expect-error eventCallback is not in Paddle's CheckoutOpenOptions types but is supported at runtime
         eventCallback: (event: PaddleEventData) => {
           if (event.name === CheckoutEventNames.CHECKOUT_COMPLETED) {
+            trackEvent('subscription_started', { plan_type: planType, transaction_id: transactionId });
             refresh();
             navigate('/subscription/success');
           }

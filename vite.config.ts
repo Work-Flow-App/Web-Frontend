@@ -15,6 +15,21 @@ export default defineConfig({
   // references the Node-style `global` at module scope; the browser has no such binding.
   define: { global: 'globalThis' },
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Split big libraries into their own files so browsers can cache them between releases
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'vendor-react';
+          if (/node_modules\/@mui\/icons-material\//.test(id)) return 'vendor-mui-icons';
+          if (/node_modules\/(@mui|@emotion)\//.test(id)) return 'vendor-mui';
+          if (/node_modules\/@tanstack\//.test(id)) return 'vendor-query';
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     watch: {
       usePolling: true,
@@ -64,4 +79,4 @@ export default defineConfig({
       }
     }]
   }
-});
+});

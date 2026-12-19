@@ -3,13 +3,13 @@ import { rem } from '../../../components/UI/Typography/utility';
 
 export const SectionsGrid = styled(Box)(() => ({
   display: 'grid',
-  gridTemplateColumns: '2fr 1fr',
+  gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)',
   alignItems: 'start',
   gap: rem(24),
   width: '100%',
   '@media (max-width: 1024px)': {
     gap: rem(20),
-    gridTemplateColumns: '1fr',
+    gridTemplateColumns: 'minmax(0, 1fr)',
   },
 }));
 
@@ -28,9 +28,13 @@ export const SectionCard = styled(Box)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   gap: rem(20),
+  minWidth: 0,
   '@media (max-width: 1366px)': {
     padding: rem(20),
     gap: rem(16),
+  },
+  '@media (max-width: 600px)': {
+    padding: rem(16),
   },
 }));
 
@@ -180,6 +184,11 @@ export const HeaderActionsRow = styled(Box)(() => ({
   alignItems: 'center',
   gap: rem(10),
   flex: 'none',
+  '@media (max-width: 640px)': {
+    flex: '1 1 100%',
+    flexWrap: 'wrap',
+    minWidth: 0,
+  },
 }));
 
 export const CopyLinkWrap = styled(Box)(() => ({
@@ -347,6 +356,12 @@ export const InfoRowMain = styled(Box)(() => ({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: rem(12),
+  '@media (max-width: 600px)': {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    gap: rem(2),
+  },
 }));
 
 export const InfoRowLabel = styled(Typography)(({ theme }) => ({
@@ -368,6 +383,13 @@ export const InfoRowValue = styled(Typography, {
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  minWidth: 0,
+  '@media (max-width: 600px)': {
+    textAlign: 'left',
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+    maxWidth: '100%',
+  },
 }));
 
 export const InfoAddButton = styled('button')(({ theme }) => ({

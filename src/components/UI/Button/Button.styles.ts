@@ -1,7 +1,8 @@
-import { styled } from '@mui/material/styles';
+import { styled, alpha } from '@mui/material/styles';
 import { Button as MuiButton, LinearProgress as MuiLinearProgress } from '@mui/material';
 import { rem, em, Bold } from '../Typography/utility';
 import type { ButtonColor, ButtonVariant, ButtonSize } from './Button.types';
+import { buttonMotion } from '../../../theme/buttonMotion';
 
 interface StyledButtonProps {
   buttonColor: ButtonColor;
@@ -75,6 +76,9 @@ export const StyledButton = styled(MuiButton, {
   };
 
   const color = getColor();
+  // Outlined and text variants sit on the page surface, so primary uses a readable shade
+  // (ink for the lime "Volt" accent) rather than the fill color.
+  const textColor = buttonColor === 'primary' ? palette.buttonColors.primaryText : color;
   const lightBgColor = getLightBgColor();
   const hoverColor = getHoverColor();
   const isNonPrimary = buttonColor !== 'primary' && lightBgColor !== null;
@@ -87,7 +91,7 @@ export const StyledButton = styled(MuiButton, {
           height: rem(36),
           padding: `${rem(8)} ${rem(16)}`,
           fontSize: rem(12),
-          borderRadius: rem(8),
+          borderRadius: rem(10),
           gap: rem(8),
           minWidth: fullWidth ? 'unset' : 'auto',
         };
@@ -97,7 +101,7 @@ export const StyledButton = styled(MuiButton, {
           padding: `${rem(12)} ${rem(24)}`,
           fontSize: rem(20), // From Figma
           lineHeight: rem(27), // From Figma
-          borderRadius: rem(8),
+          borderRadius: rem(12),
           gap: rem(10),
           minWidth: fullWidth ? 'unset' : rem(451), // 28.1875rem from Figma
           fontWeight: 700, // Bold from Figma, overrides base _800
@@ -109,7 +113,7 @@ export const StyledButton = styled(MuiButton, {
           height: rem(51),
           padding: `${rem(12)} ${rem(24)}`,
           fontSize: rem(14),
-          borderRadius: rem(8),
+          borderRadius: rem(12),
           gap: rem(10),
           minWidth: fullWidth ? 'unset' : 'auto',
         };
@@ -117,6 +121,7 @@ export const StyledButton = styled(MuiButton, {
   };
 
   return {
+    ...buttonMotion({ sheen: buttonVariant === 'contained' }),
     ...getSizeStyles(),
     display: 'flex',
     flexDirection: 'row' as const,
@@ -127,8 +132,15 @@ export const StyledButton = styled(MuiButton, {
     textTransform: 'none' as const,
     boxShadow: shadows[0],
     letterSpacing: em(0.08),
-    transition: 'all 0.2s ease-in-out',
+    borderRadius: rem(12),
+    transition: 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease',
     position: 'relative',
+
+    // Unified, visible keyboard focus ring in the accent color
+    '&:focus-visible': {
+      outline: 'none',
+      boxShadow: `0 0 0 ${rem(2)} ${palette.background.paper}, 0 0 0 ${rem(4)} ${palette.buttonColors.primary}`,
+    },
 
     // Responsive styles for large size button
     ...(buttonSize === 'large' && {
@@ -194,8 +206,11 @@ export const StyledButton = styled(MuiButton, {
       color: isNonPrimary ? color : palette.buttonColors.primaryContrast,
       '&:hover': {
         backgroundColor: hoverColor,
-        color: palette.buttonColors.primaryContrast,
-        boxShadow: palette.boxShadow.buttonShadow,
+        // The hover fill is the button's own colour, so the label needs a contrast colour
+        // (using the same colour made the label vanish, e.g. the red Delete button).
+        color: isNonPrimary ? palette.getContrastText(hoverColor) : palette.buttonColors.primaryContrast,
+        transform: 'translateY(-1px)',
+        boxShadow: `0 ${rem(8)} ${rem(20)} -${rem(6)} ${alpha(color, 0.6)}`,
       },
       '&.Mui-disabled': {
         backgroundColor: palette.mode === 'dark' ? palette.grey[800] : palette.colors.black_25,
@@ -207,12 +222,13 @@ export const StyledButton = styled(MuiButton, {
     ...(buttonVariant === 'outlined' && {
       // Use the surface background so the button sits on the current surface
       backgroundColor: 'transparent',
-      color: color,
-      border: `${rem(1)} solid ${color}`,
+      color: textColor,
+      border: `${rem(1.5)} solid ${textColor}`,
       '&:hover': {
         backgroundColor: palette.buttonColors.primaryHover,
         borderColor: palette.buttonColors.primaryHover,
         color: palette.buttonColors.primaryContrast,
+        transform: 'translateY(-1px)',
         boxShadow: palette.boxShadow.buttonShadow,
       },
       '&.Mui-disabled': {
@@ -224,12 +240,12 @@ export const StyledButton = styled(MuiButton, {
     // Text variant
     ...(buttonVariant === 'text' && {
       backgroundColor: 'transparent',
-      color: color,
+      color: textColor,
       fontSize: '90%',
       fontWeight: theme.typography.fontWeightRegular,
       '&:hover': {
-        backgroundColor: 'transparent',
-        color: hoverColor,
+        backgroundColor: alpha(textColor, 0.08),
+        color: textColor,
       },
       '&.Mui-disabled': {
         color: palette.text.disabled,

@@ -194,7 +194,7 @@ export const StepItemCountBadge = styled(Box, {
   height: rem(20),
   borderRadius: rem(10),
   backgroundColor: isActive ? theme.palette.primary.main : theme.palette.colors.grey_200,
-  color: isActive ? floowColors.white : theme.palette.text.secondary,
+  color: isActive ? theme.palette.primary.contrastText : theme.palette.text.secondary,
   fontSize: rem(11),
   fontWeight: Bold._700,
   display: 'flex',
@@ -606,7 +606,7 @@ export const MessageBubble = styled(Box, {
     ? `${rem(14)} ${rem(14)} ${rem(3)} ${rem(14)}`
     : `${rem(14)} ${rem(14)} ${rem(14)} ${rem(3)}`,
   backgroundColor: isMine ? theme.palette.primary.main : theme.palette.colors.white,
-  color: isMine ? floowColors.white : theme.palette.text.primary,
+  color: isMine ? theme.palette.primary.contrastText : theme.palette.text.primary,
   border: isMine ? 'none' : `1px solid ${theme.palette.colors.grey_200}`,
   boxShadow: isMine ? 'none' : `0 1px 4px ${floowColors.shadow.sm}`,
   fontSize: rem(13.5),

@@ -3,7 +3,9 @@ import {
   companyService,
   dashboardService,
   jobService,
+  leaveService,
   notificationService,
+  workerService,
   workerJobWorkflowService,
   workflowService,
 } from './api';
@@ -75,6 +77,40 @@ export const queries = {
       queryKey: ['jobs', 'recently-updated', size],
       queryFn: async () =>
         (await jobService.getAllJobs(undefined, { page: 0, size, sort: ['updatedAt,desc'] })).data,
+    }),
+
+  /** Newest jobs with one status, for the dashboard's jobs table. */
+  jobsByStatus: (status: 'NEW' | 'IN_PROGRESS' | 'COMPLETED', size: number) =>
+    queryOptions({
+      queryKey: ['jobs', 'by-status', status, size],
+      queryFn: async () =>
+        (await jobService.getAllJobs({ status }, { page: 0, size, sort: ['createdAt,desc'] })).data,
+    }),
+
+  /** Newest jobs of any status, used for the sidebar's "Today" card. */
+  newestJobs: (size: number) =>
+    queryOptions({
+      queryKey: ['jobs', 'newest', size],
+      queryFn: async () =>
+        (await jobService.getAllJobs(undefined, { page: 0, size, sort: ['createdAt,desc'] })).data,
+      staleTime: 60_000,
+    }),
+
+  /** Invitations still waiting to be accepted, for the sidebar count. */
+  pendingInvitationCount: () =>
+    queryOptions({
+      queryKey: ['workers', 'invitations', 'pending-count'],
+      queryFn: async () => (await workerService.getWorkerInvitations()).filter((i) => i.status === 'PENDING').length,
+      staleTime: 60_000,
+    }),
+
+  /** Leave requests waiting for a decision, for the sidebar count. */
+  pendingLeaveRequestCount: () =>
+    queryOptions({
+      queryKey: ['leave', 'company', 'pending-count'],
+      queryFn: async () =>
+        (await leaveService.getCompanyLeaveRequests({ status: 'PENDING', size: 1 })).data.page?.totalElements ?? 0,
+      staleTime: 60_000,
     }),
 
   newestInProgressJobs: (size: number) =>

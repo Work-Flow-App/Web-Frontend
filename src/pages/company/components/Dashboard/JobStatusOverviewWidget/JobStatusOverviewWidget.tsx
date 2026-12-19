@@ -1,5 +1,5 @@
 import React from 'react';
-import { Skeleton } from '@mui/material';
+import { Skeleton, useTheme } from '@mui/material';
 import { PieChart, Pie, Cell, Tooltip } from 'recharts';
 import type { JobStatusData } from '../types';
 import * as S from './JobStatusOverviewWidget.styles';
@@ -20,6 +20,7 @@ export const JobStatusOverviewWidget: React.FC<JobStatusOverviewWidgetProps> = (
   data = mockStatusData,
   loading = false,
 }) => {
+  const theme = useTheme();
   return (
     <S.Container>
       <S.Header>
@@ -62,8 +63,9 @@ export const JobStatusOverviewWidget: React.FC<JobStatusOverviewWidgetProps> = (
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#fff',
-                    border: '1px solid #e5e7eb',
+                    backgroundColor: theme.palette.background.paper,
+                    border: `1px solid ${theme.palette.divider}`,
+                    color: theme.palette.text.primary,
                     borderRadius: '8px',
                     fontSize: '12px',
                     padding: '6px 10px',

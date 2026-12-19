@@ -205,8 +205,10 @@ declare module '@mui/material/styles' {
     primary: string;
     /** Background color on hover for contained primary buttons */
     primaryHover: string;
-    /** Text/border color for outlined primary buttons, and text variant */
+    /** Text color placed on top of a contained primary button */
     primaryContrast: string;
+    /** Text/border color for outlined and text primary buttons (readable on the page surface) */
+    primaryText: string;
   }
   interface Palette {
     icon?: DynamicValues;
@@ -234,6 +236,12 @@ export interface CustomThemeColors {
    * backgrounds while keeping the brand color for navigation/headers.
    */
   buttonPrimary?: string;
+  /** Text color on contained primary buttons (defaults to white). Use a dark ink for light accents like lime. */
+  buttonContrast?: string;
+  /** Accent used for text/outlines of primary buttons in light mode when buttonPrimary is too light to read on white. */
+  buttonText?: string;
+  /** Accent to use in dark mode instead of lightening `primary` (for brand colors that are already vivid). */
+  darkPrimary?: string;
 }
 
 // Default dark mode accent — vivid indigo-400 that reads well on dark surfaces.
@@ -248,6 +256,7 @@ export const getPalette = (mode: PaletteMode, customColors?: CustomThemeColors) 
   // back to the universal dark-mode accent when no custom theme is active.
   const primaryMain = (() => {
     if (customColors?.primary) {
+      if (isDark && customColors.darkPrimary) return customColors.darkPrimary;
       return isDark ? lighten(customColors.primary, 0.15) : customColors.primary;
     }
     return isDark ? DARK_MODE_ACCENT : PRIMARY;
@@ -256,6 +265,9 @@ export const getPalette = (mode: PaletteMode, customColors?: CustomThemeColors) 
   // Button color follows primaryMain in dark mode (already dark-mode-optimised above).
   // In light mode, use the preset's explicit buttonPrimary when provided.
   const buttonPrimaryMain = isDark ? primaryMain : customColors?.buttonPrimary || primaryMain;
+  const buttonContrastMain = customColors?.buttonContrast || WHITE;
+  // Outlined/text buttons need a color that reads on the page surface.
+  const buttonTextMain = isDark ? buttonPrimaryMain : customColors?.buttonText || buttonPrimaryMain;
 
   const secondaryMain = customColors?.secondary || (isDark ? GREY_400 : SECONDARY);
   const backgroundDefault = customColors?.background || (isDark ? BLACK_DARK : BACKGROUND);
@@ -269,7 +281,7 @@ export const getPalette = (mode: PaletteMode, customColors?: CustomThemeColors) 
       light: isDark ? lighten(primaryMain, 0.2) : lighten(PRIMARY, 0.1),
       main: primaryMain,
       dark: darken(primaryMain, 0.15),
-      contrastText: WHITE,
+      contrastText: isDark && customColors?.darkPrimary ? buttonContrastMain : WHITE,
       alert: isDark ? floowColors.whiteAlpha[8] : floowColors.blackAlpha[10],
     },
     secondary: {
@@ -489,7 +501,8 @@ export const getPalette = (mode: PaletteMode, customColors?: CustomThemeColors) 
       // Darken on hover in light mode (button gets deeper); lighten in dark mode
       // (button brightens slightly, which feels natural on a dark surface).
       primaryHover: isDark ? lighten(buttonPrimaryMain, 0.1) : darken(buttonPrimaryMain, 0.1),
-      primaryContrast: WHITE,
+      primaryContrast: buttonContrastMain,
+      primaryText: buttonTextMain,
     },
     boxShadow: {
       buttonShadow: `0px 1px 5px 0px ${floowColors.shadow.xxl}, 0px 2px 2px 0px ${floowColors.blackAlpha[14]}, 0px 3px 1px -2px ${floowColors.blackAlpha[20]}`,

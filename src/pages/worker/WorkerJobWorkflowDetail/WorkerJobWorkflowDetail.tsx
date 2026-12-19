@@ -105,7 +105,7 @@ export const WorkerJobWorkflowDetail: React.FC = () => {
 
       <Box
         sx={{
-          background: '#fff',
+          backgroundColor: 'background.paper',
           border: '1px solid #e5e7eb',
           borderRadius: '14px',
           padding: '14px 16px',
@@ -138,7 +138,7 @@ export const WorkerJobWorkflowDetail: React.FC = () => {
 
       <Box
         sx={{
-          background: '#fff',
+          backgroundColor: 'background.paper',
           border: '1px solid #e5e7eb',
           borderRadius: '14px',
           overflow: 'hidden',

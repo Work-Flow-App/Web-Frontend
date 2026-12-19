@@ -18,8 +18,21 @@ export interface ThemePreset {
  */
 export const THEME_PRESETS: ThemePreset[] = [
   {
+    // "Volt": ink-black surfaces with an electric lime accent. Lime buttons carry
+    // dark ink text (WCAG AA), and outlined/text buttons use ink on light mode.
     id: 'default',
-    name: 'Default',
+    name: 'Volt',
+    colors: {
+      primary: '#14171C',
+      buttonPrimary: '#A3E635',
+      buttonContrast: '#14171C',
+      buttonText: '#14171C',
+      darkPrimary: '#A3E635',
+    },
+  },
+  {
+    id: 'classic-navy',
+    name: 'Classic Navy',
     colors: { primary: floowColors.navy, buttonPrimary: floowColors.navy },
   },
   {

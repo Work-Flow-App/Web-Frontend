@@ -35,6 +35,28 @@ export interface SidebarItem {
    * Optional child items for submenu
    */
   children?: SidebarItem[];
+
+  /**
+   * Optional section heading this item belongs to (e.g. "Work", "People").
+   * A heading is shown above the first item of each new group.
+   */
+  group?: string;
+
+  /**
+   * The menu's original name when `label` is a plainer one. Only used so quick search still finds it.
+   */
+  altLabel?: string;
+
+  /**
+   * Optional number shown as a small pill (e.g. new jobs, waiting invitations).
+   * Hidden when zero or undefined.
+   */
+  count?: number;
+
+  /**
+   * Use the amber "needs attention" tone instead of the default dark pill
+   */
+  countTone?: 'default' | 'attention';
 }
 
 /**
@@ -80,4 +102,31 @@ export interface SidebarProps {
    * Optional subtitle shown next to the brand name on mobile (e.g. "Worker", "Company")
    */
   subtitle?: string;
+
+  /**
+   * Optional "Today" shortcut card shown above the menu
+   */
+  todayCard?: SidebarTodayCard;
+
+  /**
+   * Light (default) or dark menu colours
+   */
+  tone?: 'light' | 'dark';
+
+  /**
+   * Called when the person switches between the light and dark menu
+   */
+  onToneChange?: (tone: 'light' | 'dark') => void;
+}
+
+/**
+ * Summary shown in the sidebar's "Today" card
+ */
+export interface SidebarTodayCard {
+  /** Short line under "Today", e.g. "3 new jobs" */
+  summary: string;
+  /** Number of items today (shown as a dot when above zero) */
+  count: number;
+  /** Where the card links to */
+  href: string;
 }

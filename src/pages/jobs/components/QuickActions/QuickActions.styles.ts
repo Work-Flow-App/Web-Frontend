@@ -26,7 +26,7 @@ export const ActionsGrid = styled(Box)(({ theme }) => ({
 export const ActionCard = styled(Box)(({ theme }) => ({
   flex: '1 1 calc(50% - 0.5rem)',
   minWidth: '12.5rem',
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.palette.background.paper,
   border: `1px solid ${theme.palette.divider}`,
   borderRadius: '0.75rem',
   padding: theme.spacing(2.5),
@@ -45,7 +45,7 @@ export const IconContainer = styled(Box)(({ theme }) => ({
   width: '2.5rem',
   height: '2.5rem',
   borderRadius: '0.5rem',
-  backgroundColor: '#EEF2FF', // light primary tint
+  backgroundColor: theme.palette.action.hover, // light primary tint
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

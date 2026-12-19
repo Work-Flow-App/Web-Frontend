@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useTheme } from '@mui/material/styles';
 import type { SnackbarProps, SnackbarVariant } from './Snackbar.types';
 import {
   SnackbarWrapper,
@@ -32,7 +33,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   message,
   variant = 'success',
   anchorOrigin = { vertical: 'bottom', horizontal: 'right' },
-  autoHideDuration = 3000,
+  autoHideDuration = 4500,
   onClose,
 }) => {
   useEffect(() => {
@@ -44,6 +45,8 @@ export const Snackbar: React.FC<SnackbarProps> = ({
       return () => clearTimeout(timer);
     }
   }, [open, autoHideDuration, onClose]);
+
+  const isDark = useTheme().palette.mode === 'dark';
 
   if (!open) return null;
 
@@ -73,9 +76,9 @@ export const Snackbar: React.FC<SnackbarProps> = ({
 
   const snackbarElement = (
     <SnackbarWrapper style={getPosition()}>
-      <SnackbarContent variant={variant}>
+      <SnackbarContent variant={variant} isDark={isDark}>
         <MessageContainer>
-          <IconWrapper>{getIcon(variant)}</IconWrapper>
+          <IconWrapper variant={variant}>{getIcon(variant)}</IconWrapper>
           <Message>{message}</Message>
         </MessageContainer>
         {onClose && (
@@ -88,4 +91,4 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   );
 
   return createPortal(snackbarElement, document.body);
-};
+};
