@@ -20,7 +20,6 @@ import { JobWorkflowStages } from '../JobWorkflowStages/JobWorkflowStages';
 import { JobDetailsSection } from '../JobDetailsSection/JobDetailsSection';
 import { AdditionalInformationSection } from '../AdditionalInformationSection';
 import { QuickActions } from '../QuickActions';
-import { ComplaintsSection } from '../ComplaintsSection';
 import { JobDocumentsTab } from '../JobDetailsTabs/tabs/JobDocumentsTab';
 import { JobActivityLogTab } from '../JobDetailsTabs/tabs/JobActivityLogTab';
 import { StepActivityTab } from '../JobDetailsTabs/tabs/StepActivityTab';
@@ -182,9 +181,6 @@ export const JobDetailsView: React.FC = () => {
           <S.TabButton active={activeTab === 'documents'} onClick={() => handleTabChange('documents')}>
             Documents
           </S.TabButton>
-          <S.TabButton active={activeTab === 'complaints'} onClick={() => handleTabChange('complaints')}>
-            Complaints
-          </S.TabButton>
           <S.TabButton active={activeTab === 'step-activity'} onClick={() => handleTabChange('step-activity')}>
             Step Activity
           </S.TabButton>
@@ -228,8 +224,6 @@ export const JobDetailsView: React.FC = () => {
               <S.DetailsSection>
                 <JobActivityLogTab job={job} refreshTrigger={workflowUpdateTrigger} />
               </S.DetailsSection>
-            ) : activeTab === 'complaints' ? (
-              <ComplaintsSection job={job} defaultExpanded={true} />
             ) : activeTab === 'step-activity' ? (
               <S.DetailsSection>
                 <StepActivityTab job={job} />
