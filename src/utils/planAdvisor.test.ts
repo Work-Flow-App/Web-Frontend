@@ -26,7 +26,10 @@ describe('quotePlan', () => {
 
   it('adds extra seats at each plan price', () => {
     expect(quotePlan('STARTER', 8)).toMatchObject({ extraSeats: 5, extraSeatsCost: 37.5, monthlyTotal: 66.5 });
-    expect(quotePlan('PROFESSIONAL', 12)).toMatchObject({ extraSeats: 4, extraSeatsCost: 24, monthlyTotal: 83 });
+const professional = quotePlan('PROFESSIONAL', 12);
+    expect(professional.extraSeats).toBe(4);
+    expect(formatPrice(professional.extraSeatsCost)).toBe('£23.80');
+    expect(formatPrice(professional.monthlyTotal)).toBe('£82.80');
   });
 });
 
@@ -119,6 +122,8 @@ describe('formatPrice', () => {
     expect(formatPrice(29)).toBe('£29');
     expect(formatPrice(7.5)).toBe('£7.50');
     expect(formatPrice(66.5)).toBe('£66.50');
+    expect(formatPrice(3 * 5.95)).toBe('£17.85');
+    expect(formatPrice(20 * 5.95)).toBe('£119');
   });
 });
 

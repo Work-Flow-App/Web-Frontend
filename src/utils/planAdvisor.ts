@@ -19,11 +19,14 @@ export const formatMoney = (amount: number): string =>
   `${PRICE_SYMBOL}${Math.round(amount).toLocaleString('en-GB')}`;
 
 /** A plan or add-on price as charged, keeping pence when there are any (e.g. £2.50). */
-export const formatPrice = (amount: number): string =>
-  `${PRICE_SYMBOL}${amount.toLocaleString('en-GB', {
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+export const formatPrice = (amount: number): string => {
+  // Whole pence first: 3 x 5.95 is 17.849999... in JavaScript
+  const price = Math.round(amount * 100) / 100;
+  return `${PRICE_SYMBOL}${price.toLocaleString('en-GB', {
+    minimumFractionDigits: Number.isInteger(price) ? 0 : 2,
     maximumFractionDigits: 2,
   })}`;
+};
 
 export const PLAN_LABELS: Record<PlanKey, string> = {
   STARTER: 'Starter',

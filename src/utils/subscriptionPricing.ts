@@ -86,7 +86,7 @@ export const PLAN_TIERS: Record<PaidPlanTierKey, PlanTier> = {
     basePrice: 59,
     jobsLimit: 200,
     baseSeats: 8,
-    extraSeatPrice: 6,
+    extraSeatPrice: 5.95,
     baseStorageGB: 30,
     extraStorageBlockGB: 5,
     extraStorageBlockPrice: 7.5,
