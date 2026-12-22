@@ -69,7 +69,7 @@ export const UsageWarningBanner: React.FC = () => {
           <S.BannerText>{message}</S.BannerText>
           {warnings.length === 1 && (
             <S.TrialTrack aria-hidden="true">
-              <S.TrialFill $pct={Math.max(warnings[0].pct, 4)} $urgent />
+              <S.TrialFill $pct={Math.max(warnings[0].pct, 4)} $severity={severity} />
             </S.TrialTrack>
           )}
         </S.BannerBody>
