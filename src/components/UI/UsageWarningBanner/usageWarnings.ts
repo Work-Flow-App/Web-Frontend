@@ -97,6 +97,12 @@ export const describeUsageWarnings = (warnings: UsageWarning[]): { title: string
   return { level, title, message: `${list} used.` };
 };
 
-/** Dismissing hides the banner until a limit moves to a worse level. */
-export const dismissKeyFor = (warnings: UsageWarning[]): string =>
-  `workfloow:usage-warning-dismissed:${warnings.map((w) => `${w.kind}-${w.level}`).join(',')}`;
+/**
+ * Closing the banner hides it until something changes: a limit moves to another level, or a new
+ * month starts for jobs, which are counted again each month.
+ */
+export const dismissKeyFor = (warnings: UsageWarning[], today = new Date()): string => {
+  const month = `${today.getFullYear()}-${today.getMonth() + 1}`;
+  const parts = warnings.map((w) => (w.kind === 'jobs' ? `jobs-${w.level}-${month}` : `${w.kind}-${w.level}`));
+  return `workfloow:usage-warning-dismissed:${parts.join(',')}`;
+};

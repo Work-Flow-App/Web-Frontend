@@ -12,7 +12,7 @@ import { buildUsageWarnings, describeUsageWarnings, dismissKeyFor } from './usag
 
 const wasDismissed = (key: string): boolean => {
   try {
-    return sessionStorage.getItem(key) === '1';
+    return localStorage.getItem(key) === '1';
   } catch {
     return false;
   }
@@ -51,7 +51,7 @@ export const UsageWarningBanner: React.FC = () => {
 
   const dismiss = () => {
     try {
-      sessionStorage.setItem(key, '1');
+      localStorage.setItem(key, '1');
     } catch {
       // Dismissing for this visit still works through state.
     }
@@ -76,7 +76,7 @@ export const UsageWarningBanner: React.FC = () => {
         <S.BannerAction $severity={severity} onClick={() => navigate(to)}>
           {cta}
         </S.BannerAction>
-        <S.BannerDismiss aria-label="Dismiss for now" onClick={dismiss}>
+        <S.BannerDismiss aria-label="Close this message" onClick={dismiss}>
           <CloseRoundedIcon />
         </S.BannerDismiss>
       </S.Banner>
