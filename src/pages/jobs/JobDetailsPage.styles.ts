@@ -415,8 +415,8 @@ export const TabPicker = styled('button')(({ theme }) => {
     cursor: 'pointer',
     fontFamily: 'inherit',
     textAlign: 'left',
-    backgroundColor: dark ? '#A3E635' : '#16181B',
-    color: dark ? '#16181B' : '#FFFFFF',
+    backgroundColor: dark ? floowColors.brand.lime : floowColors.brand.ink,
+    color: dark ? floowColors.brand.ink : '#FFFFFF',
     boxShadow: dark ? '0 4px 14px -4px rgba(163,230,53,0.5)' : '0 4px 14px -4px rgba(22,24,27,0.5)',
     '& .text': { flex: 1, display: 'flex', flexDirection: 'column', gap: rem(2) },
     '& .hint': { fontSize: rem(11), fontWeight: Bold._500, opacity: 0.7 },
@@ -427,8 +427,8 @@ export const TabPicker = styled('button')(({ theme }) => {
       width: rem(34),
       height: rem(34),
       borderRadius: '50%',
-      backgroundColor: dark ? '#16181B' : '#A3E635',
-      color: dark ? '#A3E635' : '#16181B',
+      backgroundColor: dark ? floowColors.brand.ink : floowColors.brand.lime,
+      color: dark ? floowColors.brand.lime : floowColors.brand.ink,
       animation: 'tabPickerNudge 1.2s ease-in-out 0.6s 2',
     },
     '& .chevron svg': { fontSize: rem(22) },
@@ -437,7 +437,7 @@ export const TabPicker = styled('button')(({ theme }) => {
       '40%': { transform: 'translateY(4px)' },
     },
     '@media (prefers-reduced-motion: reduce)': { '& .chevron': { animation: 'none' } },
-    '&:focus-visible': { outline: `2px solid ${dark ? '#A3E635' : '#16181B'}`, outlineOffset: 2 },
+    '&:focus-visible': { outline: `2px solid ${dark ? floowColors.brand.lime : floowColors.brand.ink}`, outlineOffset: 2 },
   };
 });
 
@@ -462,7 +462,7 @@ export const TabsScrollArrow = styled('button', {
     color: theme.palette.text.primary,
     backgroundColor: theme.palette.background.paper,
     boxShadow: dark ? '0 2px 10px rgba(0,0,0,0.5)' : '0 2px 10px rgba(22,24,27,0.18)',
-    '&:focus-visible': { outline: `2px solid ${dark ? '#A3E635' : '#16181B'}`, outlineOffset: 2 },
+    '&:focus-visible': { outline: `2px solid ${dark ? floowColors.brand.lime : floowColors.brand.ink}`, outlineOffset: 2 },
     '& svg': { fontSize: rem(20) },
   };
 });
@@ -504,20 +504,20 @@ export const TabButton = styled('button', {
     letterSpacing: '-0.1px',
     whiteSpace: 'nowrap',
     cursor: 'pointer',
-    backgroundColor: active ? (dark ? '#A3E635' : '#16181B') : 'transparent',
-    color: active ? (dark ? '#16181B' : '#FFFFFF') : theme.palette.text.secondary,
+    backgroundColor: active ? (dark ? floowColors.brand.lime : floowColors.brand.ink) : 'transparent',
+    color: active ? (dark ? floowColors.brand.ink : '#FFFFFF') : theme.palette.text.secondary,
     boxShadow: active ? (dark ? '0 2px 10px -2px rgba(163,230,53,0.45)' : '0 2px 8px -2px rgba(22,24,27,0.45)') : 'none',
     transition: 'background-color .2s ease, color .2s ease, box-shadow .2s ease',
     '&:hover': {
-      color: active ? (dark ? '#16181B' : '#FFFFFF') : theme.palette.text.primary,
+      color: active ? (dark ? floowColors.brand.ink : '#FFFFFF') : theme.palette.text.primary,
       backgroundColor: active
         ? dark
-          ? '#A3E635'
-          : '#16181B'
+          ? floowColors.brand.lime
+          : floowColors.brand.ink
         : alpha(theme.palette.text.primary, dark ? 0.1 : 0.06),
     },
     '&:focus-visible': {
-      outline: `2px solid ${dark ? '#A3E635' : '#16181B'}`,
+      outline: `2px solid ${dark ? floowColors.brand.lime : floowColors.brand.ink}`,
       outlineOffset: 2,
     },
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },

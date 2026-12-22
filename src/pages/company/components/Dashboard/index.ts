@@ -1,5 +1,4 @@
 export * from './types';
-export { HeaderBanner } from './HeaderBanner';
 export { MetricsRow } from './MetricsRow';
 export { LiveJobLocationsWidget } from './LiveJobLocationsWidget';
 export { RecentActivityWidget } from './RecentActivityWidget/RecentActivityWidget';

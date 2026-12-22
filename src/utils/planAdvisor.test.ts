@@ -7,6 +7,7 @@ import {
   computeValue,
   describePayback,
   formatMoney,
+  formatPrice,
   shouldNudgeCustomPlan,
   JOBS_ABOVE_ALL_PLANS,
 } from './planAdvisor';
@@ -19,13 +20,13 @@ const answers = (headcount: number, jobsPerMonth = 30, needsProfessionalFeatures
 
 describe('quotePlan', () => {
   it('prices a team inside the included seats at the base price', () => {
-    expect(quotePlan('STARTER', 3).monthlyTotal).toBe(39);
-    expect(quotePlan('PROFESSIONAL', 8).monthlyTotal).toBe(79);
+    expect(quotePlan('STARTER', 3).monthlyTotal).toBe(29);
+    expect(quotePlan('PROFESSIONAL', 8).monthlyTotal).toBe(59);
   });
 
   it('adds extra seats at each plan price', () => {
-    expect(quotePlan('STARTER', 8)).toMatchObject({ extraSeats: 5, extraSeatsCost: 50, monthlyTotal: 89 });
-    expect(quotePlan('PROFESSIONAL', 12)).toMatchObject({ extraSeats: 4, extraSeatsCost: 32, monthlyTotal: 111 });
+    expect(quotePlan('STARTER', 8)).toMatchObject({ extraSeats: 5, extraSeatsCost: 37.5, monthlyTotal: 66.5 });
+    expect(quotePlan('PROFESSIONAL', 12)).toMatchObject({ extraSeats: 4, extraSeatsCost: 24, monthlyTotal: 83 });
   });
 });
 
@@ -110,6 +111,14 @@ describe('describePayback', () => {
 describe('formatMoney', () => {
   it('formats whole pounds with thousands separators', () => {
     expect(formatMoney(1347)).toBe('£1,347');
+  });
+});
+
+describe('formatPrice', () => {
+  it('keeps pence, so £7.50 is never shown as £8', () => {
+    expect(formatPrice(29)).toBe('£29');
+    expect(formatPrice(7.5)).toBe('£7.50');
+    expect(formatPrice(66.5)).toBe('£66.50');
   });
 });
 

@@ -11,6 +11,7 @@ import type { AddressResponse, WorkflowEventJobResponse } from '../../../service
 import { rem } from '../../../components/UI/Typography/utility';
 import { floowColors } from '../../../theme/colors';
 import type { StepEventGroup } from '../dashboardMappers';
+import { getInitials } from '../../../utils/getInitials';
 
 interface JobStepDetailDrawerProps {
   open: boolean;
@@ -68,17 +69,10 @@ const slideFromRight = keyframes`from { opacity: 0; transform: translateX(18px);
 const slideFromLeft = keyframes`from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; }`;
 const popIn = keyframes`0% { transform: scale(.8); } 60% { transform: scale(1.14); } 100% { transform: scale(1); }`;
 
-const INK = '#16181B';
-const LIME = '#A3E635';
+const INK = floowColors.brand.ink;
+const LIME = floowColors.brand.lime;
 const OVERDUE_DAYS = 30;
 
-const initialsOf = (name?: string | null) =>
-  (name ?? '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('') || '·';
 
 export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
   open,
@@ -254,9 +248,18 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
           <Typography sx={{ fontSize: rem(13), fontWeight: 700, mb: rem(-6) }}>
             Every job moves through these stages, left to right
           </Typography>
+          <Box sx={{ overflowX: 'auto', mx: rem(-4), px: rem(4), pb: rem(2) }}>
           <Box
             aria-label="Workfloow stages. Select one to see its jobs."
-            sx={{ position: 'relative', display: 'flex', alignItems: 'stretch', pt: rem(2) }}
+            sx={{
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'stretch',
+              pt: rem(2),
+              // Each stage keeps enough room for its name, so long workflows scroll instead of
+              // breaking words in half
+              minWidth: rem(steps.length * 88),
+            }}
           >
             {/* Highlight that glides to the selected stage */}
             <Box
@@ -330,14 +333,14 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
                       })}
                     >
                       <Box
-                        sx={{
+                        sx={(t) => ({
                           height: '100%',
-                          bgcolor: INK,
+                          bgcolor: t.palette.mode === 'dark' ? LIME : INK,
                           transformOrigin: 'left center',
                           transform: reached ? 'scaleX(1)' : 'scaleX(0)',
                           transition: 'transform .35s ease',
                           '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-                        }}
+                        })}
                       />
                     </Box>
                   )}
@@ -371,7 +374,9 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
                       minHeight: rem(34),
                       fontWeight: current ? 700 : 600,
                       color: current || step.count > 0 ? 'text.primary' : 'text.secondary',
-                      wordBreak: 'break-word',
+                      wordBreak: 'normal',
+                      overflowWrap: 'normal',
+                      hyphens: 'auto',
                     }}
                   >
                     {name}
@@ -393,6 +398,7 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
                 </Box>
               );
             })}
+          </Box>
           </Box>
 
           <Box sx={{ overflow: 'hidden', p: rem(4), m: rem(-4) }}>
@@ -469,7 +475,7 @@ export const JobStepDetailDrawer: React.FC<JobStepDetailDrawerProps> = ({
                           flexShrink: 0,
                         }}
                       >
-                        {initialsOf(job.customerName ?? getJobTitle(job))}
+                        {getInitials(job.customerName ?? getJobTitle(job), '·')}
                       </Box>
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography sx={{ fontWeight: 700, fontSize: rem(14) }} noWrap>

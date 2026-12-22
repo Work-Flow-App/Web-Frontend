@@ -20,10 +20,18 @@ export const Button: React.FC<ButtonProps> = ({
   type = 'button',
   className,
   sx,
+  href,
+  target,
+  rel,
+  'aria-label': ariaLabel,
 }) => {
   return (
     <StyledButton
-      type={type}
+      type={href ? undefined : type}
+      href={href}
+      // target/rel only apply to links, which MUI's typing doesn't know about here
+      {...(href ? { target, rel } : {})}
+      aria-label={ariaLabel}
       buttonColor={color}
       buttonVariant={variant}
       buttonSize={size}

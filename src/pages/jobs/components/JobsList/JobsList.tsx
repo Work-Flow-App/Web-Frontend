@@ -139,7 +139,12 @@ export const JobsList: React.FC = () => {
   // term can be searched again from the top bar. Runs only when the list's own search changes.
   const searchParamsRef = useRef(searchParams);
   searchParamsRef.current = searchParams;
+  const lastSearchQueryRef = useRef(searchQuery);
   useEffect(() => {
+    // setSearchParams changes whenever the URL does, so this also runs after a new top-bar
+    // search, before searchQuery has caught up. Only act when the list's own search changed.
+    if (lastSearchQueryRef.current === searchQuery) return;
+    lastSearchQueryRef.current = searchQuery;
     const params = searchParamsRef.current;
     const inUrl = params.get('search');
     if (inUrl !== null && inUrl !== searchQuery) {

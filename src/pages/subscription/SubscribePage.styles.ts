@@ -1,9 +1,10 @@
 import { styled, Box, ButtonBase, Slider } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { rem } from '../../components/UI/Typography/utility';
+import { floowColors } from '../../theme/colors';
 
-const LIME = '#A3E635';
-const INK = '#14171C';
+const LIME = floowColors.brand.lime;
+const INK = floowColors.brand.ink;
 
 const line = (theme: { palette: { text: { primary: string } } }, a = 0.12) => alpha(theme.palette.text.primary, a);
 
@@ -217,7 +218,7 @@ export const Table = styled('table')(({ theme }) => ({
   '& td:first-of-type, & th:first-of-type': { paddingLeft: 0 },
 }));
 export const Yes = styled('span')(({ theme }) => ({
-  color: theme.palette.mode === 'dark' ? LIME : '#3F6212',
+  color: theme.palette.mode === 'dark' ? LIME : floowColors.brand.limeText,
   fontWeight: 800,
 }));
 export const No = styled('span')(({ theme }) => ({ color: alpha(theme.palette.text.primary, 0.4) }));

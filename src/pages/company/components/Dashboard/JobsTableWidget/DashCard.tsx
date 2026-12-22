@@ -1,25 +1,8 @@
 import React from 'react';
-import { Box, Link, Typography } from '@mui/material';
-import type { BoxProps } from '@mui/material';
+import * as S from './DashCard.styles';
 
-/** Plain white card used by the redesigned dashboard sections. */
-export const DashCard: React.FC<BoxProps> = ({ sx, children, ...rest }) => (
-  <Box
-    component="section"
-    sx={{
-      bgcolor: 'background.paper',
-      border: '1px solid',
-      borderColor: 'divider',
-      borderRadius: '14px',
-      overflow: 'hidden',
-      height: '100%',
-      ...sx,
-    }}
-    {...rest}
-  >
-    {children}
-  </Box>
-);
+/** Plain card used by the redesigned dashboard sections. */
+export const DashCard = S.DashCard;
 
 export const DashCardHeader: React.FC<{ id?: string; title: string; linkLabel?: string; onLinkClick?: () => void }> = ({
   id,
@@ -27,20 +10,12 @@ export const DashCardHeader: React.FC<{ id?: string; title: string; linkLabel?: 
   linkLabel,
   onLinkClick,
 }) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2.5, pt: 2.25 }}>
-    <Typography id={id} component="h2" sx={{ fontSize: 16, fontWeight: 800 }}>
-      {title}
-    </Typography>
+  <S.Header>
+    <S.Title id={id}>{title}</S.Title>
     {linkLabel && (
-      <Link
-        component="button"
-        type="button"
-        underline="hover"
-        onClick={onLinkClick}
-        sx={{ color: 'text.secondary', fontWeight: 600, fontSize: 14 }}
-      >
+      <S.HeaderLink type="button" onClick={onLinkClick}>
         {linkLabel}
-      </Link>
+      </S.HeaderLink>
     )}
-  </Box>
+  </S.Header>
 );

@@ -1,8 +1,9 @@
 import React from 'react';
-import { Box, ButtonBase, Skeleton, Typography } from '@mui/material';
+import { Skeleton } from '@mui/material';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
 import { DashCard, DashCardHeader } from '../JobsTableWidget/DashCard';
+import * as S from './NeedsAttentionWidget.styles';
 
 export interface AttentionItem {
   id: string;
@@ -23,52 +24,37 @@ interface NeedsAttentionWidgetProps {
 export const NeedsAttentionWidget: React.FC<NeedsAttentionWidgetProps> = ({ items, loading, error }) => (
   <DashCard aria-labelledby="needs-attention-title">
     <DashCardHeader id="needs-attention-title" title="Needs attention" />
-    <Box sx={{ p: 1, pb: 1.25 }}>
+    <S.List>
       {loading &&
         [0, 1, 2].map((i) => (
-          <Box key={i} sx={{ p: 1.5 }}>
+          <S.Placeholder key={i}>
             <Skeleton width="70%" />
             <Skeleton width="45%" />
-          </Box>
+          </S.Placeholder>
         ))}
 
       {!loading && error && items.length === 0 && (
-        <Box role="alert" sx={{ p: 1.5, color: 'error.main' }}>
-          <Typography>Couldn't load this. Refresh the page to try again.</Typography>
-        </Box>
+        <S.ErrorText role="alert">Couldn't load this. Refresh the page to try again.</S.ErrorText>
       )}
 
       {!loading && !error && items.length === 0 && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, color: 'text.secondary' }}>
-          <CheckCircleOutlineRoundedIcon sx={{ color: 'success.main' }} />
-          <Typography>You're all caught up.</Typography>
-        </Box>
+        <S.AllClear>
+          <CheckCircleOutlineRoundedIcon />
+          You're all caught up.
+        </S.AllClear>
       )}
 
       {!loading &&
         items.map((item) => (
-          <ButtonBase
-            key={item.id}
-            onClick={item.onClick}
-            sx={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.5,
-              p: 1.5,
-              borderRadius: '10px',
-              textAlign: 'left',
-              '&:hover': { bgcolor: 'action.hover' },
-            }}
-          >
-            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }} />
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.4 }}>{item.title}</Typography>
-              <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>{item.detail}</Typography>
-            </Box>
-            <ChevronRightRoundedIcon sx={{ color: 'text.disabled' }} />
-          </ButtonBase>
+          <S.Item key={item.id} onClick={item.onClick}>
+            <S.Dot $color={item.color} />
+            <S.ItemText>
+              <S.ItemTitle>{item.title}</S.ItemTitle>
+              <S.ItemDetail>{item.detail}</S.ItemDetail>
+            </S.ItemText>
+            <ChevronRightRoundedIcon />
+          </S.Item>
         ))}
-    </Box>
+    </S.List>
   </DashCard>
 );

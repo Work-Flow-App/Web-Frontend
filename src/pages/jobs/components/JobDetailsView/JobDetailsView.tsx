@@ -10,6 +10,9 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 // import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 // import EditIcon from '@mui/icons-material/Edit';
 import { PageWrapper } from '../../../../components/UI/PageWrapper';
+import { NotFoundState } from '../../../../components/UI/NotFoundState';
+import { isMissingRecordError } from '../../../../utils/httpStatus';
+import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded';
 import { jobService, jobTemplateService, companyClientService, customerService } from '../../../../services/api';
 import type {
   JobResponse,
@@ -24,7 +27,6 @@ import { JobWorkflowStages } from '../JobWorkflowStages/JobWorkflowStages';
 import { JobDetailsSection } from '../JobDetailsSection/JobDetailsSection';
 import { AdditionalInformationSection } from '../AdditionalInformationSection';
 import { QuickActions } from '../QuickActions';
-import { ComplaintsSection } from '../ComplaintsSection';
 import { JobDocumentsTab } from '../JobDetailsTabs/tabs/JobDocumentsTab';
 import { JobActivityLogTab } from '../JobDetailsTabs/tabs/JobActivityLogTab';
 import { StepActivityTab } from '../JobDetailsTabs/tabs/StepActivityTab';
@@ -33,6 +35,11 @@ import { JobEstimateTab } from '../JobDetailsTabs/tabs/JobEstimateTab';
 import { JobWorkLogsTab } from '../JobDetailsTabs/tabs/JobWorkLogsTab';
 import { JobFormsTab } from '../JobDetailsTabs/tabs/JobFormsTab';
 import { CustomerName, JobValue, Status, Progress, Created, OverviewContainer } from '../OverviewField';
+
+const JOB_TABS = ['overview', 'activity-log', 'estimate', 'documents', 'step-activity', 'work-logs', 'assets', 'forms'];
+
+/** The tab named in the address, or Overview for an old or unknown tab (e.g. the removed Complaints tab). */
+const knownTab = (tab: string | null) => (tab && JOB_TABS.includes(tab) ? tab : 'overview');
 
 export const JobDetailsView: React.FC = () => {
   const { jobId } = useParams<{ jobId: string }>();
@@ -46,7 +53,9 @@ export const JobDetailsView: React.FC = () => {
   const [client, setClient] = useState<ClientResponse | null>(null);
   const [customer, setCustomer] = useState<CustomerResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<string>(() => searchParams.get('tab') || 'overview');
+  // Why the job couldn't be shown: it isn't there, or loading it failed (so a retry may work)
+  const [loadProblem, setLoadProblem] = useState<'missing' | 'failed' | null>(null);
+  const [activeTab, setActiveTab] = useState<string>(() => knownTab(searchParams.get('tab')));
   const theme = useTheme();
   const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
   const [tabMenuAnchor, setTabMenuAnchor] = useState<HTMLElement | null>(null);
@@ -77,7 +86,6 @@ export const JobDetailsView: React.FC = () => {
     { id: 'activity-log', label: 'Activity Log' },
     { id: 'estimate', label: 'Estimate' },
     { id: 'documents', label: 'Documents' },
-    { id: 'complaints', label: 'Complaints' },
     { id: 'step-activity', label: 'Step Activity' },
     { id: 'work-logs', label: 'Work Logs' },
     { id: 'assets', label: 'Assets' },
@@ -95,7 +103,7 @@ export const JobDetailsView: React.FC = () => {
   const [workflowUpdateTrigger, setWorkflowUpdateTrigger] = useState(0);
 
   useEffect(() => {
-    const tab = searchParams.get('tab') || 'overview';
+    const tab = knownTab(searchParams.get('tab'));
     setActiveTab(tab);
   }, [searchParams]);
 
@@ -118,13 +126,27 @@ export const JobDetailsView: React.FC = () => {
   const fetchJobDetails = useCallback(async () => {
     if (!jobId) return;
 
-    try {
-      setLoading(true);
+    setLoading(true);
+    setLoadProblem(null);
 
-      // Fetch main job data
-      const jobResponse = await jobService.getJobById(Number(jobId));
-      const jobData = jobResponse.data;
+    // Fetch main job data. Only this call decides whether the job exists.
+    let jobData: JobResponse;
+    try {
+      jobData = (await jobService.getJobById(Number(jobId))).data;
       setJob(jobData);
+    } catch (error) {
+      setJob(null);
+      if (isMissingRecordError(error)) {
+        setLoadProblem('missing');
+      } else {
+        console.error('Error fetching job:', error);
+        setLoadProblem('failed');
+      }
+      setLoading(false);
+      return;
+    }
+
+    try {
 
       // Fetch related data in parallel
       const promises = [];
@@ -179,9 +201,24 @@ export const JobDetailsView: React.FC = () => {
   if (!job) {
     return (
       <PageWrapper title="" description="">
-        <S.JobDetailsViewCenter>
-          <S.InfoValue>Job not found</S.InfoValue>
-        </S.JobDetailsViewCenter>
+        {loadProblem === 'failed' ? (
+          <NotFoundState
+            icon={<WorkOutlineRoundedIcon />}
+            title="Couldn't load this job"
+            message="Something went wrong while loading it. Check your connection and try again."
+            documentTitle="Job not loaded"
+            primaryAction={{ label: 'Try again', onClick: fetchJobDetails }}
+            secondaryAction={{ label: 'Back to jobs', onClick: () => navigate('/company/jobs') }}
+          />
+        ) : (
+          <NotFoundState
+            icon={<WorkOutlineRoundedIcon />}
+            title="This job doesn't exist"
+            message="It may have been deleted, or the link you followed is wrong."
+            documentTitle="Job not found"
+            primaryAction={{ label: 'Back to jobs', onClick: () => navigate('/company/jobs') }}
+          />
+        )}
       </PageWrapper>
     );
   }
@@ -283,9 +320,6 @@ export const JobDetailsView: React.FC = () => {
           <S.TabButton active={activeTab === 'documents'} aria-current={activeTab === 'documents' ? 'page' : undefined} onClick={() => handleTabChange('documents')}>
             Documents
           </S.TabButton>
-          <S.TabButton active={activeTab === 'complaints'} aria-current={activeTab === 'complaints' ? 'page' : undefined} onClick={() => handleTabChange('complaints')}>
-            Complaints
-          </S.TabButton>
           <S.TabButton active={activeTab === 'step-activity'} aria-current={activeTab === 'step-activity' ? 'page' : undefined} onClick={() => handleTabChange('step-activity')}>
             Step Activity
           </S.TabButton>
@@ -331,8 +365,6 @@ export const JobDetailsView: React.FC = () => {
               <S.DetailsSection>
                 <JobActivityLogTab job={job} refreshTrigger={workflowUpdateTrigger} />
               </S.DetailsSection>
-            ) : activeTab === 'complaints' ? (
-              <ComplaintsSection job={job} defaultExpanded={true} />
             ) : activeTab === 'step-activity' ? (
               <S.DetailsSection>
                 <StepActivityTab job={job} />

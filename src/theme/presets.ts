@@ -23,11 +23,11 @@ export const THEME_PRESETS: ThemePreset[] = [
     id: 'default',
     name: 'Volt',
     colors: {
-      primary: '#14171C',
-      buttonPrimary: '#A3E635',
-      buttonContrast: '#14171C',
-      buttonText: '#14171C',
-      darkPrimary: '#A3E635',
+      primary: floowColors.brand.ink,
+      buttonPrimary: floowColors.brand.lime,
+      buttonContrast: floowColors.brand.ink,
+      buttonText: floowColors.brand.ink,
+      darkPrimary: floowColors.brand.lime,
     },
   },
   {

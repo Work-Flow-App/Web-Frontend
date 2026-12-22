@@ -1,6 +1,9 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
+  companyClientService,
   companyService,
+  customerService,
+  estimateService,
   dashboardService,
   jobService,
   leaveService,
@@ -10,6 +13,11 @@ import {
   workflowService,
 } from './api';
 import { getAiStatus } from './ai/aiApi';
+
+const newestFirst = <T extends { createdAt?: string }>(data: T[] | undefined): T[] =>
+  (Array.isArray(data) ? data : [])
+    .slice()
+    .sort((a, b) => (b.createdAt ? new Date(b.createdAt).getTime() : 0) - (a.createdAt ? new Date(a.createdAt).getTime() : 0));
 
 /**
  * Shared query definitions. Components that need the same data must use the
@@ -22,6 +30,52 @@ export const queries = {
     queryOptions({
       queryKey: ['company', 'profile'],
       queryFn: async () => (await companyService.getProfile()).data,
+    }),
+
+  // Same entry as PR #277, so both share one cached list
+  customers: () =>
+    queryOptions({
+      queryKey: ['customers', 'list'],
+      queryFn: async () => (await customerService.getAllCustomers()).data ?? [],
+    }),
+
+  clients: () =>
+    queryOptions({
+      queryKey: ['clients', 'list'],
+      queryFn: async () => (await companyClientService.getAllClients()).data ?? [],
+    }),
+
+  // Estimate data is money, and customers and teammates change it from elsewhere, so it is
+  // checked again each time the tab opens (staleTime 0) while the cached copy shows at once.
+  /** A job's estimate (line items and totals). */
+  estimateByJob: (jobId: number) =>
+    queryOptions({
+      queryKey: ['estimates', 'job', jobId],
+      queryFn: async () => (await estimateService.getByJobId(jobId)).data,
+      staleTime: 0,
+    }),
+
+  /** Invoices made from an estimate, newest first. */
+  estimateInvoices: (estimateId: number) =>
+    queryOptions({
+      queryKey: ['estimates', estimateId, 'invoices'],
+      queryFn: async () => newestFirst((await estimateService.listInvoicesForEstimate(estimateId)).data),
+      staleTime: 0,
+    }),
+
+  /** Estimate PDFs made from an estimate, newest first. */
+  estimateDocuments: (estimateId: number) =>
+    queryOptions({
+      queryKey: ['estimates', estimateId, 'documents'],
+      queryFn: async () => newestFirst((await estimateService.listEstimateDocuments(estimateId)).data),
+      staleTime: 0,
+    }),
+
+  /** Plan usage (jobs, seats, storage) for the signed-in company. */
+  usage: () =>
+    queryOptions({
+      queryKey: ['company', 'usage'],
+      queryFn: async () => (await companyService.getUsage()).data,
     }),
 
   companyPosts: (size?: number) =>

@@ -1,23 +1,15 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Box,
-  Button,
-  Skeleton,
-  Tab,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Tabs,
-  Typography,
-} from '@mui/material';
+import { Tab } from '@mui/material';
 import PersonAddAltRoundedIcon from '@mui/icons-material/PersonAddAltRounded';
 import { queries } from '../../../../../services/queries';
 import { useCurrency } from '../../../../../contexts/CurrencyContext';
 import type { JobResponse } from '../../../../../services/api';
+import { Table } from '../../../../../components/UI/Table';
+import type { ITableColumn } from '../../../../../components/UI/Table/ITable';
+import { Button } from '../../../../../components/UI/Button';
 import { DashCard, DashCardHeader } from './DashCard';
+import * as S from './JobsTableWidget.styles';
 
 type StatusTab = 'NEW' | 'IN_PROGRESS' | 'COMPLETED';
 
@@ -36,6 +28,11 @@ interface JobsTableWidgetProps {
   onViewArchived: () => void;
 }
 
+interface JobRow {
+  id: number;
+  job: JobResponse;
+}
+
 const formatDate = (iso?: string) => {
   if (!iso) return '';
   const d = new Date(iso);
@@ -48,177 +45,111 @@ const formatDate = (iso?: string) => {
 
 /**
  * Replaces the four job-status metric cards: one table with a tab per status,
- * so the counts and the jobs behind them sit in one place.
+ * so the counts and the jobs behind them sit in one place. Uses the shared Table,
+ * which also gives the phone card layout.
  */
 export const JobsTableWidget: React.FC<JobsTableWidgetProps> = ({ counts, onJobClick, onViewAll, onViewArchived }) => {
   const [tab, setTab] = useState<StatusTab>('NEW');
   const { formatCurrency } = useCurrency();
   const jobsQuery = useQuery(queries.jobsByStatus(tab, ROWS));
-  const jobs: JobResponse[] = jobsQuery.data ?? [];
   const active = TABS.find((t) => t.value === tab)!;
+
+  const rows = useMemo<JobRow[]>(
+    () => (jobsQuery.data ?? []).filter((job) => job.id != null).map((job) => ({ id: job.id!, job })),
+    [jobsQuery.data]
+  );
+
+  const columns = useMemo<ITableColumn<JobRow>[]>(
+    () => [
+      {
+        id: 'job',
+        label: 'Job',
+        render: ({ job }) => (
+          <>
+            <S.JobTitle>{job.templateName || 'Job'}</S.JobTitle>
+            <S.JobMeta>
+              #{job.jobRef ?? job.id}
+              {job.address?.city ? `, ${job.address.city}` : ''}
+            </S.JobMeta>
+          </>
+        ),
+      },
+      { id: 'customer', label: 'Customer', render: ({ job }) => job.customerName || job.clientName || '—' },
+      {
+        id: 'worker',
+        label: 'Worker',
+        render: ({ job }) => {
+          const workers = job.assignedWorkerIds?.length ?? 0;
+          return workers > 0 ? (
+            `${workers} worker${workers === 1 ? '' : 's'}`
+          ) : (
+            <S.Unassigned>
+              <PersonAddAltRoundedIcon />
+              Not assigned
+            </S.Unassigned>
+          );
+        },
+      },
+      { id: 'created', label: 'Created', render: ({ job }) => formatDate(job.createdAt) },
+      {
+        id: 'status',
+        label: 'Status',
+        render: () => (
+          <S.Status>
+            <S.StatusDot $color={active.color} />
+            {active.label}
+          </S.Status>
+        ),
+      },
+      {
+        id: 'value',
+        label: 'Value',
+        align: 'right',
+        render: ({ job }) => (
+          <S.Money>{job.estimateTotalNet != null ? formatCurrency(job.estimateTotalNet) : '—'}</S.Money>
+        ),
+      },
+    ],
+    [active, formatCurrency]
+  );
 
   return (
     <DashCard aria-labelledby="jobs-table-title">
       <DashCardHeader id="jobs-table-title" title="Jobs" linkLabel="Open all jobs" onLinkClick={onViewAll} />
-      <Box sx={{ display: 'flex', alignItems: 'center', px: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-        <Tabs
-          value={tab}
-          onChange={(_, v: StatusTab) => setTab(v)}
-          variant="scrollable"
-          scrollButtons={false}
-          sx={{ flex: 1, minWidth: 0, minHeight: 44, '& .MuiTab-root': { minHeight: 44, textTransform: 'none', fontWeight: 600, fontSize: 14 } }}
-        >
+      <S.TabBar>
+        <S.StatusTabs value={tab} onChange={(_, v: StatusTab) => setTab(v)} variant="scrollable" scrollButtons={false}>
           {TABS.map((t) => (
             <Tab
               key={t.value}
               value={t.value}
               label={
-                <Box component="span" sx={{ display: 'flex', gap: 0.75 }}>
+                <S.TabLabel>
                   {t.label}
-                  <Box component="span" sx={{ color: 'text.disabled' }}>{counts[t.value] ?? 0}</Box>
-                </Box>
+                  <S.TabCount>{counts[t.value] ?? 0}</S.TabCount>
+                </S.TabLabel>
               }
             />
           ))}
-        </Tabs>
-        <Button size="small" variant="text" onClick={onViewArchived} sx={{ ml: 1, flexShrink: 0, whiteSpace: 'nowrap', color: 'text.secondary', fontWeight: 600 }}>
+        </S.StatusTabs>
+        <Button size="small" variant="text" color="tertiary" onClick={onViewArchived}>
           Archived {counts.ARCHIVED ?? 0}
         </Button>
-      </Box>
+      </S.TabBar>
 
-      <Box sx={{ overflowX: 'auto', display: { xs: 'none', sm: 'block' } }}>
-        <Table size="small" sx={{ '& td, & th': { borderColor: 'divider', px: 2.5, py: 1.5, fontSize: 14 } }}>
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ color: 'text.secondary', fontWeight: 600, bgcolor: 'transparent' }}>Job</TableCell>
-              <TableCell sx={{ color: 'text.secondary', fontWeight: 600, bgcolor: 'transparent', display: { xs: 'none', md: 'table-cell' } }}>Customer</TableCell>
-              <TableCell sx={{ color: 'text.secondary', fontWeight: 600, bgcolor: 'transparent' }}>Worker</TableCell>
-              <TableCell sx={{ color: 'text.secondary', fontWeight: 600, bgcolor: 'transparent', display: { xs: 'none', md: 'table-cell' } }}>Created</TableCell>
-              <TableCell sx={{ color: 'text.secondary', fontWeight: 600, bgcolor: 'transparent' }}>Status</TableCell>
-              <TableCell align="right" sx={{ color: 'text.secondary', fontWeight: 600, bgcolor: 'transparent' }}>Value</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {jobsQuery.isLoading &&
-              Array.from({ length: 3 }).map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell colSpan={6}><Skeleton /></TableCell>
-                </TableRow>
-              ))}
-
-            {!jobsQuery.isLoading && jobs.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={6} sx={{ py: 4, textAlign: 'center', color: 'text.secondary' }}>
-                  {jobsQuery.isError ? "Jobs couldn't load. Refresh the page to try again." : `No ${active.label.toLowerCase()} jobs right now.`}
-                </TableCell>
-              </TableRow>
-            )}
-
-            {jobs.map((job) => {
-              const workers = job.assignedWorkerIds?.length ?? 0;
-              const value = job.estimateTotalNet;
-              return (
-                <TableRow
-                  key={job.id}
-                  hover
-                  onClick={() => job.id && onJobClick(job.id)}
-                  sx={{ cursor: 'pointer', '&:last-child td': { borderBottom: 0 } }}
-                >
-                  <TableCell>
-                    <Typography sx={{ fontWeight: 700, fontSize: 14 }}>{job.templateName || 'Job'}</Typography>
-                    <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
-                      #{job.jobRef ?? job.id}
-                      {job.address?.city ? `, ${job.address.city}` : ''}
-                    </Typography>
-                  </TableCell>
-                  <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>{job.customerName || job.clientName || '—'}</TableCell>
-                  <TableCell>
-                    {workers > 0 ? (
-                      `${workers} worker${workers === 1 ? '' : 's'}`
-                    ) : (
-                      <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: 'warning.dark', fontWeight: 600 }}>
-                        <PersonAddAltRoundedIcon sx={{ fontSize: 16 }} />
-                        Not assigned
-                      </Box>
-                    )}
-                  </TableCell>
-                  <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>{formatDate(job.createdAt)}</TableCell>
-                  <TableCell>
-                    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
-                      <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: active.color }} />
-                      {active.label}
-                    </Box>
-                  </TableCell>
-                  <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
-                    {value != null ? formatCurrency(value) : '—'}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </Box>
-
-      {/* Phone: one card per job instead of a wide table */}
-      <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
-        {jobsQuery.isLoading && (
-          <Box sx={{ p: 2 }}><Skeleton /><Skeleton /><Skeleton /></Box>
-        )}
-        {!jobsQuery.isLoading && jobs.length === 0 && (
-          <Box sx={{ py: 4, px: 2, textAlign: 'center', color: 'text.secondary', fontSize: 14 }}>
-            {jobsQuery.isError ? "Jobs couldn't load. Refresh the page to try again." : `No ${active.label.toLowerCase()} jobs right now.`}
-          </Box>
-        )}
-        {jobs.map((job) => {
-          const workers = job.assignedWorkerIds?.length ?? 0;
-          const value = job.estimateTotalNet;
-          const who = job.customerName || job.clientName;
-          return (
-            <Box
-              key={job.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => job.id && onJobClick(job.id)}
-              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && job.id) { e.preventDefault(); onJobClick(job.id); } }}
-              sx={{
-                px: 2,
-                py: 1.5,
-                cursor: 'pointer',
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-                '&:last-of-type': { borderBottom: 0 },
-                '&:active': { bgcolor: 'action.hover' },
-              }}
-            >
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1.5, alignItems: 'baseline' }}>
-                <Typography sx={{ fontWeight: 700, fontSize: 14, minWidth: 0 }} noWrap>{job.templateName || 'Job'}</Typography>
-                <Typography sx={{ fontWeight: 700, fontSize: 14, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
-                  {value != null ? formatCurrency(value) : '—'}
-                </Typography>
-              </Box>
-              <Typography sx={{ color: 'text.secondary', fontSize: 13 }} noWrap>
-                #{job.jobRef ?? job.id}
-                {who ? ` · ${who}` : ''}
-                {job.createdAt ? ` · ${formatDate(job.createdAt)}` : ''}
-              </Typography>
-              <Box sx={{ mt: 0.5, display: 'flex', alignItems: 'center', gap: 2, fontSize: 13 }}>
-                {workers > 0 ? (
-                  <Box component="span" sx={{ color: 'text.secondary' }}>{`${workers} worker${workers === 1 ? '' : 's'}`}</Box>
-                ) : (
-                  <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'warning.dark', fontWeight: 600 }}>
-                    <PersonAddAltRoundedIcon sx={{ fontSize: 15 }} />
-                    Not assigned
-                  </Box>
-                )}
-                <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: 'text.secondary' }}>
-                  <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: active.color }} />
-                  {active.label}
-                </Box>
-              </Box>
-            </Box>
-          );
-        })}
-      </Box>
+      <S.TableArea>
+        <Table<JobRow>
+          columns={columns}
+          data={rows}
+          loading={jobsQuery.isLoading}
+          emptyMessage={
+            jobsQuery.isError ? "Jobs couldn't load. Refresh the page to try again." : `No ${active.label.toLowerCase()} jobs right now.`
+          }
+          onRowClick={(row) => onJobClick(row.id)}
+          rowsPerPage={ROWS}
+          showPagination={false}
+          view={false}
+        />
+      </S.TableArea>
     </DashCard>
   );
 };

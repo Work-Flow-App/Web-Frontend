@@ -1,5 +1,6 @@
 import { styled, Box, IconButton } from '@mui/material';
 import { rem } from '../Typography/utility';
+import { floowColors } from '../../../theme/colors';
 
 /**
  * Outer wrapper (follows HeaderNav pattern)
@@ -188,7 +189,7 @@ export const SidebarToggleButton = styled(IconButton)(({ theme }) => ({
   },
   '&:hover, &:focus-visible': {
     backgroundColor: '#77E20D',
-    color: '#14171C',
+    color: floowColors.brand.ink,
     '& .line-short': { x2: 20 },
   },
   '&:active': { transform: 'scale(0.92)' },

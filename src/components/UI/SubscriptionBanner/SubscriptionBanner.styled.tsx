@@ -2,13 +2,14 @@ import { styled, Box, ButtonBase } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { rem } from '../Typography/utility';
 import type { AlertSeverity } from './SubscriptionBanner.types';
+import { floowColors } from '../../../theme/colors';
 
-const LIME = '#A3E635';
+const LIME = floowColors.brand.lime;
 
 const toneFor = (severity: AlertSeverity, dark: boolean) => {
   if (severity === 'error') return { accent: dark ? '#F87171' : '#DC2626', chipText: '#fff', chip: dark ? '#DC2626' : '#DC2626' };
   if (severity === 'warning') return { accent: dark ? '#FBBF24' : '#B45309', chipText: '#1F1300', chip: '#FBBF24' };
-  return { accent: dark ? LIME : '#3F6212', chipText: '#14171C', chip: LIME };
+  return { accent: dark ? LIME : floowColors.brand.limeText, chipText: floowColors.brand.ink, chip: LIME };
 };
 
 export const BannerWrapper = styled(Box)(({ theme }) => ({
@@ -107,8 +108,8 @@ export const BannerAction = styled(ButtonBase, {
     padding: `${rem(8)} ${rem(16)}`,
     borderRadius: rem(10),
     whiteSpace: 'nowrap',
-    backgroundColor: solid ? tone.chip : dark ? LIME : '#14171C',
-    color: solid ? tone.chipText : dark ? '#14171C' : '#fff',
+    backgroundColor: solid ? tone.chip : dark ? LIME : floowColors.brand.ink,
+    color: solid ? tone.chipText : dark ? floowColors.brand.ink : '#fff',
     transition: 'transform 0.15s ease, box-shadow 0.15s ease',
     '&:hover': {
       transform: 'translateY(-1px)',

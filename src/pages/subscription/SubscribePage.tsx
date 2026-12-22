@@ -14,7 +14,8 @@ import { getAffiliateTid } from '../../utils/tracking';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { useSnackbar } from '../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../utils/errorHandler';
-import { PLAN_TIERS } from '../../utils/subscriptionPricing';
+import { copyToClipboard } from '../../utils/clipboard';
+import { PLAN_TIERS, TRIAL_LENGTH_DAYS } from '../../utils/subscriptionPricing';
 import {
   CUSTOM_PLAN_FROM_HEADCOUNT,
   JOBS_ABOVE_ALL_PLANS,
@@ -26,6 +27,7 @@ import {
   describePayback,
   findCrossoverHeadcount,
   formatMoney,
+  formatPrice,
   quotePlan,
   recommendPlan,
   shouldNudgeCustomPlan,
@@ -38,7 +40,6 @@ import { SUPPORT_EMAIL } from '../auth/Login/constants';
 const APP_STORE_URL = 'https://apps.apple.com/app/workfloow/id6803099814';
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.workfloow.app';
 
-const TRIAL_LENGTH_DAYS = 14;
 const MAX_HEADCOUNT = MAX_SEATS.PROFESSIONAL;
 const SLIDER_MAX_HEADCOUNT = 40;
 
@@ -88,24 +89,6 @@ const BENEFITS: { text: string; plan: 'All' | 'Professional' }[] = [
   { text: 'Share case studies to win more work.', plan: 'Professional' },
 ];
 
-// navigator.clipboard needs a secure page with permission; fall back to the older copy command
-const copyText = async (text: string): Promise<void> => {
-  try {
-    await navigator.clipboard.writeText(text);
-    return;
-  } catch {
-    const field = document.createElement('textarea');
-    field.value = text;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    const copied = document.execCommand('copy');
-    document.body.removeChild(field);
-    if (!copied) throw new Error('copy failed');
-  }
-};
 
 const daysLeftFrom = (trialEndsAt?: string | null): number | null => {
   if (!trialEndsAt) return null;
@@ -236,14 +219,13 @@ export const SubscribePage: React.FC = () => {
   };
 
   const handleCopyEmail = async (afterFailedOpen = false) => {
-    try {
-      await copyText(SUPPORT_EMAIL);
+    if (await copyToClipboard(SUPPORT_EMAIL)) {
       showSuccess(
         afterFailedOpen
           ? `No email app opened, so we copied ${SUPPORT_EMAIL}. Paste it into your email.`
           : `Copied ${SUPPORT_EMAIL}`
       );
-    } catch {
+    } else {
       showError(`Could not copy. Please write to ${SUPPORT_EMAIL}.`);
     }
   };
@@ -293,7 +275,7 @@ export const SubscribePage: React.FC = () => {
       if (jobs > PLAN_TIERS.STARTER.jobsLimit) reasons.push(`Room for ${PLAN_TIERS.PROFESSIONAL.jobsLimit} jobs a month.`);
       if (headcount > 3) {
         reasons.push(
-          `${PLAN_TIERS.PROFESSIONAL.baseSeats} people included, and you can add more people at any time for ${formatMoney(PLAN_TIERS.PROFESSIONAL.extraSeatPrice)} each a month.`
+          `${PLAN_TIERS.PROFESSIONAL.baseSeats} people included, and you can add more people at any time for ${formatPrice(PLAN_TIERS.PROFESSIONAL.extraSeatPrice)} each a month.`
         );
       }
     } else {
@@ -308,8 +290,17 @@ export const SubscribePage: React.FC = () => {
       {hasSubscription ? (
         <S.TrialBar role="status">
           <S.TrialText>
-            <S.TrialTitle>You are on the {currentPlan ? PLAN_LABELS[currentPlan as PlanKey] ?? currentPlan : 'paid'} plan</S.TrialTitle>
-            <S.TrialSub>Switching plans takes effect straight away. You only pay the difference for this billing period.</S.TrialSub>
+            {currentPlan && currentPlan in PLAN_LABELS ? (
+              <>
+                <S.TrialTitle>You are on the {PLAN_LABELS[currentPlan as PlanKey]} plan</S.TrialTitle>
+                <S.TrialSub>Switching plans takes effect straight away. You only pay the difference for this billing period.</S.TrialSub>
+              </>
+            ) : (
+              <>
+                <S.TrialTitle>You are on the Free plan</S.TrialTitle>
+                <S.TrialSub>Pick a plan below for more people and more jobs each month.</S.TrialSub>
+              </>
+            )}
           </S.TrialText>
         </S.TrialBar>
       ) : (
@@ -476,8 +467,8 @@ export const SubscribePage: React.FC = () => {
                       <tr>
                         <td>Price a month</td>
                         <td>Free</td>
-                        <td>{formatMoney(recommendation.quotes.STARTER.monthlyTotal)}</td>
-                        <td>{formatMoney(recommendation.quotes.PROFESSIONAL.monthlyTotal)}</td>
+                        <td>{formatPrice(recommendation.quotes.STARTER.monthlyTotal)}</td>
+                        <td>{formatPrice(recommendation.quotes.PROFESSIONAL.monthlyTotal)}</td>
                       </tr>
                       <tr>
                         <td>People included</td>
@@ -488,8 +479,8 @@ export const SubscribePage: React.FC = () => {
                       <tr>
                         <td>Extra person</td>
                         <td>-</td>
-                        <td>{formatMoney(PLAN_TIERS.STARTER.extraSeatPrice)} a month</td>
-                        <td>{formatMoney(PLAN_TIERS.PROFESSIONAL.extraSeatPrice)} a month</td>
+                        <td>{formatPrice(PLAN_TIERS.STARTER.extraSeatPrice)} a month</td>
+                        <td>{formatPrice(PLAN_TIERS.PROFESSIONAL.extraSeatPrice)} a month</td>
                       </tr>
                       <tr>
                         <td>Jobs a month</td>
@@ -564,7 +555,7 @@ export const SubscribePage: React.FC = () => {
           <S.PanelKicker>{recommendation.recommended && !override ? 'We suggest' : 'Your choice'}</S.PanelKicker>
           <S.PanelPlan>{planLabel}</S.PanelPlan>
           <S.PanelPrice>
-            <S.PanelAmount>{formatMoney(selectedQuote.monthlyTotal)}</S.PanelAmount>
+            <S.PanelAmount>{formatPrice(selectedQuote.monthlyTotal)}</S.PanelAmount>
             <S.PanelPer>a month</S.PanelPer>
           </S.PanelPrice>
           {payback && <S.Payback>{payback}</S.Payback>}
@@ -575,7 +566,7 @@ export const SubscribePage: React.FC = () => {
           <S.Receipt>
             <S.ReceiptLine>
               <span>{planLabel} plan</span>
-              <span>{formatMoney(selectedQuote.basePrice)}</span>
+              <span>{formatPrice(selectedQuote.basePrice)}</span>
             </S.ReceiptLine>
             <S.ReceiptLine>
               <span>{selectedQuote.baseSeatCount} people included</span>
@@ -585,20 +576,20 @@ export const SubscribePage: React.FC = () => {
               <S.ReceiptLine>
                 <span>
                   {selectedQuote.extraSeats} extra {selectedQuote.extraSeats === 1 ? 'person' : 'people'} at{' '}
-                  {formatMoney(selectedQuote.extraSeatPrice)}
+                  {formatPrice(selectedQuote.extraSeatPrice)}
                 </span>
-                <span>{formatMoney(selectedQuote.extraSeatsCost)}</span>
+                <span>{formatPrice(selectedQuote.extraSeatsCost)}</span>
               </S.ReceiptLine>
             )}
           </S.Receipt>
           <S.AddPeople>
             <S.ReceiptLine>
               <span>Adding another person later</span>
-              <strong>+{formatMoney(selectedQuote.extraSeatPrice)} a month</strong>
+              <strong>+{formatPrice(selectedQuote.extraSeatPrice)} a month</strong>
             </S.ReceiptLine>
             <span>
               {selectedQuote.extraSeats > 0
-                ? `Each person you invite after the ${headcount} above is charged separately, on top of ${formatMoney(selectedQuote.monthlyTotal)}.`
+                ? `Each person you invite after the ${headcount} above is charged separately, on top of ${formatPrice(selectedQuote.monthlyTotal)}.`
                 : `You have room for ${selectedQuote.baseSeatCount - headcount} more ${selectedQuote.baseSeatCount - headcount === 1 ? 'person' : 'people'} before this cost starts. After that, each person you invite is charged separately.`}
             </span>
           </S.AddPeople>
@@ -606,7 +597,7 @@ export const SubscribePage: React.FC = () => {
             <S.AddPeople>
               <strong>Growing a bigger team?</strong>
               <span>
-                You can keep adding people to {planLabel} at {formatMoney(selectedQuote.extraSeatPrice)} each a month.
+                You can keep adding people to {planLabel} at {formatPrice(selectedQuote.extraSeatPrice)} each a month.
                 For bigger opportunities, a custom plan can add your own branding and integrations with your tools.
               </span>
               <S.PanelTextLink href={customPlanMailto} onClick={handleEmailClick}>
@@ -651,10 +642,10 @@ export const SubscribePage: React.FC = () => {
                 {recommendation.recommended === planKey && <S.Tag>Suggested</S.Tag>}
               </S.CardName>
               <S.CardPrice>
-                {formatMoney(quote.monthlyTotal)} <S.CardPer>a month for {headcount} {headcount === 1 ? 'person' : 'people'}</S.CardPer>
+                {formatPrice(quote.monthlyTotal)} <S.CardPer>a month for {headcount} {headcount === 1 ? 'person' : 'people'}</S.CardPer>
               </S.CardPrice>
               <S.CardList>
-                <li>{tier.baseSeats} people included, {formatMoney(tier.extraSeatPrice)} for each extra</li>
+                <li>{tier.baseSeats} people included, {formatPrice(tier.extraSeatPrice)} for each extra</li>
                 <li>{tier.jobsLimit} jobs a month</li>
                 <li>Live job tracking and site visits</li>
                 {planKey === 'PROFESSIONAL' && <li>Estimates and invoices, up to {PROFESSIONAL_DOCUMENTS_PER_MONTH} a month</li>}
@@ -704,7 +695,7 @@ export const SubscribePage: React.FC = () => {
             </S.BarRow>
             <S.BarRow>
               <span>
-                {planLabel} costs {formatMoney(selectedQuote.monthlyTotal)} a month
+                {planLabel} costs {formatPrice(selectedQuote.monthlyTotal)} a month
               </span>
               <S.BarTrack>
                 <S.BarFill $muted $pct={(selectedQuote.monthlyTotal / barMax) * 100} />
@@ -713,7 +704,7 @@ export const SubscribePage: React.FC = () => {
             <S.Result>
               {value.net > 0 ? (
                 <>
-                  <strong>You come out ahead by {formatMoney(value.net)} a month</strong>
+                  <strong>You come out ahead by {formatPrice(value.net)} a month</strong>
                   On your numbers, {planLabel} returns about {value.multiple} times what it costs.
                 </>
               ) : (

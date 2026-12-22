@@ -348,7 +348,7 @@ export default {
         transition: 'background-color 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
         '&:active': { transform: 'scale(0.94)' },
         '&.Mui-focusVisible': {
-          boxShadow: `0 0 0 ${rem(3)} ${theme.palette.buttonColors.primary}66`,
+          boxShadow: `0 0 0 ${rem(3)} ${alpha(theme.palette.buttonColors.primary, 0.4)}`,
         },
       }),
     },

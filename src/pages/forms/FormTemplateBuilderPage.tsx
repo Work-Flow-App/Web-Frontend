@@ -19,7 +19,6 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Typography } from '@mui/material';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import AddIcon from '@mui/icons-material/Add';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -46,6 +45,8 @@ import { FieldForm, type BuilderField } from './components/FieldForm';
 import { typeLabel, TYPE_ICON, TYPE_COLOR, ROLE_COLOR } from './utils/formFieldRender';
 import { floowColors } from '../../theme/colors';
 import * as S from './FormTemplateBuilderPage.styles';
+import { NotFoundState } from '../../components/UI/NotFoundState';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 
 const roleLabel = (value?: string) => FORM_FIELD_ROLE_TARGET_OPTIONS.find((o) => o.value === value)?.label || value || 'Either';
 
@@ -193,7 +194,6 @@ export const FormTemplateBuilderPage: React.FC = () => {
       const response = await formService.getAllTemplates();
       const found = (Array.isArray(response.data) ? response.data : []).find((t) => String(t.id) === templateId);
       if (!found) {
-        showError('Template not found');
         return;
       }
       setTemplate(found);
@@ -350,7 +350,16 @@ export const FormTemplateBuilderPage: React.FC = () => {
   };
 
   if (loading) return <Loader />;
-  if (!template) return isNew ? null : <Typography>Template not found</Typography>;
+  if (!template)
+    return isNew ? null : (
+      <NotFoundState
+        icon={<DescriptionOutlinedIcon />}
+        title="This form template doesn't exist"
+        message="It may have been deleted, or the link you followed is wrong."
+        documentTitle="Form template not found"
+        primaryAction={{ label: 'Back to forms', onClick: () => navigate('/company/forms') }}
+      />
+    );
 
   const activeField = getActiveField();
   const activeFieldIndex = activeField ? fields.findIndex((f) => f.clientId === activeField.clientId) : -1;

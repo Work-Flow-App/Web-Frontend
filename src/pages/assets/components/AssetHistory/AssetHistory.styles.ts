@@ -225,11 +225,6 @@ export const LoaderContainer = styled(Box)(() => ({
   minHeight: '400px',
 }));
 
-export const NotFoundText = styled(Typography)(() => ({
-  fontSize: rem(18),
-  fontWeight: Bold._500,
-}));
-
 export const EmptyStateContainer = styled(Box)(() => ({
   textAlign: 'center',
   paddingTop: rem(32),

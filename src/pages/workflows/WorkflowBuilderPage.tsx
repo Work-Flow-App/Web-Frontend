@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Typography } from '@mui/material';
 import {
   DndContext,
   closestCenter,
@@ -36,6 +35,8 @@ import { Loader } from '../../components/UI';
 import { useGlobalModalOuterContext, ModalSizes } from '../../components/UI/GlobalModal';
 import { StepForm, type StepFormStep } from './components/StepForm';
 import * as S from './WorkflowBuilderPage.styles';
+import { NotFoundState } from '../../components/UI/NotFoundState';
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 
 interface WorkflowStep extends WorkflowStepResponse {
   id: number;
@@ -316,7 +317,16 @@ export const WorkflowBuilderPage: React.FC = () => {
   };
 
   if (loading) return <Loader />;
-  if (!workflow) return <Typography>Workflow not found</Typography>;
+  if (!workflow)
+    return (
+      <NotFoundState
+        icon={<AccountTreeOutlinedIcon />}
+        title="This workflow doesn't exist"
+        message="It may have been deleted, or the link you followed is wrong."
+        documentTitle="Workflow not found"
+        primaryAction={{ label: 'Back to workflows', onClick: () => navigate('/company/workflows') }}
+      />
+    );
 
   const activeStep = getActiveStep();
   const activeStepIndex = activeStep ? steps.findIndex((s) => s.id === activeStep.id) : -1;

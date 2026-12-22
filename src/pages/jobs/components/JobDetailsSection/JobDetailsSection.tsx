@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Button } from '../../../../components/UI/Button';
 import { useQuery } from '@tanstack/react-query';
-import { Box, Button, OutlinedInput, IconButton, CircularProgress, Select, MenuItem } from '@mui/material';
+import { Box, OutlinedInput, IconButton, CircularProgress, Select, MenuItem } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import CheckIcon from '@mui/icons-material/Check';
@@ -47,6 +48,8 @@ import {
 import { isPhoneField } from '../../../../utils/customPhoneField';
 import * as S from './JobDetailsSection.styles';
 import { PartyCard } from './PartyCard';
+import { queries } from '../../../../services/queries';
+import { findExisting, type PartyAttr, type PartyKind, type PartyRecord } from './party';
 
 interface JobDetailsSectionProps {
   job: JobResponse;
@@ -97,9 +100,6 @@ const CLIENT_CONTACT_FIELDS: Record<string, 'telephone' | 'email' | 'mobile' | '
 };
 
 // ── Duplicate check: is the customer/client being added already on file? ──
-type PartyKind = 'customer' | 'client';
-type PartyAttr = 'name' | 'telephone' | 'mobile' | 'email';
-
 const PARTY_FIELD: Record<string, { kind: PartyKind; attr: PartyAttr }> = {
   customerName: { kind: 'customer', attr: 'name' },
   customerTelephone: { kind: 'customer', attr: 'telephone' },
@@ -109,35 +109,6 @@ const PARTY_FIELD: Record<string, { kind: PartyKind; attr: PartyAttr }> = {
   clientTelephone: { kind: 'client', attr: 'telephone' },
   clientMobile: { kind: 'client', attr: 'mobile' },
   clientEmail: { kind: 'client', attr: 'email' },
-};
-
-const normName = (v?: string) => (v || '').trim().replace(/\s+/g, ' ').toLowerCase();
-const normPhone = (v?: string) => (v || '').replace(/\D/g, '').replace(/^44/, '0');
-const normEmail = (v?: string) => (v || '').trim().toLowerCase();
-
-interface PartyRecord {
-  id?: number;
-  name?: string;
-  telephone?: string;
-  mobile?: string;
-  email?: string;
-  archived?: boolean;
-}
-
-/** Finds an existing record with the same name, phone number or email. */
-const findExisting = (list: PartyRecord[], attr: PartyAttr, value: string): PartyRecord | undefined => {
-  if (attr === 'name') {
-    const v = normName(value);
-    return v.length >= 2 ? list.find((p) => !p.archived && normName(p.name) === v) : undefined;
-  }
-  if (attr === 'email') {
-    const v = normEmail(value);
-    return v.includes('@') ? list.find((p) => !p.archived && normEmail(p.email) === v) : undefined;
-  }
-  const v = normPhone(value);
-  return v.length >= 7
-    ? list.find((p) => !p.archived && (normPhone(p.telephone) === v || normPhone(p.mobile) === v))
-    : undefined;
 };
 
 const ATTR_WORD: Record<PartyAttr, string> = { name: 'name', telephone: 'phone number', mobile: 'phone number', email: 'email' };
@@ -185,21 +156,13 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
   const [changingParty, setChangingParty] = useState<PartyKind | null>(null);
 
   // Lists used to spot an existing customer/client while adding one (cached app-wide)
-  const customersQuery = useQuery<PartyRecord[]>({
-    queryKey: ['customers', 'all'],
-    queryFn: async () => {
-      const res = await customerService.getAllCustomers();
-      return Array.isArray(res.data) ? res.data : [];
-    },
+  const customersQuery = useQuery({
+    ...queries.customers(),
     enabled: !(customer?.id || job.customerId) || changingParty === 'customer',
     staleTime: 60_000,
   });
-  const clientsQuery = useQuery<PartyRecord[]>({
-    queryKey: ['clients', 'all'],
-    queryFn: async () => {
-      const res = await companyClientService.getAllClients();
-      return Array.isArray(res.data) ? res.data : [];
-    },
+  const clientsQuery = useQuery({
+    ...queries.clients(),
     enabled: !(client?.id || job.clientId) || changingParty === 'client',
     staleTime: 60_000,
   });
@@ -219,17 +182,32 @@ export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
   const handleUseExisting = async (kind: PartyKind, id: number) => {
     if (!job.id) return;
     setLinkingExisting(true);
+    // 1. Link the record to the job. Only a failure here means the link failed.
     try {
       const jobRes = await jobService.patchJob(job.id, kind === 'customer' ? { customerId: id } : { clientId: id });
       onJobUpdate?.(jobRes.data);
-      if (kind === 'customer') onCustomerUpdate?.((await customerService.getCustomerById(id)).data);
-      else onClientUpdate?.((await companyClientService.getClientById(id)).data);
-      showSuccess(kind === 'customer' ? 'Existing customer linked to this job' : 'Existing client linked to this job');
-      setEditingField(null);
-      setDupNudge(null);
-      setChangingParty(null);
     } catch (err) {
       showError(extractErrorMessage(err, `Couldn't link the ${kind}. Try again.`));
+      setLinkingExisting(false);
+      return;
+    }
+    showSuccess(kind === 'customer' ? 'Existing customer linked to this job' : 'Existing client linked to this job');
+    setEditingField(null);
+    setDupNudge(null);
+    setChangingParty(null);
+
+    // 2. Show the linked record. If its full details can't be loaded, use the copy from the list.
+    const fromList = ((kind === 'customer' ? customersQuery.data : clientsQuery.data) ?? []).find((r) => r.id === id);
+    try {
+      if (kind === 'customer') onCustomerUpdate?.((await customerService.getCustomerById(id)).data);
+      else onClientUpdate?.((await companyClientService.getClientById(id)).data);
+    } catch {
+      if (fromList) {
+        if (kind === 'customer') onCustomerUpdate?.(fromList as CustomerResponse);
+        else onClientUpdate?.(fromList as ClientResponse);
+      } else {
+        showError(`The ${kind} is linked, but their details couldn't be loaded. Refresh the page to see them.`);
+      }
     } finally {
       setLinkingExisting(false);
     }

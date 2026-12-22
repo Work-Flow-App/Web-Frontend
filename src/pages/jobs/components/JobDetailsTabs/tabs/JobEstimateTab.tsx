@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { EstimateSummary } from './EstimateSummary';
 import { EstimateEmptyState } from './EstimateEmptyState';
 import { FileThumbnail } from '../../../../../components/UI/FileThumbnail';
@@ -52,6 +52,9 @@ import { CreateInvoiceModal } from './CreateInvoiceModal';
 import { CreateEstimateDocumentModal } from './CreateEstimateDocumentModal';
 import * as S from '../../../JobDetailsPage.styles';
 import * as ES from './JobEstimateTab.styles';
+import { floowColors } from '../../../../../theme/colors';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queries } from '../../../../../services/queries';
 
 
 interface JobEstimateTabProps {
@@ -83,8 +86,16 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
   const { formatCurrency: fmt, currencySymbol } = useCurrency();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
 
-  const [estimate, setEstimate] = useState<EstimateResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Estimate, invoices and PDFs come from the shared query cache (services/queries.ts)
+  const queryClient = useQueryClient();
+  const estimateQuery = useQuery({ ...queries.estimateByJob(job.id ?? 0), enabled: !!job.id });
+  const estimate: EstimateResponse | null = estimateQuery.data ?? null;
+  const loading = estimateQuery.isLoading;
+  const estimateId = estimate?.id;
+  const invoicesQuery = useQuery({ ...queries.estimateInvoices(estimateId ?? 0), enabled: !!estimateId });
+  const docsQuery = useQuery({ ...queries.estimateDocuments(estimateId ?? 0), enabled: !!estimateId });
+  const invoices: InvoiceResponse[] = useMemo(() => invoicesQuery.data ?? [], [invoicesQuery.data]);
+  const estimateDocs: EstimateDocumentResponse[] = useMemo(() => docsQuery.data ?? [], [docsQuery.data]);
 
   const [showAddRow, setShowAddRow] = useState(false);
   const [availableLineItems, setAvailableLineItems] = useState<LineItemResponse[]>([]);
@@ -92,6 +103,8 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
   const [newItem, setNewItem] = useState(defaultNewItem);
   const [selectedExistingId, setSelectedExistingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  // Blocks a second save while the first is still running (e.g. Enter pressed twice quickly)
+  const savingRef = useRef(false);
 
   const mobileAddCardRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -105,10 +118,8 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
   const [editItem, setEditItem] = useState(defaultNewItem);
   const [editSaving, setEditSaving] = useState(false);
 
-  const [invoices, setInvoices] = useState<InvoiceResponse[]>([]);
   const [expandedInvoiceIds, setExpandedInvoiceIds] = useState<Set<number>>(new Set());
 
-  const [estimateDocs, setEstimateDocs] = useState<EstimateDocumentResponse[]>([]);
   const [expandedDocIds, setExpandedDocIds] = useState<Set<number>>(new Set());
   const [openingDocId, setOpeningDocId] = useState<number | null>(null);
 
@@ -118,46 +129,26 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
 
   // ── Fetching ───────────────────────────────────────────────────
 
-  const fetchInvoices = useCallback(async (estimateId: number) => {
-    try {
-      const res = await estimateService.listInvoicesForEstimate(estimateId);
-      const data = Array.isArray(res.data) ? res.data : [];
-      setInvoices(data.slice().sort((a, b) =>
-        (b.createdAt ? new Date(b.createdAt).getTime() : 0) -
-        (a.createdAt ? new Date(a.createdAt).getTime() : 0)
-      ));
-    } catch { /* non-critical */ }
-  }, []);
+  /** Puts a fresh estimate straight into the cache (e.g. the one a save returned). */
+  const setEstimate = useCallback(
+    (data: EstimateResponse | null | undefined) => {
+      if (job.id && data) queryClient.setQueryData(queries.estimateByJob(job.id).queryKey, data);
+    },
+    [job.id, queryClient]
+  );
 
-  const fetchEstimateDocs = useCallback(async (estimateId: number) => {
-    try {
-      const res = await estimateService.listEstimateDocuments(estimateId);
-      const data = Array.isArray(res.data) ? res.data : [];
-      setEstimateDocs(data.slice().sort((a, b) =>
-        (b.createdAt ? new Date(b.createdAt).getTime() : 0) -
-        (a.createdAt ? new Date(a.createdAt).getTime() : 0)
-      ));
-    } catch { /* non-critical */ }
-  }, []);
-
+  /** Loads the estimate, its invoices and its PDFs again. */
   const fetchEstimate = useCallback(async () => {
     if (!job.id) return;
-    try {
-      setLoading(true);
-      const res = await estimateService.getByJobId(job.id);
-      setEstimate(res.data);
-      if (res.data?.id) {
-        await fetchInvoices(res.data.id);
-        await fetchEstimateDocs(res.data.id);
-      }
-    } catch {
-      showError('Failed to load estimate');
-    } finally {
-      setLoading(false);
-    }
-  }, [job.id, showError, fetchInvoices, fetchEstimateDocs]);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: queries.estimateByJob(job.id).queryKey }),
+      estimateId ? queryClient.invalidateQueries({ queryKey: ['estimates', estimateId] }) : undefined,
+    ]);
+  }, [job.id, estimateId, queryClient]);
 
-  useEffect(() => { fetchEstimate(); }, [fetchEstimate]);
+  useEffect(() => {
+    if (estimateQuery.isError) showError('Failed to load estimate');
+  }, [estimateQuery.isError, showError]);
 
   useEffect(() => {
     if (showAddRow && isMobile) {
@@ -384,9 +375,10 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
   };
 
   const handleSave = async () => {
-    if (!estimate?.id) return;
+    if (!estimate?.id || savingRef.current) return;
     if (!newItem.productCode.trim()) { showError('Product code is required'); return; }
     if (!selectedExistingId && !newItem.productDescription.trim()) { showError('Description is required'); return; }
+    savingRef.current = true;
     setSaving(true);
     try {
       if (selectedExistingId) {
@@ -429,6 +421,7 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
     } catch {
       showError('Failed to add line item');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -500,7 +493,7 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
 
   const renderAddForm = () => {
     const dark = theme.palette.mode === 'dark';
-    const ink = dark ? '#A3E635' : '#16181B';
+    const ink = dark ? floowColors.brand.lime : floowColors.brand.ink;
     const ring = '0 0 0 4px rgba(163,230,53,0.35)';
     const fieldSx = {
       '& .MuiOutlinedInput-root': {
@@ -538,6 +531,12 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
       <Box
         onKeyDown={(e: React.KeyboardEvent) => {
           if (e.key === 'Escape') handleCloseAddRow();
+          // Enter in any single-line box adds the item, unless a suggestion list used it
+          const target = e.target as HTMLElement;
+          if (e.key === 'Enter' && !e.defaultPrevented && target.tagName === 'INPUT' && canAdd && !saving) {
+            e.preventDefault();
+            handleSave();
+          }
         }}
         sx={{
           m: { xs: 1.5, sm: 2 },
@@ -561,8 +560,8 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
               display: 'grid',
               placeItems: 'center',
               flexShrink: 0,
-              backgroundColor: dark ? '#A3E635' : '#16181B',
-              color: dark ? '#16181B' : '#A3E635',
+              backgroundColor: dark ? floowColors.brand.lime : floowColors.brand.ink,
+              color: dark ? floowColors.brand.ink : floowColors.brand.lime,
             }}
           >
             <AddIcon />
@@ -609,7 +608,7 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
                 const { key, ...rest } = props as React.HTMLAttributes<HTMLLIElement> & { key: string };
                 return (
                   <Box component="li" key={key} {...rest} sx={{ display: 'flex', gap: 1.5, minHeight: 52, borderRadius: '12px', mx: 0.5 }}>
-                    <Box sx={{ fontSize: 12, fontWeight: 800, px: 1, py: 0.25, borderRadius: '8px', backgroundColor: dark ? '#A3E635' : '#16181B', color: dark ? '#16181B' : '#A3E635' }}>
+                    <Box sx={{ fontSize: 12, fontWeight: 800, px: 1, py: 0.25, borderRadius: '8px', backgroundColor: dark ? floowColors.brand.lime : floowColors.brand.ink, color: dark ? floowColors.brand.ink : floowColors.brand.lime }}>
                       {opt.productCode}
                     </Box>
                     <Box sx={{ flex: 1, fontSize: 13, fontWeight: 600 }}>{opt.productDescription}</Box>
@@ -704,7 +703,7 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
                       border: '1.5px solid',
                       borderColor: on ? ink : 'divider',
                       backgroundColor: on ? ink : 'transparent',
-                      color: on ? (dark ? '#16181B' : '#A3E635') : 'text.primary',
+                      color: on ? (dark ? floowColors.brand.ink : floowColors.brand.lime) : 'text.primary',
                     }}
                   >
                     {rate}%
@@ -715,9 +714,6 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
                 value={vatChips.includes(vatNow) ? '' : vatNow}
                 placeholder="Other"
                 onChange={(e) => setNewItem((prev) => ({ ...prev, vatRate: e.target.value.replace(/[^0-9.]/g, '') }))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && canAdd) handleSave();
-                }}
                 slotProps={{ htmlInput: { inputMode: 'decimal', 'aria-label': 'Other VAT rate', style: { textAlign: 'center' } } }}
                 sx={{ flex: 1.3, ...fieldSx }}
               />
@@ -736,14 +732,14 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 2,
-              backgroundColor: '#16181B',
+              backgroundColor: floowColors.brand.ink,
               border: dark ? '1px solid rgba(255,255,255,0.12)' : 'none',
               color: '#fff',
             }}
           >
             <Box>
               <Box sx={{ fontSize: 12, fontWeight: 600, color: '#A9ACB1' }}>Total</Box>
-              <Box sx={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1, color: '#A3E635' }}>{fmt(calcTotal)}</Box>
+              <Box sx={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1, color: floowColors.brand.lime }}>{fmt(calcTotal)}</Box>
             </Box>
             <Box sx={{ fontSize: 12, color: '#A9ACB1', textAlign: 'right', lineHeight: 1.7 }}>
               <Box>Net <strong style={{ color: '#fff' }}>{fmt(calcNet)}</strong></Box>
@@ -768,13 +764,13 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
                 borderRadius: '14px',
                 fontSize: 15,
                 fontWeight: 800,
-                backgroundColor: '#A3E635',
-                color: '#16181B',
+                backgroundColor: floowColors.brand.lime,
+                color: floowColors.brand.ink,
                 boxShadow: '0 8px 18px -8px rgba(132,204,22,0.8)',
-                '&.Mui-disabled': { opacity: 0.45, boxShadow: 'none', color: '#16181B' },
+                '&.Mui-disabled': { opacity: 0.45, boxShadow: 'none', color: floowColors.brand.ink },
               }}
             >
-              {saving ? <CircularProgress size={18} sx={{ color: '#16181B' }} /> : 'Add item'}
+              {saving ? <CircularProgress size={18} sx={{ color: floowColors.brand.ink }} /> : 'Add item'}
             </ButtonBase>
           </Box>
         </Box>

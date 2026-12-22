@@ -45,7 +45,7 @@ export const SnackbarContent = styled.div<SnackbarContentProps>`
   }};
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
-  color: ${({ isDark }) => (isDark ? '#F3F4F6' : '#14171C')};
+  color: ${({ isDark }) => (isDark ? '#F3F4F6' : floowColors.brand.ink)};
   border: 1px solid ${({ variant }) => `rgba(${getVariantAccent(variant).rgb}, 0.55)`};
   border-radius: 16px;
   box-shadow:

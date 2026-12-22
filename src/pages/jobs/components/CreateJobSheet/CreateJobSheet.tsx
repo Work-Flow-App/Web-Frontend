@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Box, Fade, IconButton, Modal, Slide, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Fade, Modal, Slide, useMediaQuery, useTheme } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { Button } from '../../../../components/UI/Button';
 import {
@@ -12,8 +12,7 @@ import type { WizardData } from '../AddJobWizard/AddJobWizard';
 import { SheetStepper } from './SheetStepper';
 import { BeforeYouCreate } from './BeforeYouCreate';
 import { WorkOrderBar, WorkOrderTicket } from './WorkOrderTicket';
-
-const SHEET_WIDTH = 640;
+import * as S from './CreateJobSheet.styles';
 
 export interface CreateJobSheetProps {
   open: boolean;
@@ -51,22 +50,17 @@ export const CreateJobSheet: React.FC<CreateJobSheetProps> = ({ open, onClose, o
       closeAfterTransition
       aria-labelledby="create-job-sheet-title"
       slotProps={{
-        backdrop: {
-          sx: {
-            backgroundColor: theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.55)' : 'rgba(238,237,231,0.6)',
-            backdropFilter: 'blur(6px)',
-          },
-        },
+        backdrop: { sx: S.backdropSx(theme.palette.mode === 'dark') },
       }}
     >
-      <Box sx={{ position: 'fixed', inset: 0, display: 'flex', outline: 'none', pointerEvents: 'none' }}>
+      <S.Frame>
         {/* Only mount the wizard while open so every opening starts fresh. */}
         {open && (
           <GlobalModalInnerContextProvider>
             <SheetLayout isWide={isWide} onClose={onClose} onSuccess={onSuccess} jobId={jobId} />
           </GlobalModalInnerContextProvider>
         )}
-      </Box>
+      </S.Frame>
     </Modal>
   );
 };
@@ -115,125 +109,48 @@ const SheetLayout: React.FC<SheetLayoutProps> = ({ isWide, onClose, onSuccess, j
     <>
       {isWide && (
         <Fade in timeout={400}>
-          <Box
-            sx={{
-              flex: 1,
-              minWidth: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              p: 5,
-            }}
-          >
+          <S.TicketArea>
             <WorkOrderTicket {...ticketProps} />
-          </Box>
+          </S.TicketArea>
         </Fade>
       )}
 
       <Slide in direction="left" timeout={{ enter: 420, exit: 260 }} easing="cubic-bezier(0.16, 1, 0.3, 1)">
-        <Box
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="create-job-sheet-title"
-          sx={{
-            pointerEvents: 'auto',
-            ml: 'auto',
-            width: { xs: '100%', lg: SHEET_WIDTH },
-            height: '100%',
-            bgcolor: 'background.paper',
-            borderRadius: { xs: 0, lg: '28px 0 0 28px' },
-            boxShadow: { lg: '-30px 0 80px rgba(21,23,26,0.10)' },
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
-          {/* Header */}
-          <Box
-            sx={{
-              px: { xs: 2.25, sm: 4.5 },
-              pt: { xs: 2.25, sm: 3.75 },
-              display: 'flex',
-              flexDirection: 'column',
-              gap: { xs: 2, sm: 2.5 },
-              userSelect: 'none',
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, minWidth: 0 }}>
-                <Typography
-                  id="create-job-sheet-title"
-                  component="h2"
-                  sx={{ fontSize: { xs: 22, sm: 24 }, fontWeight: 600, letterSpacing: '-0.3px' }}
-                >
-                  {isEdit ? 'Edit job' : 'Create job'}
-                </Typography>
-                <Typography color="text.secondary" noWrap sx={{ fontSize: 13 }}>
+        <S.Sheet role="dialog" aria-modal="true" aria-labelledby="create-job-sheet-title">
+          <S.Header>
+            <S.TitleRow>
+              <S.TitleText>
+                <S.Title id="create-job-sheet-title">{isEdit ? 'Edit job' : 'Create job'}</S.Title>
+                <S.StepLine>
                   Step {activeScreen + 1} of {totalSteps}
                   {modalTitle ? ` · ${modalTitle}` : ''}
-                </Typography>
-              </Box>
-              <IconButton
-                aria-label="Close"
-                onClick={handleCancel}
-                sx={{ width: 44, height: 44, borderRadius: '14px', border: '1px solid', borderColor: 'divider' }}
-              >
+                </S.StepLine>
+              </S.TitleText>
+              <S.CloseButton aria-label="Close" onClick={handleCancel}>
                 <CloseRoundedIcon fontSize="small" />
-              </IconButton>
-            </Box>
+              </S.CloseButton>
+            </S.TitleRow>
 
             {!isWide && <WorkOrderBar {...ticketProps} />}
 
-            <SheetStepper
-              steps={WIZARD_STEPS}
-              activeStep={activeScreen}
-              onStepClick={updateActiveScreen}
-              compact={isPhone}
-            />
-          </Box>
+            <SheetStepper steps={WIZARD_STEPS} activeStep={activeScreen} onStepClick={updateActiveScreen} compact={isPhone} />
+          </S.Header>
 
           {/* Body: the existing wizard steps */}
-          <Box
-            sx={{
-              flex: 1,
-              overflowY: 'auto',
-              px: { xs: 2.25, sm: 4 },
-              py: { xs: 2.25, sm: 2.75 },
-              borderTop: '1px solid',
-              borderColor: 'divider',
-            }}
-          >
+          <S.Body>
             <AddJobWizard variant="sheet" jobId={jobId} onSuccess={handleSuccess} onDataChange={handleDataChange} />
             {activeScreen === totalSteps - 1 && <BeforeYouCreate data={wizardData} onEdit={updateActiveScreen} />}
-          </Box>
+          </S.Body>
 
           {/* Footer – same place on every step */}
-          <Box
-            sx={{
-              px: { xs: 2.25, sm: 4 },
-              py: { xs: 1.5, sm: 2 },
-              pb: { xs: 'calc(12px + env(safe-area-inset-bottom))', sm: 2 },
-              borderTop: '1px solid',
-              borderColor: 'divider',
-              bgcolor: 'background.paper',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.25,
-              userSelect: 'none',
-            }}
-          >
+          <S.Footer>
             {!isPhone && (
               <Button variant="outlined" color="secondary" onClick={handleCancel}>
                 Cancel
               </Button>
             )}
-            <Box sx={{ flex: 1 }} />
-            <Button
-              variant="outlined"
-              color="secondary"
-              disabled={isFirst}
-              onClick={() => updateActiveScreen(activeScreen - 1)}
-            >
+            <S.Spacer />
+            <Button variant="outlined" color="secondary" disabled={isFirst} onClick={() => updateActiveScreen(activeScreen - 1)}>
               Back
             </Button>
             <Button
@@ -241,12 +158,12 @@ const SheetLayout: React.FC<SheetLayoutProps> = ({ isWide, onClose, onSuccess, j
               color="primary"
               disabled={isConfirmDisabled}
               onClick={() => onConfirm?.()}
-              sx={{ flex: { xs: 1, sm: 'none' }, minWidth: 120 }}
+              sx={S.nextButtonSx}
             >
               {confirmModalButtonText || 'Next'}
             </Button>
-          </Box>
-        </Box>
+          </S.Footer>
+        </S.Sheet>
       </Slide>
     </>
   );

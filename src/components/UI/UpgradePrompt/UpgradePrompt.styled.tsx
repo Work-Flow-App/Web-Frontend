@@ -1,8 +1,9 @@
 import { styled, Box, ButtonBase } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { rem } from '../Typography/utility';
+import { floowColors } from '../../../theme/colors';
 
-const LIME = '#A3E635';
+const LIME = floowColors.brand.lime;
 
 export const IconChip = styled(Box)(() => ({
   width: rem(52),
@@ -10,7 +11,7 @@ export const IconChip = styled(Box)(() => ({
   borderRadius: rem(16),
   display: 'grid',
   placeItems: 'center',
-  backgroundColor: '#14171C',
+  backgroundColor: floowColors.brand.ink,
   color: LIME,
   '& svg': { fontSize: rem(28) },
 }));
@@ -71,7 +72,7 @@ export const PrimaryButton = styled(ButtonBase)(({ theme }) => ({
   padding: `${rem(11)} ${rem(22)}`,
   borderRadius: rem(12),
   backgroundColor: LIME,
-  color: '#14171C',
+  color: floowColors.brand.ink,
   transition: 'transform 0.15s ease, box-shadow 0.15s ease',
   '&:hover': {
     transform: 'translateY(-1px)',

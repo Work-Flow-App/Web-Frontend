@@ -18,6 +18,13 @@ export const PRICE_SYMBOL = '£';
 export const formatMoney = (amount: number): string =>
   `${PRICE_SYMBOL}${Math.round(amount).toLocaleString('en-GB')}`;
 
+/** A plan or add-on price as charged, keeping pence when there are any (e.g. £2.50). */
+export const formatPrice = (amount: number): string =>
+  `${PRICE_SYMBOL}${amount.toLocaleString('en-GB', {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
+
 export const PLAN_LABELS: Record<PlanKey, string> = {
   STARTER: 'Starter',
   PROFESSIONAL: 'Professional',

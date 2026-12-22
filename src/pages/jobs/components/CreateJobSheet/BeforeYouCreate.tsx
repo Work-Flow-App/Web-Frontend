@@ -1,6 +1,6 @@
 import React from 'react';
-import { Box, ButtonBase, Typography, alpha, useTheme } from '@mui/material';
 import type { WizardData } from '../AddJobWizard/AddJobWizard';
+import * as S from './BeforeYouCreate.styles';
 
 interface BeforeYouCreateProps {
   data: WizardData;
@@ -13,8 +13,6 @@ interface BeforeYouCreateProps {
  * Uses only what the wizard already holds in memory, so it adds no requests or load time.
  */
 export const BeforeYouCreate: React.FC<BeforeYouCreateProps> = ({ data, onEdit }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const s = data.summary ?? {};
   const rows: { label: string; value: string; step: number }[] = [
     { label: 'Template', value: s.templateName || 'Not chosen', step: 0 },
@@ -26,49 +24,17 @@ export const BeforeYouCreate: React.FC<BeforeYouCreateProps> = ({ data, onEdit }
   ];
 
   return (
-    <Box
-      component="section"
-      aria-label="Before you create"
-      sx={{
-        mt: 3,
-        p: 2,
-        borderRadius: '16px',
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: isDark ? alpha('#fff', 0.03) : '#FAFAF7',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1,
-      }}
-    >
-      <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.secondary', letterSpacing: 0.6 }}>
-        Before you create
-      </Typography>
+    <S.Section aria-label="Before you create">
+      <S.Heading>Before you create</S.Heading>
       {rows.map((row) => (
-        <Box key={row.label} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, fontSize: 13 }}>
-          <Typography component="span" sx={{ width: 96, flexShrink: 0, fontSize: 13, color: 'text.secondary' }}>
-            {row.label}
-          </Typography>
-          <Typography component="span" sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 500, wordBreak: 'break-word' }}>
-            {row.value}
-          </Typography>
-          <ButtonBase
-            onClick={() => onEdit(row.step)}
-            aria-label={`Edit ${row.label}`}
-            sx={{
-              minHeight: 32,
-              px: 1,
-              borderRadius: '8px',
-              fontSize: 13,
-              fontWeight: 600,
-              color: isDark ? '#A3E635' : '#3F6212',
-              '&:hover': { bgcolor: alpha(isDark ? '#A3E635' : '#3F6212', 0.1) },
-            }}
-          >
+        <S.Row key={row.label}>
+          <S.RowLabel>{row.label}</S.RowLabel>
+          <S.RowValue>{row.value}</S.RowValue>
+          <S.EditButton onClick={() => onEdit(row.step)} aria-label={`Edit ${row.label}`}>
             Edit
-          </ButtonBase>
-        </Box>
+          </S.EditButton>
+        </S.Row>
       ))}
-    </Box>
+    </S.Section>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import { ErrorBoundary } from '../components/ErrorBoundary/ErrorBoundary';
 import { Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { Menu, MenuItem, ListItemIcon, ListItemText, Badge, Box, CircularProgress } from '@mui/material';
 import { TopNav } from '../components/UI/TopNav';
@@ -612,15 +613,17 @@ export const Layout: React.FC = () => {
 
         {/* Dynamic Content Area - Changes based on route */}
         <S.MainContent>
-          <Suspense
-            fallback={
-              <div role="status" aria-label="Loading" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>
-                <CircularProgress />
-              </div>
-            }
-          >
-            <Outlet />
-          </Suspense>
+          <ErrorBoundary resetKey={location.pathname}>
+            <Suspense
+              fallback={
+                <div role="status" aria-label="Loading" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>
+                  <CircularProgress />
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </S.MainContent>
       </S.PageRightSection>
     </S.PageWrapper>

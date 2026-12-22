@@ -10,16 +10,16 @@ import {
   DialogContentText,
   DialogActions,
   CircularProgress,
-  LinearProgress,
   IconButton,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queries } from '../../services/queries';
 import { SubscriptionStatusResponseStatusEnum } from '../../../workflow-api';
-import type { UsageSummaryResponse } from '../../../workflow-api';
 import { subscriptionService } from '../../services/api/subscription';
-import { companyService } from '../../services/api/company';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { useSnackbar } from '../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../utils/errorHandler';
@@ -30,7 +30,10 @@ import {
   computeCurrentStorageBlocks,
   computeCurrentExtraSeats,
 } from '../../utils/subscriptionPricing';
-import { floowColors } from '../../theme/colors';
+import { formatStorageSize } from '../../utils/formatStorageSize';
+import { PLAN_LABELS, formatPrice } from '../../utils/planAdvisor';
+import { buildPlanMeters, seatsInUse, type PlanUsageSummary } from '../../utils/planUsage';
+import { PlanUsage } from './components/PlanUsage';
 import * as S from './BillingSettings.styled';
 
 type ChipColor = 'success' | 'warning' | 'error' | 'default' | 'info';
@@ -70,43 +73,33 @@ const UPGRADE_STATUSES: SubscriptionStatusResponseStatusEnum[] = [
   SubscriptionStatusResponseStatusEnum.PastDue,
 ];
 
-const formatBytes = (bytes?: number): string => {
-  if (!bytes) return '0 MB';
-  const gb = bytes / 1_000_000_000;
-  if (gb >= 1) return `${gb.toFixed(1)} GB`;
-  return `${(bytes / 1_000_000).toFixed(0)} MB`;
-};
-
-const meterColor = (used: number, limit: number, warningReached?: boolean): string => {
-  if (limit > 0 && used >= limit) return floowColors.error.main;
-  if (warningReached) return floowColors.warning.main;
-  return floowColors.success.main;
-};
+const formatDate = (value: string): string => new Date(value).toLocaleDateString(undefined, { dateStyle: 'long' });
 
 export const BillingSettings: React.FC = () => {
   const { status, isLoading, refresh } = useSubscription();
   const { showSuccess, showError } = useSnackbar();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [loadingPortal, setLoadingPortal] = useState(false);
-  const [usage, setUsage] = useState<UsageSummaryResponse | null>(null);
+  // Shared with the usage banner, so the page and the banner make one request between them
+  const usageQuery = useQuery(queries.usage());
+  const usage: PlanUsageSummary | null = usageQuery.data ?? null;
   const [addonsDialogOpen, setAddonsDialogOpen] = useState(false);
   const [extraSeatsInput, setExtraSeatsInput] = useState(0);
   const [extraStorageBlocksInput, setExtraStorageBlocksInput] = useState(0);
   const [savingAddons, setSavingAddons] = useState(false);
 
+  // After add-ons change, fetch usage again (the banner updates too)
   const loadUsage = () => {
-    companyService
-      .getUsage()
-      .then((res) => setUsage(res.data))
-      .catch((error) => showError(extractErrorMessage(error, 'Failed to load usage data')));
+    queryClient.invalidateQueries({ queryKey: queries.usage().queryKey });
   };
 
   useEffect(() => {
-    loadUsage();
+    if (usageQuery.isError) showError(extractErrorMessage(usageQuery.error, 'Failed to load usage data'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [usageQuery.isError]);
 
   if (isLoading) {
     return (
@@ -160,9 +153,6 @@ export const BillingSettings: React.FC = () => {
   const canManageAddons =
     currentTier !== null &&
     (currentStatus === SubscriptionStatusResponseStatusEnum.Active || withinPastDueGrace);
-  const storageFull = Boolean(
-    usage?.storageLimitBytes && (usage.storageUsedBytes ?? 0) >= usage.storageLimitBytes
-  );
 
   const currentExtraSeats = currentTier ? computeCurrentExtraSeats(currentTier, usage?.seatsLimit) : 0;
   const currentStorageBlocks = currentTier ? computeCurrentStorageBlocks(currentTier, usage?.storageLimitBytes) : 0;
@@ -173,8 +163,9 @@ export const BillingSettings: React.FC = () => {
     setAddonsDialogOpen(true);
   };
 
+  const seatsUsed = seatsInUse(usage);
   const seatsBelowInUse = Boolean(
-    currentTier && usage?.activeWorkers && currentTier.baseSeats + extraSeatsInput < usage.activeWorkers
+    currentTier && currentTier.baseSeats + extraSeatsInput < seatsUsed
   );
   const storageBelowUsed = Boolean(
     currentTier &&
@@ -231,180 +222,98 @@ export const BillingSettings: React.FC = () => {
     }
   };
 
+  const onTrial = currentStatus === SubscriptionStatusResponseStatusEnum.Trial;
+  const onProfessional = currentTier?.key === 'PROFESSIONAL';
+  const planName = currentTier
+    ? PLAN_LABELS[currentTier.key]
+    : onTrial
+      ? 'Free trial'
+      : status.planType === 'FREE'
+        ? 'Free plan'
+        : 'Your plan';
+
   return (
     <>
       <S.SectionWrapper elevation={0}>
         <S.SectionHeader>
-          <Typography variant="h6" fontWeight={600}>
-            Billing & Subscription
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Manage your subscription and billing details
+          <Typography component="h2" variant="h6" fontWeight={700}>
+            Plan and billing
           </Typography>
         </S.SectionHeader>
 
-        <S.StatusRow>
-          <S.LabelText>
-            <Typography variant="body2" color="text.secondary">
-              Status
-            </Typography>
-          </S.LabelText>
-          {statusConfig && <Chip label={statusConfig.label} color={statusConfig.color} size="small" />}
-        </S.StatusRow>
+        <S.PlanPanel>
+          <S.PlanText>
+            <S.PlanNameRow>
+              <S.PlanName>{planName}</S.PlanName>
+              {statusConfig && <Chip label={statusConfig.label} color={statusConfig.color} size="small" />}
+            </S.PlanNameRow>
+            {onTrial
+              ? status.trialEndsAt && <S.PlanDate>Your trial ends on {formatDate(status.trialEndsAt)}</S.PlanDate>
+              : status.currentPeriodEnd && (
+                  <S.PlanDate>This billing period ends on {formatDate(status.currentPeriodEnd)}</S.PlanDate>
+                )}
+            {canUpgrade && !onProfessional && (
+              <S.PlanDetail>
+                Professional gives you {PLAN_TIERS.PROFESSIONAL.baseSeats} team seats, {PLAN_TIERS.PROFESSIONAL.jobsLimit}{' '}
+                jobs a month, estimates and invoices, and a public company page.
+              </S.PlanDetail>
+            )}
+          </S.PlanText>
+          {(needsSubscription || canUpgrade) && (
+            <S.PlanButton variant="contained" onClick={() => navigate('/subscribe')}>
+              {needsSubscription ? 'Choose a plan' : onProfessional ? 'Change plan' : 'Upgrade plan'}
+            </S.PlanButton>
+          )}
+        </S.PlanPanel>
 
-        {currentStatus === SubscriptionStatusResponseStatusEnum.Trial && status.trialEndsAt && (
-          <S.StatusRow>
-            <S.LabelText>
-              <Typography variant="body2" color="text.secondary">
-                Trial ends
-              </Typography>
-            </S.LabelText>
-            <Typography variant="body2">
-              {new Date(status.trialEndsAt).toLocaleDateString(undefined, { dateStyle: 'long' })}
-            </Typography>
-          </S.StatusRow>
+        <S.Block>
+          <S.BlockTitle>What you've used</S.BlockTitle>
+          {usage ? (
+            <PlanUsage meters={buildPlanMeters(usage)} onAddMore={canManageAddons ? openAddonsDialog : undefined} />
+          ) : usageQuery.isError ? (
+            <S.Message role="alert">
+              Your usage couldn't be loaded.
+              <Button size="small" variant="outlined" onClick={() => void usageQuery.refetch()}>
+                Try again
+              </Button>
+            </S.Message>
+          ) : (
+            <CircularProgress size={24} aria-label="Loading your usage" />
+          )}
+        </S.Block>
+
+        {(canManageBilling || canCancel) && (
+          <S.ManageList>
+            {canManageBilling && (
+              <S.ManageRow>
+                <S.ManageText>
+                  <strong>Payment card and invoices</strong>
+                  Opens Paddle, our payment provider, in a new tab.
+                </S.ManageText>
+                <Button
+                  variant="outlined"
+                  onClick={handleManageBilling}
+                  disabled={loadingPortal}
+                  startIcon={loadingPortal ? <CircularProgress size={16} /> : undefined}
+                  endIcon={loadingPortal ? undefined : <OpenInNewIcon />}
+                >
+                  Manage billing
+                </Button>
+              </S.ManageRow>
+            )}
+            {canCancel && (
+              <S.ManageRow>
+                <S.ManageText>
+                  <strong>Cancel subscription</strong>
+                  You keep full access until the end of the billing period.
+                </S.ManageText>
+                <Button variant="text" color="error" onClick={() => setCancelDialogOpen(true)}>
+                  Cancel subscription
+                </Button>
+              </S.ManageRow>
+            )}
+          </S.ManageList>
         )}
-
-        {status.currentPeriodEnd && (
-          <S.StatusRow>
-            <S.LabelText>
-              <Typography variant="body2" color="text.secondary">
-                Current period ends
-              </Typography>
-            </S.LabelText>
-            <Typography variant="body2">
-              {new Date(status.currentPeriodEnd).toLocaleDateString(undefined, { dateStyle: 'long' })}
-            </Typography>
-          </S.StatusRow>
-        )}
-
-        {usage && (
-          <S.UsageSection>
-            <Typography variant="subtitle2" fontWeight={600}>
-              Usage
-            </Typography>
-
-            <S.MeterRow>
-              <S.MeterLabelRow>
-                <Typography variant="body2" color="text.secondary">
-                  Jobs this month
-                </Typography>
-                <Typography variant="body2">
-                  {usage.jobsUsedThisMonth ?? 0} / {usage.jobsLimit ?? 0}
-                </Typography>
-              </S.MeterLabelRow>
-              <LinearProgress
-                variant="determinate"
-                value={Math.min(100, ((usage.jobsUsedThisMonth ?? 0) / (usage.jobsLimit || 1)) * 100)}
-                sx={{
-                  borderRadius: '2px',
-                  height: '6px',
-                  '& .MuiLinearProgress-bar': {
-                    bgcolor: meterColor(usage.jobsUsedThisMonth ?? 0, usage.jobsLimit ?? 0, usage.jobsWarningThresholdReached),
-                  },
-                }}
-              />
-            </S.MeterRow>
-
-            <S.MeterRow>
-              <S.MeterLabelRow>
-                <Typography variant="body2" color="text.secondary">
-                  Storage
-                </Typography>
-                <S.MeterValueGroup>
-                  <Typography variant="body2" color={storageFull ? 'error' : undefined}>
-                    {formatBytes(usage.storageUsedBytes)} / {formatBytes(usage.storageLimitBytes)}
-                  </Typography>
-                  {canManageAddons && (
-                    <Button
-                      variant={storageFull ? 'contained' : 'text'}
-                      color={storageFull ? 'error' : 'primary'}
-                      size="small"
-                      onClick={openAddonsDialog}
-                    >
-                      Manage Add-ons
-                    </Button>
-                  )}
-                </S.MeterValueGroup>
-              </S.MeterLabelRow>
-              <LinearProgress
-                variant="determinate"
-                value={Math.min(100, ((usage.storageUsedBytes ?? 0) / (usage.storageLimitBytes || 1)) * 100)}
-                sx={{
-                  borderRadius: '2px',
-                  height: '6px',
-                  '& .MuiLinearProgress-bar': {
-                    bgcolor: meterColor(
-                      usage.storageUsedBytes ?? 0,
-                      usage.storageLimitBytes ?? 0,
-                      usage.storageWarningThresholdReached
-                    ),
-                  },
-                }}
-              />
-            </S.MeterRow>
-
-            <S.MeterRow>
-              <S.MeterLabelRow>
-                <Typography variant="body2" color="text.secondary">
-                  Worker seats
-                </Typography>
-                <S.MeterValueGroup>
-                  <Typography variant="body2">
-                    {usage.activeWorkers ?? 0} / {usage.seatsLimit ?? 0}
-                  </Typography>
-                  {canManageAddons && (
-                    <Button variant="text" size="small" onClick={openAddonsDialog}>
-                      Manage Add-ons
-                    </Button>
-                  )}
-                </S.MeterValueGroup>
-              </S.MeterLabelRow>
-              <LinearProgress
-                variant="determinate"
-                value={Math.min(100, ((usage.activeWorkers ?? 0) / (usage.seatsLimit || 1)) * 100)}
-                sx={{
-                  borderRadius: '2px',
-                  height: '6px',
-                  '& .MuiLinearProgress-bar': {
-                    bgcolor: meterColor(usage.activeWorkers ?? 0, usage.seatsLimit ?? 0, usage.seatsWarningThresholdReached),
-                  },
-                }}
-              />
-            </S.MeterRow>
-          </S.UsageSection>
-        )}
-
-        <Divider />
-
-        <S.ActionsRow>
-          {needsSubscription && (
-            <Button variant="contained" onClick={() => navigate('/subscribe')}>
-              Subscribe
-            </Button>
-          )}
-          {canUpgrade && (
-            <Button variant="contained" size="small" onClick={() => navigate('/subscribe')}>
-              Upgrade Plan
-            </Button>
-          )}
-          {canManageBilling && (
-            <Button
-              variant="outlined"
-              onClick={handleManageBilling}
-              disabled={loadingPortal}
-              size="small"
-              startIcon={loadingPortal ? <CircularProgress size={16} /> : undefined}
-            >
-              Manage Billing
-            </Button>
-          )}
-          {canCancel && (
-            <Button variant="outlined" size="small" color="error" onClick={() => setCancelDialogOpen(true)}>
-              Cancel Subscription
-            </Button>
-          )}
-        </S.ActionsRow>
       </S.SectionWrapper>
 
       <Dialog open={cancelDialogOpen} onClose={() => !cancelling && setCancelDialogOpen(false)}>
@@ -437,7 +346,7 @@ export const BillingSettings: React.FC = () => {
             Extra Seats
           </Typography>
           {currentTier && (
-            <DialogContentText sx={{ mb: 1 }}>${currentTier.extraSeatPrice}/mo per seat.</DialogContentText>
+            <DialogContentText sx={{ mb: 1 }}>{formatPrice(currentTier.extraSeatPrice)}/mo per seat.</DialogContentText>
           )}
           <S.StepperControl>
             <IconButton
@@ -460,7 +369,7 @@ export const BillingSettings: React.FC = () => {
           </S.StepperControl>
           {seatsBelowInUse && (
             <Typography variant="caption" color="error" display="block" sx={{ textAlign: 'center', mb: 1 }}>
-              You have {usage?.activeWorkers} active worker{usage?.activeWorkers === 1 ? '' : 's'} — this may be rejected.
+              Your team is using {seatsUsed} {seatsUsed === 1 ? 'seat' : 'seats'}, so this may be rejected.
             </Typography>
           )}
 
@@ -471,7 +380,7 @@ export const BillingSettings: React.FC = () => {
           </Typography>
           {currentTier && (
             <DialogContentText sx={{ mb: 1 }}>
-              Each block adds {currentTier.extraStorageBlockGB}GB for ${currentTier.extraStorageBlockPrice}/mo.
+              Each block adds {currentTier.extraStorageBlockGB}GB for {formatPrice(currentTier.extraStorageBlockPrice)}/mo.
             </DialogContentText>
           )}
           <S.StepperControl>
@@ -495,7 +404,7 @@ export const BillingSettings: React.FC = () => {
           </S.StepperControl>
           {storageBelowUsed && (
             <Typography variant="caption" color="error" display="block" sx={{ textAlign: 'center', mb: 1 }}>
-              This is below your current storage usage ({formatBytes(usage?.storageUsedBytes)}) — this may be rejected.
+              This is below your current storage usage ({formatStorageSize(usage?.storageUsedBytes)}) — this may be rejected.
             </Typography>
           )}
 

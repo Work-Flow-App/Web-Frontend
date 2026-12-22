@@ -15,7 +15,7 @@ import { AppConfiguration } from './components/AppConfiguration';
 
 import { GlobalModalOuterContextProvider, GlobalModal } from './components/UI/GlobalModal';
 
-import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
+import { RouteErrorBoundary } from './components/ErrorBoundary/RouteErrorBoundary';
 
 import { GlobalSnackbarProvider } from './contexts/SnackbarContext';
 
@@ -30,6 +30,7 @@ import { CompanyRoleProvider } from './contexts/CompanyRoleContext';
 import { CurrencyProvider } from './contexts/CurrencyContext';
 
 import { AnalyticsTracker } from './components/AnalyticsTracker';
+import { CookieConsent } from './components/CookieConsent';
 import { DocumentTitle } from './components/DocumentTitle';
 
 import env from './config/env';
@@ -67,7 +68,6 @@ const TemplatesPage = lazy(() => import('./pages/templates/TemplatesPage').then(
 const TemplateFieldsPage = lazy(() => import('./pages/templates/TemplateFieldsPage').then((m) => ({ default: m.TemplateFieldsPage })));
 const WorkflowsPage = lazy(() => import('./pages/workflows/WorkflowsPage').then((m) => ({ default: m.WorkflowsPage })));
 const WorkflowBuilderPage = lazy(() => import('./pages/workflows/WorkflowBuilderPage').then((m) => ({ default: m.WorkflowBuilderPage })));
-const EquipmentPage = lazy(() => import('./pages/equipment/EquipmentPage').then((m) => ({ default: m.EquipmentPage })));
 const CustomersPage = lazy(() => import('./pages/customers/CustomersPage').then((m) => ({ default: m.CustomersPage })));
 const SettingsPage = lazy(() => import('./pages/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const MapsPage = lazy(() => import('./pages/assets').then((m) => ({ default: m.MapsPage })));
@@ -106,12 +106,14 @@ function App() {
           <Router>
             <DocumentTitle />
             <AnalyticsTracker />
+            <CookieConsent />
             <CurrencyProvider>
               <SubscriptionProvider>
                 <NotificationProvider>
                   <CompanyRoleProvider>
                     <AppConfiguration />
-                    <ErrorBoundary>
+                    {/* Pages inside the app layout have their own boundary, so the menus stay on screen */}
+                    <RouteErrorBoundary>
                       <Suspense fallback={<PageLoading />}>
                       <Routes>
                         {/* Public routes - No layout */}
@@ -137,7 +139,8 @@ function App() {
                           <Route path="/company/leave-requests" element={<LeaveRequests />} />
                           <Route path="/company/invitations" element={<InvitationsPage />} />
                           <Route path="/company/clients" element={<ClientPage />} />
-                          <Route path="/company/equipments" element={<EquipmentPage />} />
+                          {/* Old address of the placeholder equipment page: send people to the real one */}
+                          <Route path="/company/equipments" element={<Navigate to="/company/assets" replace />} />
                           <Route path="/company/customers" element={<CustomersPage />} />
                           <Route path="/company/settings" element={<SettingsPage />} />
                           <Route path="/company/jobs" element={<JobsPage />} />
@@ -179,7 +182,7 @@ function App() {
                         <Route path="/" element={<Navigate to="/login" replace />} />
                       </Routes>
                       </Suspense>
-                    </ErrorBoundary>
+                    </RouteErrorBoundary>
                     <GlobalModal />
                   </CompanyRoleProvider>
                 </NotificationProvider>

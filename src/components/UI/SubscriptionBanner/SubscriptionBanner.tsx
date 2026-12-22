@@ -8,8 +8,8 @@ import { useSubscription } from '../../../contexts/SubscriptionContext';
 import type { SubscriptionBannerProps } from './SubscriptionBanner.types';
 import { BANNER_CONFIG } from './SubscriptionBannerConst';
 import * as S from './SubscriptionBanner.styled';
+import { TRIAL_LENGTH_DAYS } from '../../../utils/subscriptionPricing';
 
-const TRIAL_LENGTH_DAYS = 14;
 
 export const SubscriptionBanner: React.FC<SubscriptionBannerProps> = ({ className }) => {
   const { status } = useSubscription();

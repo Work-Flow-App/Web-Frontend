@@ -1,6 +1,5 @@
 import React from 'react';
-import { Box } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import * as S from './EstimateSummary.styles';
 
 interface EstimateSummaryProps {
   total: number;
@@ -32,56 +31,32 @@ export const EstimateSummary: React.FC<EstimateSummaryProps> = ({ total, waiting
   }
 
   return (
-    <Box
-      sx={(theme) => ({
-        border: `1px solid ${theme.palette.divider}`,
-        borderRadius: '16px',
-        p: { xs: 2, sm: '16px 20px' },
-        backgroundColor: theme.palette.background.paper,
-      })}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2, flexWrap: 'wrap' }}>
-        <Box>
-          <Box sx={{ fontSize: 12, fontWeight: 600, color: 'text.secondary' }}>Estimate total</Box>
-          <Box sx={{ fontSize: { xs: 26, sm: 30 }, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-            {format(total)}
-          </Box>
-        </Box>
-        <Box sx={{ ml: { sm: 'auto' }, fontSize: 12, color: 'text.secondary', maxWidth: 260, textAlign: { sm: 'right' } }}>
-          {hint}
-        </Box>
-      </Box>
+    <S.Card>
+      <S.Top>
+        <div>
+          <S.Label>Estimate total</S.Label>
+          <S.Total>{format(total)}</S.Total>
+        </div>
+        <S.Hint>{hint}</S.Hint>
+      </S.Top>
 
-      <Box
-        role="img"
-        aria-label="Split of the estimate by status"
-        sx={(theme) => ({
-          display: 'flex',
-          height: 10,
-          borderRadius: 99,
-          overflow: 'hidden',
-          my: 1.75,
-          backgroundColor: alpha(theme.palette.text.primary, 0.08),
-        })}
-      >
+      <S.Bar role="img" aria-label="Split of the estimate by status">
         {PARTS.map((p) =>
-          sum > 0 && values[p.key] > 0 ? (
-            <Box key={p.key} sx={{ width: `${(values[p.key] / sum) * 100}%`, backgroundColor: p.color }} />
-          ) : null
+          sum > 0 && values[p.key] > 0 ? <S.BarPart key={p.key} $color={p.color} $pct={(values[p.key] / sum) * 100} /> : null
         )}
-      </Box>
+      </S.Bar>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1.25 }}>
+      <S.Parts>
         {PARTS.map((p) => (
-          <Box key={p.key} sx={{ minWidth: 0 }}>
-            <Box sx={{ fontSize: 12, fontWeight: 600, color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <Box component="span" sx={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: p.color, flexShrink: 0 }} />
+          <S.Part key={p.key}>
+            <S.PartLabel>
+              <S.Dot $color={p.color} />
               {p.label}
-            </Box>
-            <Box sx={{ fontSize: { xs: 14, sm: 16 }, fontWeight: 800 }}>{format(values[p.key])}</Box>
-          </Box>
+            </S.PartLabel>
+            <S.PartValue>{format(values[p.key])}</S.PartValue>
+          </S.Part>
         ))}
-      </Box>
-    </Box>
+      </S.Parts>
+    </S.Card>
   );
 };

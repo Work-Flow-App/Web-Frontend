@@ -9,6 +9,8 @@ import GoogleMap from '../../../../../components/UI/GoogleMap/GoogleMap';
 import type { PlaceDetails } from '../../../../../components/UI/GoogleMap';
 import { GOOGLE_MAPS_CONFIG, isGoogleMapsConfigured } from '../../../../../config/googleMaps';
 import { useSnackbar } from '../../../../../contexts/SnackbarContext';
+import { getInitials } from '../../../../../utils/getInitials';
+import { floowColors } from '../../../../../theme/colors';
 
 interface Step3Props {
   onStepComplete: (data: Partial<WizardData>) => void;
@@ -25,16 +27,9 @@ interface SelectableBoxProps {
   kind?: 'person' | 'chip';
 }
 
-const INK = '#16181B';
-const LIME = '#A3E635';
+const INK = floowColors.brand.ink;
+const LIME = floowColors.brand.lime;
 
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
 
 const SelectableItem: React.FC<SelectableBoxProps> = ({ label, selected, onClick, kind = 'chip' }) => {
   const isPerson = kind === 'person';
@@ -85,7 +80,7 @@ const SelectableItem: React.FC<SelectableBoxProps> = ({ label, selected, onClick
             color: selected ? (theme.palette.mode === 'dark' ? LIME : INK) : theme.palette.text.secondary,
           })}
         >
-          {initialsOf(label)}
+          {getInitials(label, '')}
         </Box>
       )}
       {label}
@@ -147,18 +142,19 @@ export const Step3AssignDetails: React.FC<Step3Props> = ({ onStepComplete, initi
 
   const [selectedWorkerIds, setSelectedWorkerIds] = useState<number[]>(initialData.assignedWorkerIds ?? []);
   const [selectedWorkflowId, setSelectedWorkflowId] = useState<number | undefined>(initialData.workflowId);
-  const { primaryWorkflowId } = useDashboardPreferences();
+  const { primaryWorkflowId, isReady: preferencesReady } = useDashboardPreferences();
   const didPreselectWorkflow = useRef(false);
 
   // A workflow is required, so start with the company's default one picked (or the first).
   // Done once, so a user who then un-picks it is not overruled.
   useEffect(() => {
-    if (didPreselectWorkflow.current || isEditMode || loadingWorkflows || workflows.length === 0) return;
+    // Wait for the company's preferences too, or the first workflow would win the race
+    if (didPreselectWorkflow.current || isEditMode || loadingWorkflows || !preferencesReady || workflows.length === 0) return;
     didPreselectWorkflow.current = true;
     if (selectedWorkflowId !== undefined) return;
     const preferred = workflows.find((w) => w.id === primaryWorkflowId) ?? workflows[0];
     if (preferred?.id != null) setSelectedWorkflowId(preferred.id);
-  }, [isEditMode, loadingWorkflows, workflows, primaryWorkflowId, selectedWorkflowId]);
+  }, [isEditMode, loadingWorkflows, preferencesReady, workflows, primaryWorkflowId, selectedWorkflowId]);
 
 
   // Selected location from the map search

@@ -21,7 +21,6 @@ const ROUTE_TITLES: Array<[string, string]> = [
   ['/company/invitations', 'Invitations'],
   ['/company/clients', 'Clients'],
   ['/company/customers', 'Customers'],
-  ['/company/equipments', 'Equipment'],
   ['/company/settings', 'Settings'],
   ['/company/jobs/templates', 'Job templates'],
   ['/company/jobs', 'Jobs'],

@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles';
 import type { SxProps, Theme } from '@mui/material/styles';
 import { Box, Avatar, Typography, ButtonBase } from '@mui/material';
 import { rem } from '../components/UI/Typography/utility';
+import { floowColors } from '../theme/colors';
 
 /**
  * Main page wrapper with sidebar and right section
@@ -160,8 +161,8 @@ export const TrialUpgradeButton = styled(ButtonBase)(({ theme }) => ({
   alignItems: 'center',
   padding: `${rem(4)} ${rem(12)}`,
   borderRadius: rem(16),
-  backgroundColor: theme.palette.mode === 'dark' ? '#FBBF24' : '#14171C',
-  color: theme.palette.mode === 'dark' ? '#14171C' : '#FFFFFF',
+  backgroundColor: theme.palette.mode === 'dark' ? '#FBBF24' : floowColors.brand.ink,
+  color: theme.palette.mode === 'dark' ? floowColors.brand.ink : '#FFFFFF',
   fontFamily: 'inherit',
   fontSize: rem(12),
   fontWeight: 700,
@@ -170,7 +171,7 @@ export const TrialUpgradeButton = styled(ButtonBase)(({ theme }) => ({
   '&:hover': {
     transform: 'translateY(-1px)',
   },
-  '&:focus-visible': { outline: `2px solid ${theme.palette.mode === 'dark' ? '#FBBF24' : '#14171C'}`, outlineOffset: 2 },
+  '&:focus-visible': { outline: `2px solid ${theme.palette.mode === 'dark' ? '#FBBF24' : floowColors.brand.ink}`, outlineOffset: 2 },
 }));
 
 export const TrialBadgeText = styled(Typography)(({ theme }) => ({

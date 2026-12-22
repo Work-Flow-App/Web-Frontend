@@ -1,6 +1,7 @@
 import { styled, Box, IconButton, Typography, ListItemButton, ListItemIcon } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { rem } from '../Typography/utility';
+import { floowColors } from '../../../theme/colors';
 
 interface SidebarWrapperProps {
   isCollapsed?: boolean;
@@ -508,7 +509,7 @@ export const SidebarEdgeHandle = styled('button', {
   '&:hover': {
     backgroundColor: '#77E20D',
     borderColor: '#77E20D',
-    color: '#14171C',
+    color: floowColors.brand.ink,
     boxShadow: '0 6px 14px -4px rgba(119, 226, 13, 0.7)',
   },
   '&:hover svg': {
@@ -714,22 +715,22 @@ export const SidebarToneButton = styled('button')(({ theme }) => ({
  * light styles above stay the single source of truth.
  */
 export const sidebarDarkSx = {
-  backgroundColor: '#14171C',
-  borderRightColor: '#14171C',
+  backgroundColor: floowColors.brand.ink,
+  borderRightColor: floowColors.brand.ink,
   color: '#B4B8C0',
   '& [role="menuitem"]': { color: '#B4B8C0' },
   '& [role="menuitem"]:hover': { backgroundColor: '#1F242C', color: '#fff' },
   '& [role="menuitem"].active': { backgroundColor: '#222A1A', color: '#fff' },
-  '& [role="menuitem"].active svg': { color: '#A3E635' },
+  '& [role="menuitem"].active svg': { color: floowColors.brand.lime },
   '& .sb-group-label': { color: '#6F7580' },
   '& .sb-group-divider': { backgroundColor: '#2A2F38' },
   '& .sb-today': { backgroundColor: '#1F242C', color: '#fff' },
   '& .sb-today:hover': { backgroundColor: '#272D36' },
   '& .sb-today .today-sub': { color: '#8A8F99' },
-  '& .sb-count': { backgroundColor: '#A3E635', color: '#14171C' },
+  '& .sb-count': { backgroundColor: floowColors.brand.lime, color: floowColors.brand.ink },
   '& .sb-count.attention': { backgroundColor: '#3A3320', color: '#F6C77D' },
   '& .sb-jump, & .sb-tone': { backgroundColor: '#1F242C', color: '#B4B8C0' },
   '& .sb-jump:hover': { borderColor: '#3A414C', color: '#fff' },
-  '& .sb-jump kbd': { backgroundColor: '#14171C', boxShadow: '0 0 0 1px #2A2F38' },
-  '& .sb-tone:hover': { backgroundColor: '#A3E635', color: '#14171C' },
+  '& .sb-jump kbd': { backgroundColor: floowColors.brand.ink, boxShadow: '0 0 0 1px #2A2F38' },
+  '& .sb-tone:hover': { backgroundColor: floowColors.brand.lime, color: floowColors.brand.ink },
 } as const;
