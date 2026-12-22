@@ -38,6 +38,7 @@ export interface CertificateResponse {
   fileName?: string;
   expiringSoon?: boolean;
   daysUntilExpiry?: number;
+  uploadedByUsername?: string | null;
   createdAt?: string;
 }
 

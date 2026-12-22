@@ -13,3 +13,5 @@ export { AssetAddressForm } from './AssetAddressForm';
 export type { AssetAddressFormProps } from './AssetAddressForm';
 export { AssetDetailModal } from './AssetDetailModal';
 export type { AssetDetailModalProps } from './AssetDetailModal';
+export { UpgradeWorkerModal } from './UpgradeWorkerModal';
+export type { UpgradeWorkerModalProps } from './UpgradeWorkerModal';

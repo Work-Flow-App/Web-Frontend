@@ -1,4 +1,9 @@
-import { CompanyMembersApi, Configuration } from '../../../workflow-api';
+import {
+  CompanyMembersApi,
+  Configuration,
+  MemberResponseCompanyRoleEnum,
+  WorkerUpgradeRequestCompanyRoleEnum,
+} from '../../../workflow-api';
 import type {
   MemberResponse,
   MemberInvitationCheckResponse,
@@ -7,12 +12,16 @@ import type {
   MemberInviteResponse,
   MemberSignupRequest,
   MemberSignupResponse,
-  MemberResponseCompanyRoleEnum,
+  WorkerUpgradeRequest,
 } from '../../../workflow-api';
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
 export type CompanyRole = MemberResponseCompanyRoleEnum;
+export type UpgradeWorkerRole = Exclude<
+  WorkerUpgradeRequestCompanyRoleEnum,
+  typeof WorkerUpgradeRequestCompanyRoleEnum.CompanyAdmin
+>;
 
 export type {
   MemberResponse,
@@ -22,9 +31,10 @@ export type {
   MemberInviteResponse,
   MemberSignupRequest,
   MemberSignupResponse,
+  WorkerUpgradeRequest,
 };
 
-export { MemberResponseCompanyRoleEnum as CompanyRoleEnum };
+export { MemberResponseCompanyRoleEnum as CompanyRoleEnum, WorkerUpgradeRequestCompanyRoleEnum };
 
 function getCompanyMembersApi(): CompanyMembersApi {
   const config = new Configuration({ basePath: env.apiBaseUrl });
@@ -54,5 +64,9 @@ export const companyMemberService = {
 
   async removeMember(id: number) {
     return getCompanyMembersApi().companyMemberRemoveMember(id);
+  },
+
+  async upgradeWorker(workerId: number, companyRole: UpgradeWorkerRole) {
+    return getCompanyMembersApi().companyMemberUpgradeWorkerToMember(workerId, { companyRole });
   },
 };

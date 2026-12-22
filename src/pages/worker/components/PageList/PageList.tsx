@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageWrapper } from '../../../../components/UI/PageWrapper';
 import Table from '../../../../components/UI/Table/Table';
 import type { ITableAction } from '../../../../components/UI/Table/ITable';
@@ -7,25 +8,49 @@ import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../..
 import { SetupForm } from '../SetupForm';
 import { InviteWorkerForm } from '../InviteWorkerForm';
 import { ResetPasswordForm } from '../ResetPasswordForm';
+import { UpgradeWorkerModal } from '../UpgradeWorkerModal';
 import { workerService } from '../../../../services/api';
 import type { WorkerResponse } from '../../../../services/api';
+import { queries } from '../../../../services/queries';
+import { useCompanyRole } from '../../../../contexts/CompanyRoleContext';
+import { useSubscription } from '../../../../contexts/SubscriptionContext';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { useFetch } from '../../../../hooks';
 import { columns, type WorkerTableRow } from './DataColumn';
 
 export const PageList: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const hasAutoOpened = useRef(false);
+  const queryClient = useQueryClient();
+  const { canManageRoles } = useCompanyRole();
+  const { refresh: refreshSubscription } = useSubscription();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
 
-  const { data: rawWorkers, loading, refetch: fetchWorkers } = useFetch(
-    () => workerService.getAllWorkers(),
-    [],
-    { onError: (err) => showError(extractErrorMessage(err, 'Failed to load workers')) }
-  );
+  const workersQuery = useQuery(queries.workers());
+  const rawWorkers = workersQuery.data;
+  const loading = workersQuery.isLoading;
+
+  useEffect(() => {
+    if (workersQuery.error) {
+      showError(extractErrorMessage(workersQuery.error, 'Failed to load workers'));
+    }
+  }, [workersQuery.error, showError]);
+
+  const invalidateWorkerRelatedQueries = useCallback(async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['workers'] }),
+      queryClient.invalidateQueries({ queryKey: ['company', 'members'] }),
+      queryClient.invalidateQueries({ queryKey: ['company', 'usage'] }),
+      queryClient.invalidateQueries({ queryKey: ['company', 'dashboard'] }),
+      refreshSubscription(),
+    ]);
+  }, [queryClient, refreshSubscription]);
+
+  const fetchWorkers = useCallback(() => {
+    void invalidateWorkerRelatedQueries();
+  }, [invalidateWorkerRelatedQueries]);
 
   const workers = useMemo((): WorkerTableRow[] => {
     const workersData = Array.isArray(rawWorkers) ? rawWorkers : [];
@@ -111,27 +136,61 @@ export const PageList: React.FC = () => {
     [setGlobalModalOuterProps, resetGlobalModalOuterProps, fetchWorkers]
   );
 
+  // Handle upgrade worker to team member (COMPANY_ADMIN only)
+  const handleUpgradeWorker = useCallback(
+    (worker: WorkerTableRow) => {
+      setGlobalModalOuterProps({
+        isOpen: true,
+        size: ModalSizes.SMALL,
+        fieldName: 'upgradeWorkerToMember',
+        children: (
+          <UpgradeWorkerModal
+            workerId={worker.id}
+            workerName={worker.name}
+            workerUsername={worker.username}
+            workerEmail={worker.email}
+            onSuccess={() => {
+              resetGlobalModalOuterProps();
+              void invalidateWorkerRelatedQueries();
+            }}
+            onCancel={() => resetGlobalModalOuterProps()}
+          />
+        ),
+      });
+    },
+    [setGlobalModalOuterProps, resetGlobalModalOuterProps, invalidateWorkerRelatedQueries]
+  );
+
   // Handle delete worker
   const handleDeleteWorker = useCallback(
     (worker: WorkerTableRow) => {
+      const identityParts = [
+        worker.username ? `username "@${worker.username}"` : null,
+        worker.email ? `email "${worker.email}"` : null,
+      ].filter(Boolean);
+      const freedText =
+        identityParts.length > 0
+          ? ` Their ${identityParts.join(' and ')} will be permanently removed and immediately reusable.`
+          : '';
+
       setGlobalModalOuterProps({
         isOpen: true,
         size: ModalSizes.SMALL,
         fieldName: 'deleteWorker',
         children: (
           <ConfirmationModal
-            title="Delete Worker"
-            message={`Are you sure you want to delete ${worker.name}?`}
-            description="This action cannot be undone."
+            title="Permanently Delete Worker"
+            message={`Permanently delete ${worker.name}? This cannot be undone.`}
+            description={`Their account, files, job history, timesheets, and comments will be permanently deleted.${freedText}`}
             variant="danger"
-            confirmButtonText="Delete"
+            confirmButtonText="Delete Permanently"
             cancelButtonText="Cancel"
             onConfirm={async () => {
               try {
                 await workerService.deleteWorker(worker.id);
-                showSuccess(`${worker.name} deleted successfully`);
+                showSuccess(`${worker.name} permanently deleted`);
                 resetGlobalModalOuterProps();
-                fetchWorkers();
+                await invalidateWorkerRelatedQueries();
               } catch (error) {
                 console.error('Error deleting worker:', error);
                 showError(extractErrorMessage(error, 'Failed to delete worker'));
@@ -145,7 +204,7 @@ export const PageList: React.FC = () => {
         ),
       });
     },
-    [showSuccess, showError, fetchWorkers, setGlobalModalOuterProps, resetGlobalModalOuterProps]
+    [showSuccess, showError, invalidateWorkerRelatedQueries, setGlobalModalOuterProps, resetGlobalModalOuterProps]
   );
 
   const handleResetPassword = useCallback(
@@ -188,6 +247,15 @@ export const PageList: React.FC = () => {
         label: 'Edit',
         onClick: handleEditWorker,
       },
+      ...(canManageRoles
+        ? [
+            {
+              id: 'upgradeToTeamMember',
+              label: 'Upgrade to Team Member',
+              onClick: handleUpgradeWorker,
+            },
+          ]
+        : []),
       {
         id: 'resetPassword',
         label: 'Reset Password',
@@ -200,7 +268,7 @@ export const PageList: React.FC = () => {
         color: 'error' as const,
       },
     ],
-    [handleViewProfile, handleEditWorker, handleResetPassword, handleDeleteWorker]
+    [handleViewProfile, handleEditWorker, canManageRoles, handleUpgradeWorker, handleResetPassword, handleDeleteWorker]
   );
 
   return (

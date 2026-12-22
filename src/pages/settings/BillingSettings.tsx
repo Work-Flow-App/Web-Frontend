@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Typography,
   Chip,
@@ -17,9 +18,8 @@ import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { useNavigate } from 'react-router-dom';
 import { SubscriptionStatusResponseStatusEnum } from '../../../workflow-api';
-import type { UsageSummaryResponse } from '../../../workflow-api';
 import { subscriptionService } from '../../services/api/subscription';
-import { companyService } from '../../services/api/company';
+import { queries } from '../../services/queries';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { useSnackbar } from '../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../utils/errorHandler';
@@ -90,23 +90,23 @@ export const BillingSettings: React.FC = () => {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [loadingPortal, setLoadingPortal] = useState(false);
-  const [usage, setUsage] = useState<UsageSummaryResponse | null>(null);
   const [addonsDialogOpen, setAddonsDialogOpen] = useState(false);
   const [extraSeatsInput, setExtraSeatsInput] = useState(0);
   const [extraStorageBlocksInput, setExtraStorageBlocksInput] = useState(0);
   const [savingAddons, setSavingAddons] = useState(false);
 
-  const loadUsage = () => {
-    companyService
-      .getUsage()
-      .then((res) => setUsage(res.data))
-      .catch((error) => showError(extractErrorMessage(error, 'Failed to load usage data')));
-  };
+  const usageQuery = useQuery(queries.companyUsage());
+  const usage = usageQuery.data ?? null;
 
   useEffect(() => {
-    loadUsage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (usageQuery.error) {
+      showError(extractErrorMessage(usageQuery.error, 'Failed to load usage data'));
+    }
+  }, [usageQuery.error, showError]);
+
+  const loadUsage = () => {
+    void usageQuery.refetch();
+  };
 
   if (isLoading) {
     return (
