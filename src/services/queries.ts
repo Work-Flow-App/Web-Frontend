@@ -1,10 +1,12 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
+  companyMemberService,
   companyService,
   dashboardService,
   jobService,
   notificationService,
   workerJobWorkflowService,
+  workerService,
   workflowService,
 } from './api';
 import { getAiStatus } from './ai/aiApi';
@@ -20,6 +22,45 @@ export const queries = {
     queryOptions({
       queryKey: ['company', 'profile'],
       queryFn: async () => (await companyService.getProfile()).data,
+    }),
+
+  companyDashboard: () =>
+    queryOptions({
+      queryKey: ['company', 'dashboard'],
+      queryFn: async () => (await companyService.getDashboard()).data,
+    }),
+
+  companyUsage: () =>
+    queryOptions({
+      queryKey: ['company', 'usage'],
+      queryFn: async () => (await companyService.getUsage()).data,
+    }),
+
+  companyMembers: () =>
+    queryOptions({
+      queryKey: ['company', 'members'],
+      queryFn: async () => {
+        const res = await companyMemberService.getMembers();
+        return Array.isArray(res.data) ? res.data : [];
+      },
+    }),
+
+  companyInvitations: () =>
+    queryOptions({
+      queryKey: ['company', 'invitations'],
+      queryFn: async () => {
+        const res = await companyMemberService.getInvitations();
+        return Array.isArray(res.data) ? res.data : [];
+      },
+    }),
+
+  workers: () =>
+    queryOptions({
+      queryKey: ['workers', 'list'],
+      queryFn: async () => {
+        const res = await workerService.getAllWorkers();
+        return Array.isArray(res.data) ? res.data : [];
+      },
     }),
 
   companyPosts: (size?: number) =>

@@ -3,6 +3,8 @@ import { env } from '../../config/env';
 import { apiClient } from './client';
 import { queryClient } from '../queryClient';
 import { handlePaymentRequired, isPaymentRequiredError } from '../../utils/subscriptionErrors';
+import { getRoleFromToken } from '../../utils/jwt';
+import { handleWorkerSessionEnded, isWorkerSessionEndedError } from '../../utils/workerSession';
 
 /**
  * Configured Axios instance for OpenAPI generated clients
@@ -84,6 +86,21 @@ axiosInstance.interceptors.response.use(
     // 402: a lapsed subscription redirects to subscribe; a Pro-only feature or a
     // reached limit opens the upgrade prompt. The caller still gets the error.
     if (isPaymentRequiredError(error)) handlePaymentRequired(error);
+
+    // Worker upgraded or permanently deleted while access token is still valid:
+    // worker self-service endpoints return 404 "Current user is not a registered worker".
+    const activeToken = apiClient.getStoredAccessToken();
+    const activeRole = activeToken ? getRoleFromToken(activeToken) : null;
+    if (isWorkerSessionEndedError(error, activeRole)) {
+      handleWorkerSessionEnded(() => {
+        apiClient.clearAuthToken();
+        apiClient.clearRefreshToken();
+        queryClient.clear();
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+          window.location.href = '/login';
+        }
+      });
+    }
 
     // If error is 401 and we haven't retried yet
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {

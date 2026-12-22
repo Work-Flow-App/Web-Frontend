@@ -149,9 +149,13 @@ export type {
 } from './visitLog';
 
 export { companyMemberService } from './companyMember';
-export { MemberResponseCompanyRoleEnum as CompanyRoleEnum } from '../../../workflow-api';
+export {
+  MemberResponseCompanyRoleEnum as CompanyRoleEnum,
+  WorkerUpgradeRequestCompanyRoleEnum,
+} from '../../../workflow-api';
 export type {
   CompanyRole,
+  UpgradeWorkerRole,
   MemberResponse,
   MemberInvitationCheckResponse,
   MemberInvitationStatusResponse,
@@ -159,6 +163,7 @@ export type {
   MemberInviteResponse,
   MemberSignupRequest,
   MemberSignupResponse,
+  WorkerUpgradeRequest,
 } from './companyMember';
 
 export { UserRole } from '../../types/auth';

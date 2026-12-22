@@ -1,11 +1,11 @@
-import React, { useCallback } from 'react';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import BusinessCenterOutlinedIcon from '@mui/icons-material/BusinessCenterOutlined';
-import { companyService } from '../../../../../services/api';
 import type { CompanyDashboardResponse } from '../../../../../services/api';
-import { useFetch } from '../../../../../hooks/useFetch';
+import { queries } from '../../../../../services/queries';
 import {
   SnapshotGrid,
   SnapshotTile,
@@ -30,8 +30,7 @@ const TILES = [
 }[];
 
 export const CompanySnapshot: React.FC = () => {
-  const fetchDashboard = useCallback(() => companyService.getDashboard(), []);
-  const { data, loading } = useFetch<CompanyDashboardResponse>(fetchDashboard);
+  const { data, isLoading: loading } = useQuery(queries.companyDashboard());
 
   if (loading || !data) return null;
 

@@ -9,6 +9,7 @@ import { MemberInviteRequestCompanyRoleEnum } from '../../../../../../workflow-a
 import { useSnackbar } from '../../../../../contexts/SnackbarContext';
 import { useGlobalModalInnerContext } from '../../../../../components/UI/GlobalModal';
 import { extractErrorMessage } from '../../../../../utils/errorHandler';
+import { getErrorStatus } from '../../../../../utils/authFlow';
 import { useSchema } from '../../../../../utils/validation';
 import { InviteMemberFormSchema } from './InviteMemberFormSchema';
 import { FormContainer, FormWrapper } from './InviteMemberForm.styles';
@@ -74,7 +75,11 @@ export const InviteMemberForm: React.FC<InviteMemberFormProps> = ({ onSuccess, o
       );
       onSuccess?.();
     } catch (error) {
-      showError(extractErrorMessage(error, 'Failed to send invitation. Please try again.'));
+      const message = extractErrorMessage(error, 'Failed to send invitation. Please try again.');
+      if (getErrorStatus(error) === 409) {
+        methods.setError('email', { type: 'manual', message });
+      }
+      showError(message);
     }
   };
 

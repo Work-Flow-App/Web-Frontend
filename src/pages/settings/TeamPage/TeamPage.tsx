@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTheme, Box, Tabs, Tab } from '@mui/material';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import { PageWrapper } from '../../../components/UI/PageWrapper';
@@ -10,6 +11,7 @@ import { InviteMemberForm } from './components/InviteMemberForm';
 import { ChangeMemberRoleForm } from './components/ChangeMemberRoleForm';
 import { companyMemberService } from '../../../services/api/companyMember';
 import type { MemberResponse, MemberInvitationStatusResponse } from '../../../services/api/companyMember';
+import { queries } from '../../../services/queries';
 import { MemberResponseCompanyRoleEnum } from '../../../../workflow-api';
 import { useCompanyRole } from '../../../contexts/CompanyRoleContext';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
@@ -24,72 +26,72 @@ import {
 
 export const TeamPage: React.FC = () => {
   const theme = useTheme();
+  const queryClient = useQueryClient();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
   const { canInviteMembers, canManageRoles, isLoading: isRoleLoading } = useCompanyRole();
 
-  const [members, setMembers] = useState<MemberTableRow[]>([]);
-  const [invitations, setInvitations] = useState<InvitationTableRow[]>([]);
-  const [loadingMembers, setLoadingMembers] = useState(true);
-  const [loadingInvitations, setLoadingInvitations] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
 
-  const fetchMembers = useCallback(async () => {
-    try {
-      setLoadingMembers(true);
-      const response = await companyMemberService.getMembers();
-      const data = Array.isArray(response.data) ? response.data : [];
-      setMembers(
-        data.map((m: MemberResponse) => ({
-          id: m.memberId ?? 0,
-          memberId: m.memberId ?? 0,
-          userId: m.userId ?? 0,
-          name: m.name ?? '',
-          email: m.email ?? '',
-          username: m.username ?? '',
-          companyRole: m.companyRole ?? '',
-          joinedAt: m.joinedAt ? new Date(m.joinedAt).toLocaleDateString() : '',
-        }))
-      );
-    } catch (error) {
-      showError(extractErrorMessage(error, 'Failed to load team members.'));
-    } finally {
-      setLoadingMembers(false);
-    }
-  }, [showError]);
-
-  const fetchInvitations = useCallback(async () => {
-    try {
-      setLoadingInvitations(true);
-      const response = await companyMemberService.getInvitations();
-      const data = Array.isArray(response.data) ? response.data : [];
-      setInvitations(
-        data.map((inv: MemberInvitationStatusResponse) => ({
-          id: inv.id ?? 0,
-          email: inv.email ?? '',
-          companyRole: inv.companyRole ?? '',
-          status: inv.status ?? '',
-          createdAt: inv.createdAt ?? '',
-          expiresAt: inv.expiresAt ?? null,
-          usedAt: inv.usedAt ?? null,
-        }))
-      );
-    } catch (error) {
-      showError(extractErrorMessage(error, 'Failed to load invitations.'));
-    } finally {
-      setLoadingInvitations(false);
-    }
-  }, [showError]);
+  const membersQuery = useQuery(queries.companyMembers());
+  const invitationsQuery = useQuery({
+    ...queries.companyInvitations(),
+    enabled: activeTab === 1 && canInviteMembers,
+  });
 
   useEffect(() => {
-    fetchMembers();
-  }, [fetchMembers]);
+    if (membersQuery.error) {
+      showError(extractErrorMessage(membersQuery.error, 'Failed to load team members.'));
+    }
+  }, [membersQuery.error, showError]);
 
   useEffect(() => {
-    if (activeTab === 1 && canInviteMembers) {
-      fetchInvitations();
+    if (invitationsQuery.error) {
+      showError(extractErrorMessage(invitationsQuery.error, 'Failed to load invitations.'));
     }
-  }, [activeTab, canInviteMembers, fetchInvitations]);
+  }, [invitationsQuery.error, showError]);
+
+  const members = useMemo<MemberTableRow[]>(
+    () =>
+      (membersQuery.data ?? []).map((m: MemberResponse) => ({
+        id: m.memberId ?? 0,
+        memberId: m.memberId ?? 0,
+        userId: m.userId ?? 0,
+        name: m.name ?? '',
+        email: m.email ?? '',
+        username: m.username ?? '',
+        companyRole: m.companyRole ?? '',
+        joinedAt: m.joinedAt ? new Date(m.joinedAt).toLocaleDateString() : '',
+      })),
+    [membersQuery.data]
+  );
+
+  const invitations = useMemo<InvitationTableRow[]>(
+    () =>
+      (invitationsQuery.data ?? []).map((inv: MemberInvitationStatusResponse) => ({
+        id: inv.id ?? 0,
+        email: inv.email ?? '',
+        companyRole: inv.companyRole ?? '',
+        status: inv.status ?? '',
+        createdAt: inv.createdAt ?? '',
+        expiresAt: inv.expiresAt ?? null,
+        usedAt: inv.usedAt ?? null,
+      })),
+    [invitationsQuery.data]
+  );
+
+  const loadingMembers = membersQuery.isLoading;
+  const loadingInvitations = invitationsQuery.isLoading;
+
+  const fetchMembers = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: ['company', 'members'] }),
+    [queryClient]
+  );
+
+  const fetchInvitations = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: ['company', 'invitations'] }),
+    [queryClient]
+  );
 
   const handleInviteMember = () => {
     setGlobalModalOuterProps({
