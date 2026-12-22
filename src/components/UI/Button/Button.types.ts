@@ -7,6 +7,17 @@ export type ButtonSize = 'small' | 'medium' | 'large';
 
 export interface ButtonProps {
   /**
+   * Turns the button into a link (e.g. tel:, mailto: or a map address). Use with target/rel
+   * for links that open a new tab.
+   */
+  href?: string;
+  target?: string;
+  rel?: string;
+
+  /** Accessible name when the visible text isn't enough */
+  'aria-label'?: string;
+
+  /**
    * Button content
    */
   children: ReactNode;

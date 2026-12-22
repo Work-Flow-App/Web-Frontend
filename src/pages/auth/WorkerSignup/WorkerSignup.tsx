@@ -27,6 +27,7 @@ import { RLForm } from '../Login/styles';
 import * as styles from '../Login/styles';
 import { WorkerSignupSchema } from './WorkerSignupSchema';
 import type { WorkerSignupFormData } from './IWorkerSignup';
+import { trackEvent } from '../../../utils/analytics';
 
 export const WorkerSignup: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -115,6 +116,7 @@ export const WorkerSignup: React.FC = () => {
       },
       {
         onSuccess: (response) => {
+          trackEvent('sign_up', { method: 'password', role: 'worker' });
           setSnackbar({
             open: true,
             message: `Account created successfully! Welcome to ${response.data.companyName || 'your company'}. Redirecting to login...`,

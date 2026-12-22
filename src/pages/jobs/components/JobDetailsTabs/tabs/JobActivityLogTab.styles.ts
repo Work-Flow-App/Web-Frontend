@@ -250,7 +250,7 @@ export const HeaderSubtitle = styled(Typography)(({ theme }) => ({
 }));
 
 export const PillToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
-  backgroundColor: '#F3F4F6',
+  backgroundColor: theme.palette.colors.grey_100,
   borderRadius: rem(9999),
   padding: rem(2.5),
   border: 'none',
@@ -266,7 +266,7 @@ export const PillToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
     transition: 'all 0.2s ease',
     '&.Mui-selected': {
       backgroundColor: theme.palette.primary.main,
-      color: floowColors.white,
+      color: theme.palette.primary.contrastText,
       fontWeight: Bold._600,
       boxShadow: `0 ${rem(2)} ${rem(6)} rgba(59, 130, 246, 0.35)`,
     },
@@ -294,7 +294,7 @@ export const TimelineCard = styled(Box)(({ theme }) => ({
   boxShadow: `0 ${rem(1)} ${rem(4)} rgba(0, 0, 0, 0.04)`,
 }));
 
-export const TimelineScrollWrapper = styled(Box)(() => ({
+export const TimelineScrollWrapper = styled(Box)(({ theme }) => ({
   width: '100%',
   overflowX: 'auto',
   position: 'relative',
@@ -306,7 +306,7 @@ export const TimelineScrollWrapper = styled(Box)(() => ({
     borderRadius: rem(3),
   },
   '&::-webkit-scrollbar-track': {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: theme.palette.colors.grey_100,
   },
 }));
 
@@ -320,7 +320,7 @@ export const TimelineInnerTable = styled(Box)(() => ({
 // ─── Table Header Row ─────────────────────────────────────────────────────────
 export const TableHeaderRow = styled(Box)(({ theme }) => ({
   display: 'flex',
-  backgroundColor: '#F9FAFB',
+  backgroundColor: theme.palette.colors.grey_100,
   borderBottom: `${rem(1)} solid ${theme.palette.colors.grey_200}`,
   position: 'relative',
 }));
@@ -340,7 +340,7 @@ export const StepColumnHeader = styled(Box)(({ theme }) => ({
   letterSpacing: '0.06em',
   position: 'sticky',
   left: 0,
-  backgroundColor: '#F9FAFB',
+  backgroundColor: theme.palette.colors.grey_100,
   zIndex: 30,
   boxShadow: `${rem(2)} 0 ${rem(6)} rgba(0,0,0,0.04)`,
   '@media (max-width: 600px)': {
@@ -498,7 +498,7 @@ export const TableRow = styled(Box)(({ theme }) => ({
   transition: 'background-color 0.15s ease',
   backgroundColor: floowColors.white,
   '&:hover': {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: theme.palette.colors.grey_100,
   },
   '&:last-child': {
     borderBottom: 'none',
@@ -828,13 +828,13 @@ export const StepPopoverTopRow = styled(Box)(() => ({
   gap: rem(8),
 }));
 
-export const StepPopoverNumberBadge = styled(Box)(() => ({
+export const StepPopoverNumberBadge = styled(Box)(({ theme }) => ({
   fontSize: rem(11),
   fontWeight: Bold._700,
   padding: `${rem(2)} ${rem(7)}`,
   borderRadius: rem(6),
-  backgroundColor: '#F3F4F6',
-  color: '#374151',
+  backgroundColor: theme.palette.colors.grey_100,
+  color: theme.palette.text.primary,
 }));
 
 export const StepPopoverTitle = styled(Typography)(({ theme }) => ({

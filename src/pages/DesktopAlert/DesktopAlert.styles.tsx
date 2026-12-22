@@ -2,6 +2,7 @@ import React from 'react';
 import { styled, keyframes } from '@mui/material/styles';
 import { Box, Typography, ButtonBase } from '@mui/material';
 import { rem } from '../../components/UI/Typography/utility';
+import { floowColors } from '../../theme/colors';
 
 const fadeIn = keyframes`
   from {
@@ -184,7 +185,7 @@ export const IllustrationGraphic: React.FC = () => (
       />
       <polygon
         points="108,136 147,122 170,128 126,144"
-        fill="#A3E635"
+        fill={floowColors.brand.lime}
         stroke="#000000"
         strokeWidth="2.8"
         strokeLinejoin="round"

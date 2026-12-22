@@ -26,6 +26,8 @@ import { buildFieldDefaultValues, buildFieldValueDtos, getMissingRequiredFieldLa
 import { FormFieldRow } from './components/FormFieldRow';
 import { floowColors } from '../../theme/colors';
 import * as S from './FormSubmissionDetailPage.styles';
+import { NotFoundState } from '../../components/UI/NotFoundState';
+
 
 const FINAL_STATUSES = ['SUBMITTED', 'COMPLETED'];
 
@@ -71,7 +73,6 @@ export const FormSubmissionDetailPage: React.FC = () => {
       const response = await formService.getAllSubmissions();
       const found = (Array.isArray(response.data) ? response.data : []).find((s) => String(s.id) === submissionId);
       if (!found) {
-        showError('Submission not found');
         return;
       }
       setSubmission(found);
@@ -206,7 +207,16 @@ export const FormSubmissionDetailPage: React.FC = () => {
   );
 
   if (loading) return <Loader />;
-  if (!submission) return <Typography>Submission not found</Typography>;
+  if (!submission)
+    return (
+      <NotFoundState
+        icon={<DescriptionOutlinedIcon />}
+        title="This form submission doesn't exist"
+        message="It may have been deleted, or the link you followed is wrong."
+        documentTitle="Submission not found"
+        primaryAction={{ label: 'Back to forms', onClick: () => navigate('/company/forms') }}
+      />
+    );
 
   return (
     <PageWrapper

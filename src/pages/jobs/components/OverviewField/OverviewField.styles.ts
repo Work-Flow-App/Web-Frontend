@@ -6,12 +6,21 @@ export const OverviewContainer = styled(Box)(({ theme }) => ({
   flexWrap: 'wrap',
   gap: theme.spacing(2),
   marginBottom: theme.spacing(3),
+  // Phones: compact two-column grid instead of five full-width cards
+  [theme.breakpoints.down('sm')]: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    gap: theme.spacing(1.25),
+    marginBottom: theme.spacing(2),
+    '&& > :first-of-type': { gridColumn: '1 / -1' },
+    '&& > *': { minWidth: 0, minHeight: 0, flex: 'none' },
+  },
 }));
 
 export const OverviewCard = styled(Box)(({ theme }) => ({
   flex: '1 1 11.25rem',
   minWidth: '11.25rem',
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.palette.background.paper,
   border: `1px solid ${theme.palette.divider}`,
   borderRadius: '0.75rem',
   padding: theme.spacing(1, 2),

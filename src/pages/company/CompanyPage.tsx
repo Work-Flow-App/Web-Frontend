@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from '../../contexts/SnackbarContext';
 import {
-  HeaderBanner,
+  DashboardHeader,
   MetricsRow,
+  NeedsAttentionWidget,
+  JobsTableWidget,
   LiveJobLocationsWidget,
   RecentActivityWidget,
   RecentWorkflowActivity,
@@ -16,6 +18,7 @@ import {
 } from './components/Dashboard';
 import { JobEventsSection } from './components/JobEventsSection';
 import type { WidgetId, InProgressJobData, ActivityLog, QuickActionId } from './components/Dashboard/types';
+import type { AttentionItem } from './components/Dashboard';
 import * as S from './CompanyPage.styles';
 import { queries } from '../../services/queries';
 import {
@@ -168,6 +171,32 @@ export const CompanyPage: React.FC = () => {
     }));
   };
 
+  // "Needs attention": built only from figures the dashboard already loads.
+  const getAttentionItems = (): AttentionItem[] => {
+    const items: AttentionItem[] = [];
+    const newJobs = jobStats?.newJobs ?? 0;
+    const completed = jobStats?.completed ?? 0;
+    if (newJobs > 0) {
+      items.push({
+        id: 'new',
+        title: `${newJobs} new job${newJobs === 1 ? '' : 's'} not started`,
+        detail: 'Assign a worker so the work can begin',
+        color: '#EA580C',
+        onClick: () => navigate('/company/jobs?status=NEW'),
+      });
+    }
+    if (completed > 0) {
+      items.push({
+        id: 'completed',
+        title: `${completed} job${completed === 1 ? '' : 's'} completed`,
+        detail: 'Review the finished work',
+        color: '#94A3B8',
+        onClick: () => navigate('/company/jobs?tab=completed'),
+      });
+    }
+    return items;
+  };
+
   // Trigger Action Redirect Navigation
   const handleNewJobClick = () => {
     navigate('/company/jobs?openAddModal=true');
@@ -247,10 +276,9 @@ export const CompanyPage: React.FC = () => {
 
   return (
     <S.PageContainer>
-      {/* 1. Header Banner */}
-      <HeaderBanner
+      {/* 1. Header: the company's own logo and name, plus page actions */}
+      <DashboardHeader
         companyName={profile?.name}
-        tagline={profile?.tagline || profile?.description}
         logoUrl={profile?.logoUrl}
         loading={loadingProfile}
         onCustomizeClick={() => setCustomizerOpen(true)}
@@ -261,9 +289,6 @@ export const CompanyPage: React.FC = () => {
       {/* 2. Top Row Metrics Cards */}
       <MetricsRow
         newJobsCount={jobStats?.newJobs}
-        inProgressCount={jobStats?.inProgress}
-        completedCount={jobStats?.completed}
-        archivedCount={jobStats?.archived}
         totalJobsCount={jobStats?.total}
         loading={loadingJobStats}
         onCardClick={handleMetricCardClick}
@@ -273,7 +298,27 @@ export const CompanyPage: React.FC = () => {
         loadingFinancial={loadingFinancial}
       />
 
-      {/* 3. Customizable Widget Grid Matrix */}
+      {/* 3. Jobs by status + what needs attention */}
+      <S.DashboardGrid sx={{ mb: 3 }}>
+        <S.GridItem lgSpan={8} mdSpan={12} smSpan={12}>
+          <JobsTableWidget
+            counts={{
+              NEW: jobStats?.newJobs,
+              IN_PROGRESS: jobStats?.inProgress,
+              COMPLETED: jobStats?.completed,
+              ARCHIVED: jobStats?.archived,
+            }}
+            onJobClick={handleJobClickOverview}
+            onViewAll={handleViewJobs}
+            onViewArchived={() => navigate('/company/jobs?tab=archived')}
+          />
+        </S.GridItem>
+        <S.GridItem lgSpan={4} mdSpan={12} smSpan={12}>
+          <NeedsAttentionWidget items={getAttentionItems()} loading={loadingJobStats} error={jobStatsQuery.isError} />
+        </S.GridItem>
+      </S.DashboardGrid>
+
+      {/* 4. Customizable Widget Grid Matrix */}
       <S.DashboardGrid>
         {isVisible('workflow_events') && (
           <S.GridItem lgSpan={12} mdSpan={12} smSpan={12}>

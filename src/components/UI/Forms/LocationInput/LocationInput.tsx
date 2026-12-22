@@ -147,7 +147,7 @@ export const LocationInput: React.FC<LocationInputProps> = ({
               aria-label="Use my current location"
               sx={{
                 bgcolor: 'primary.main',
-                color: 'white',
+                color: 'primary.contrastText',
                 flexShrink: 0,
                 '&:hover': {
                   bgcolor: 'primary.dark',

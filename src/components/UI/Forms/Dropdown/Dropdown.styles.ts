@@ -91,12 +91,12 @@ export const MuiAutocomplete = styled(Autocomplete, {
       transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease',
 
       '&:hover': {
-        background: floowColors.grey[100],
+        background: theme.palette.colors.grey_100,
         borderColor: palette.primary?.light || floowColors.form.input.borderHover,
       },
 
       '&.Mui-focused': {
-        background: floowColors.white,
+        background: theme.palette.background.paper,
         borderColor: palette.primary?.main || floowColors.form.input.borderFocus,
         boxShadow: `0 0 0 ${rem(2)} ${palette.primary?.main || floowColors.form.input.borderFocus}20`,
         position: 'relative',
@@ -140,7 +140,7 @@ export const MuiAutocomplete = styled(Autocomplete, {
     },
 
     '&.hasValue .MuiInputBase-root': {
-      background: floowColors.white,
+      background: theme.palette.background.paper,
     },
 
     // Icon styles
@@ -148,12 +148,12 @@ export const MuiAutocomplete = styled(Autocomplete, {
       right: rem(10),
 
       '& .MuiAutocomplete-popupIndicator': {
-        color: palette.text?.secondary || floowColors.grey[600],
+        color: palette.text?.secondary || theme.palette.colors.grey_600,
         padding: rem(4),
       },
 
       '& .MuiAutocomplete-clearIndicator': {
-        color: palette.text?.secondary || floowColors.grey[600],
+        color: palette.text?.secondary || theme.palette.colors.grey_600,
         padding: rem(4),
       },
     },
@@ -180,7 +180,7 @@ export const CustomPopper = styled(Popper)(({ theme }) => {
       marginTop: rem(4),
       borderRadius: rem(6),
       boxShadow: `0px 4px 20px ${floowColors.shadow.xl}`,
-      border: `${rem(1)} solid ${floowColors.grey[100]}`,
+      border: `${rem(1)} solid ${theme.palette.colors.grey_100}`,
       minWidth: rem(180),
     },
 
@@ -199,11 +199,11 @@ export const CustomPopper = styled(Popper)(({ theme }) => {
       },
 
       '&::-webkit-scrollbar-thumb': {
-        background: floowColors.grey[500],
+        background: theme.palette.colors.grey_500,
         borderRadius: rem(10),
 
         '&:hover': {
-          background: floowColors.grey[600],
+          background: theme.palette.colors.grey_600,
         },
       },
     },
@@ -238,7 +238,7 @@ export const CustomPopper = styled(Popper)(({ theme }) => {
     '& .MuiAutocomplete-noOptions': {
       padding: `${rem(10)} ${rem(14)}`,
       fontSize: rem(13),
-      color: palette.text?.secondary || floowColors.grey[600],
+      color: palette.text?.secondary || theme.palette.colors.grey_600,
     },
   };
 });
@@ -255,7 +255,7 @@ export const MuiListItemContent = styled(Box)({
 export const NoDataText = styled(Box)(({ theme }) => ({
   padding: `${rem(12)} ${rem(20)}`,
   fontSize: rem(14),
-  color: theme.palette.text?.secondary || floowColors.grey[600],
+  color: theme.palette.text?.secondary || theme.palette.colors.grey_600,
   textAlign: 'center',
 }));
 
@@ -266,7 +266,7 @@ export const AddNewButtonWrapper = styled(Box)(({ theme }) => ({
   color: theme.palette.primary?.main || floowColors.blue.dark,
   cursor: 'pointer',
   textAlign: 'center',
-  borderTop: `${rem(1)} solid ${floowColors.grey[100]}`,
+  borderTop: `${rem(1)} solid ${theme.palette.colors.grey_100}`,
   marginTop: rem(4),
   transition: 'all 0.15s ease-in-out',
 

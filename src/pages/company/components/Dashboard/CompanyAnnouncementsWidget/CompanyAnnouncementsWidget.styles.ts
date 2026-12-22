@@ -78,7 +78,7 @@ export const AnnouncementItem = styled(Box)(({ theme }) => ({
   transition: 'all 0.15s ease',
   '&:hover': {
     borderColor: theme.palette.grey[300],
-    backgroundColor: '#fff',
+    backgroundColor: theme.palette.background.paper,
     boxShadow: '0 4px 10px rgba(0,0,0,0.04)',
   },
 }));

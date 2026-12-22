@@ -1,4 +1,4 @@
-import { Box, Typography, Chip, MenuItem, ToggleButtonGroup, ToggleButton, styled } from '@mui/material';
+import { Box, Typography, Chip, MenuItem, ToggleButtonGroup, ToggleButton, styled, alpha } from '@mui/material';
 import { rem, Bold } from '../../components/UI/Typography/utility';
 import { floowColors } from '../../theme/colors';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
@@ -392,24 +392,96 @@ export const DetailValue = styled('span')(({ theme }) => ({
 }));
 
 // Tabs Styles
+export const TabsViewport = styled(Box)(({ theme }) => ({
+  position: 'relative',
+  width: 'fit-content',
+  maxWidth: '100%',
+  marginBottom: rem(28),
+  '& > :first-of-type': { marginBottom: 0, maxWidth: '100%' },
+  [theme.breakpoints.down('sm')]: { marginBottom: rem(16) },
+}));
+
+export const TabPicker = styled('button')(({ theme }) => {
+  const dark = theme.palette.mode === 'dark';
+  return {
+    display: 'flex',
+    alignItems: 'center',
+    gap: rem(10),
+    width: '100%',
+    marginBottom: rem(16),
+    padding: `${rem(12)} ${rem(14)} ${rem(12)} ${rem(16)}`,
+    border: 'none',
+    borderRadius: rem(14),
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+    textAlign: 'left',
+    backgroundColor: dark ? floowColors.brand.lime : floowColors.brand.ink,
+    color: dark ? floowColors.brand.ink : '#FFFFFF',
+    boxShadow: dark ? '0 4px 14px -4px rgba(163,230,53,0.5)' : '0 4px 14px -4px rgba(22,24,27,0.5)',
+    '& .text': { flex: 1, display: 'flex', flexDirection: 'column', gap: rem(2) },
+    '& .hint': { fontSize: rem(11), fontWeight: Bold._500, opacity: 0.7 },
+    '& .label': { fontSize: rem(17), fontWeight: Bold._700, lineHeight: 1.2 },
+    '& .chevron': {
+      display: 'grid',
+      placeItems: 'center',
+      width: rem(34),
+      height: rem(34),
+      borderRadius: '50%',
+      backgroundColor: dark ? floowColors.brand.ink : floowColors.brand.lime,
+      color: dark ? floowColors.brand.lime : floowColors.brand.ink,
+      animation: 'tabPickerNudge 1.2s ease-in-out 0.6s 2',
+    },
+    '& .chevron svg': { fontSize: rem(22) },
+    '@keyframes tabPickerNudge': {
+      '0%, 100%': { transform: 'translateY(0)' },
+      '40%': { transform: 'translateY(4px)' },
+    },
+    '@media (prefers-reduced-motion: reduce)': { '& .chevron': { animation: 'none' } },
+    '&:focus-visible': { outline: `2px solid ${dark ? floowColors.brand.lime : floowColors.brand.ink}`, outlineOffset: 2 },
+  };
+});
+
+export const TabsScrollArrow = styled('button', {
+  shouldForwardProp: (p) => p !== 'side',
+})<{ side: 'left' | 'right' }>(({ theme, side }) => {
+  const dark = theme.palette.mode === 'dark';
+  return {
+    position: 'absolute',
+    top: '50%',
+    [side]: rem(2),
+    transform: 'translateY(-50%)',
+    zIndex: 1,
+    width: rem(30),
+    height: rem(30),
+    display: 'grid',
+    placeItems: 'center',
+    padding: 0,
+    border: `1px solid ${alpha(theme.palette.text.primary, 0.12)}`,
+    borderRadius: '50%',
+    cursor: 'pointer',
+    color: theme.palette.text.primary,
+    backgroundColor: theme.palette.background.paper,
+    boxShadow: dark ? '0 2px 10px rgba(0,0,0,0.5)' : '0 2px 10px rgba(22,24,27,0.18)',
+    '&:focus-visible': { outline: `2px solid ${dark ? floowColors.brand.lime : floowColors.brand.ink}`, outlineOffset: 2 },
+    '& svg': { fontSize: rem(20) },
+  };
+});
+
 export const TabsContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
-  gap: rem(16),
-  marginBottom: rem(32),
-  borderBottom: `1px solid ${theme.palette.colors.grey_200}`,
-  paddingBottom: 0,
-  flexWrap: 'wrap',
-  margin: `0 -${theme.spacing(2.5)} ${rem(32)} -${theme.spacing(2.5)}`,
-  paddingLeft: theme.spacing(2.5),
-  paddingRight: theme.spacing(2.5),
+  alignItems: 'center',
+  gap: rem(2),
+  width: 'fit-content',
+  maxWidth: '100%',
+  padding: rem(4),
+  marginBottom: rem(28),
+  borderRadius: rem(14),
+  backgroundColor: alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.05),
+  overflowX: 'auto',
+  scrollbarWidth: 'none',
+  '&::-webkit-scrollbar': { display: 'none' },
   [theme.breakpoints.down('sm')]: {
-    flexWrap: 'wrap',
-    gap: rem(8),
-    rowGap: rem(12),
     marginBottom: rem(16),
-    margin: `0 -${theme.spacing(2)} ${rem(16)} -${theme.spacing(2)}`,
-    paddingLeft: theme.spacing(2),
-    paddingRight: theme.spacing(2),
   },
 }));
 
@@ -419,31 +491,38 @@ interface TabButtonProps {
 
 export const TabButton = styled('button', {
   shouldForwardProp: (prop) => prop !== 'active',
-})<TabButtonProps>(({ active = false }) => ({
-  background: 'none',
-  border: 'none',
-  padding: `${rem(12)} ${rem(4)}`,
-  fontSize: rem(15),
-  fontWeight: active ? Bold._700 : Bold._500,
-  color: active ? floowColors.tab.active : floowColors.tab.inactive,
-  cursor: 'pointer',
-  position: 'relative',
-  transition: 'all 0.2s ease',
-  whiteSpace: 'nowrap',
-  '&::after': {
-    content: '""',
-    position: 'absolute',
-    bottom: '-1px',
-    left: 0,
-    right: 0,
-    height: rem(2),
-    backgroundColor: active ? floowColors.tab.active : 'transparent',
-    transition: 'background-color 0.2s ease',
-  },
-  '&:hover': {
-    color: active ? floowColors.tab.active : floowColors.grey[700],
-  },
-}));
+})<TabButtonProps>(({ theme, active = false }) => {
+  const dark = theme.palette.mode === 'dark';
+  return {
+    flexShrink: 0,
+    border: 'none',
+    padding: `${rem(8)} ${rem(16)}`,
+    borderRadius: rem(10),
+    fontFamily: 'inherit',
+    fontSize: rem(14),
+    fontWeight: active ? Bold._700 : Bold._500,
+    letterSpacing: '-0.1px',
+    whiteSpace: 'nowrap',
+    cursor: 'pointer',
+    backgroundColor: active ? (dark ? floowColors.brand.lime : floowColors.brand.ink) : 'transparent',
+    color: active ? (dark ? floowColors.brand.ink : '#FFFFFF') : theme.palette.text.secondary,
+    boxShadow: active ? (dark ? '0 2px 10px -2px rgba(163,230,53,0.45)' : '0 2px 8px -2px rgba(22,24,27,0.45)') : 'none',
+    transition: 'background-color .2s ease, color .2s ease, box-shadow .2s ease',
+    '&:hover': {
+      color: active ? (dark ? floowColors.brand.ink : '#FFFFFF') : theme.palette.text.primary,
+      backgroundColor: active
+        ? dark
+          ? floowColors.brand.lime
+          : floowColors.brand.ink
+        : alpha(theme.palette.text.primary, dark ? 0.1 : 0.06),
+    },
+    '&:focus-visible': {
+      outline: `2px solid ${dark ? floowColors.brand.lime : floowColors.brand.ink}`,
+      outlineOffset: 2,
+    },
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  };
+});
 
 export const TabContent = styled(Box)(() => ({
   paddingTop: rem(8),
@@ -535,7 +614,9 @@ export const BreadcrumbCurrent = styled('span')(({ theme}) => ({
 }));
 
 // New Job Details Layout Styles
-export const JobDetailsLayout = styled(Box)<{ fullWidth?: boolean }>(({ theme, fullWidth }) => ({
+export const JobDetailsLayout = styled(Box, {
+  shouldForwardProp: (prop) => prop !== 'fullWidth',
+})<{ fullWidth?: boolean }>(({ theme, fullWidth }) => ({
   display: 'grid',
   gridTemplateColumns: fullWidth ? '1fr' : 'calc(60% - 12px) calc(40% - 12px)',
   gap: theme.spacing(3),
@@ -1113,7 +1194,7 @@ export const AttachmentTileActions = styled(Box)(({ theme }) => ({
   '& button': {
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.15)',
-    '&:hover': { backgroundColor: '#fff' },
+    '&:hover': { backgroundColor: theme.palette.background.paper },
   },
 }));
 

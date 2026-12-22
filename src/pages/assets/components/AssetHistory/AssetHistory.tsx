@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useCurrency } from '../../../../contexts/CurrencyContext';
 import { useFileViewer } from '../../../../components/UI/FileViewer';
 import { FilePreview } from '../../../../components/UI/FilePreview';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -15,6 +16,8 @@ import { Loader } from '../../../../components/UI';
 import { assetHistoryColumns, type AssetHistoryRow } from './DataColumn';
 import { AssetArchiveTab } from './AssetArchiveTab';
 import * as S from './AssetHistory.styles';
+import { NotFoundState } from '../../../../components/UI/NotFoundState';
+import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
 
 const NO_ATTACHMENTS: AssetAttachmentDto[] = [];
 
@@ -169,9 +172,10 @@ export const AssetHistory: React.FC = () => {
     return new Date(dateString).toLocaleDateString();
   };
 
+  const { formatCurrency: formatCompanyCurrency } = useCurrency();
   const formatCurrency = (amount?: number) => {
     if (amount === undefined || amount === null) return '-';
-    return `$${amount.toFixed(2)}`;
+    return formatCompanyCurrency(amount);
   };
 
   const handleBackToAssets = () => {
@@ -185,9 +189,13 @@ export const AssetHistory: React.FC = () => {
   if (!asset) {
     return (
       <PageWrapper title="" description="">
-        <S.LoaderContainer>
-          <S.NotFoundText>Asset not found</S.NotFoundText>
-        </S.LoaderContainer>
+        <NotFoundState
+          icon={<BuildOutlinedIcon />}
+          title="This equipment doesn't exist"
+          message="It may have been deleted, or the link you followed is wrong."
+          documentTitle="Equipment not found"
+          primaryAction={{ label: 'Back to equipment', onClick: () => navigate('/company/assets') }}
+        />
       </PageWrapper>
     );
   }

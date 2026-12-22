@@ -450,7 +450,7 @@ export const UserAvatar = styled(Box)(({ theme }) => ({
   height: rem(20),
   borderRadius: '50%',
   backgroundColor: theme.palette.primary.main,
-  color: floowColors.white,
+  color: theme.palette.primary.contrastText,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

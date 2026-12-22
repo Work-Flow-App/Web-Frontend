@@ -3,6 +3,7 @@ import { companyService } from '../services/api';
 
 interface CurrencyContextValue {
   currencyCode: string;
+  currencySymbol: string;
   formatCurrency: (val?: number | null) => string;
   refreshCurrency: () => void;
 }
@@ -11,6 +12,7 @@ const DEFAULT_CURRENCY = 'GBP';
 
 const CurrencyContext = createContext<CurrencyContextValue>({
   currencyCode: DEFAULT_CURRENCY,
+  currencySymbol: '£',
   formatCurrency: (val) => (val != null ? `£${val.toFixed(2)}` : '—'),
   refreshCurrency: () => {},
 });
@@ -52,8 +54,21 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     [currencyCode]
   );
 
+  // The symbol for the company currency, e.g. £, $ or €
+  const currencySymbol = (() => {
+    try {
+      return (
+        new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode })
+          .formatToParts(0)
+          .find((part) => part.type === 'currency')?.value ?? currencyCode
+      );
+    } catch {
+      return currencyCode;
+    }
+  })();
+
   return (
-    <CurrencyContext.Provider value={{ currencyCode, formatCurrency, refreshCurrency: fetchCurrency }}>
+    <CurrencyContext.Provider value={{ currencyCode, currencySymbol, formatCurrency, refreshCurrency: fetchCurrency }}>
       {children}
     </CurrencyContext.Provider>
   );

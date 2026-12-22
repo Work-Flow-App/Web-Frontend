@@ -19,12 +19,13 @@ import { isPhoneField } from '../../../../../utils/customPhoneField';
 
 interface Step4Props {
   wizardData: WizardData;
+  onStepComplete?: (data: Partial<WizardData>) => void;
   onSuccess?: () => void;
   jobId?: number;
   originalAssetIds?: number[];
 }
 
-export const Step4CustomFields: React.FC<Step4Props> = ({ wizardData, onSuccess, jobId, originalAssetIds = [] }) => {
+export const Step4CustomFields: React.FC<Step4Props> = ({ wizardData, onStepComplete, onSuccess, jobId, originalAssetIds = [] }) => {
   const {
     updateModalTitle,
     updateGlobalModalInnerConfig,
@@ -43,7 +44,21 @@ export const Step4CustomFields: React.FC<Step4Props> = ({ wizardData, onSuccess,
     mode: 'onChange',
   });
 
-  const { handleSubmit, setError, reset, formState: { errors } } = methods;
+  const { handleSubmit, setError, reset, watch, formState: { errors } } = methods;
+
+  // Keep the latest form values so they survive going back to an earlier step.
+  const latestValuesRef = useRef<Record<string, unknown> | null>(null);
+  const onStepCompleteRef = useRef(onStepComplete);
+  onStepCompleteRef.current = onStepComplete;
+  useEffect(() => {
+    const sub = watch((values) => {
+      latestValuesRef.current = { ...values };
+    });
+    return () => {
+      sub.unsubscribe();
+      if (latestValuesRef.current) onStepCompleteRef.current?.({ draftFormValues: latestValuesRef.current });
+    };
+  }, [watch]);
 
   useEffect(() => {
     const fetchFields = async () => {
@@ -66,7 +81,13 @@ export const Step4CustomFields: React.FC<Step4Props> = ({ wizardData, onSuccess,
 
   // Pre-fill form when editing an existing job
   useEffect(() => {
-    if (!jobId || !wizardData.fieldValues || templateFields.length === 0) return;
+    if (templateFields.length === 0) return;
+    // Values typed earlier in this wizard win over the saved ones.
+    if (wizardData.draftFormValues) {
+      reset(wizardData.draftFormValues as Record<string, unknown>);
+      return;
+    }
+    if (!jobId || !wizardData.fieldValues) return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const values: Record<string, any> = {};
     templateFields.forEach((field) => {
@@ -88,7 +109,7 @@ export const Step4CustomFields: React.FC<Step4Props> = ({ wizardData, onSuccess,
       }
     });
     reset(values);
-  }, [jobId, templateFields, wizardData.fieldValues, reset]);
+  }, [jobId, templateFields, wizardData.fieldValues, wizardData.draftFormValues, reset]);
 
   const dropdownOptionsMap = useMemo(() => {
     const map = new Map<number, Array<{ label: string; value: string }>>();

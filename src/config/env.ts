@@ -80,6 +80,11 @@ export const env = {
   googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID as string,
 
   /**
+   * Google Analytics 4 Measurement ID (G-XXXXXXXXXX). Leave empty to turn analytics off.
+   */
+  gaMeasurementId: (import.meta.env.VITE_GA_MEASUREMENT_ID || '') as string,
+
+  /**
    * Paddle client-side token
    * Sandbox tokens start with test_, production tokens start with live_
    */

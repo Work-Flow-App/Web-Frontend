@@ -141,6 +141,13 @@ export const Step2Client: React.FC<Step2Props> = ({ onStepComplete, initialData 
           update.newClientData = undefined;
         }
 
+        const clientOption = data.clientId as { label: string; value: string } | null | undefined;
+        update.summary = {
+          clientName: update.clientId
+            ? clientOption?.label || undefined
+            : update.newClientData?.name || undefined,
+        };
+
         onStepComplete(update);
         updateActiveScreen(activeScreen + 1);
       })();

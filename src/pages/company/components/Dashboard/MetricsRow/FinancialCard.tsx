@@ -3,40 +3,13 @@ import { MetricCard } from './MetricCard';
 
 interface FinancialCardProps {
   label: string;
-  tooltip?: string;
   value: string;
-  accentColor: string;
-  bgColor?: string;
-  iconColor?: string;
-  icon?: React.ReactNode;
+  description?: string;
   loading?: boolean;
   onClick?: () => void;
 }
 
-export const FinancialCard: React.FC<FinancialCardProps> = ({
-  label,
-  tooltip,
-  value,
-  accentColor,
-  bgColor,
-  iconColor,
-  icon,
-  loading = false,
-  onClick,
-}) => {
-  return (
-    <MetricCard
-      label={label}
-      value={value}
-      tooltip={tooltip}
-      valueColor={accentColor}
-      accentColor={accentColor}
-      bgColor={bgColor || accentColor}
-      iconColor={iconColor || accentColor}
-      icon={icon}
-      loading={loading}
-      onClick={onClick}
-    />
-  );
-};
-
+/** Kept for compatibility; renders the redesigned MetricCard. */
+export const FinancialCard: React.FC<FinancialCardProps> = ({ label, value, description = '', loading = false, onClick }) => (
+  <MetricCard label={label} value={value} description={description} loading={loading} onClick={onClick} />
+);

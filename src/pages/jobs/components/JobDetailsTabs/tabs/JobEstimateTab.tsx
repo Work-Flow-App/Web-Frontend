@@ -1,8 +1,13 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { EstimateSummary } from './EstimateSummary';
+import { EstimateEmptyState } from './EstimateEmptyState';
 import { FileThumbnail } from '../../../../../components/UI/FileThumbnail';
 import {
   CircularProgress,
   Autocomplete,
+  Box,
+  ButtonBase,
+  TextField,
   Menu,
   Tooltip,
   Typography,
@@ -12,6 +17,7 @@ import {
   useTheme,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import type {
   JobResponse,
   EstimateResponse,
@@ -46,6 +52,9 @@ import { CreateInvoiceModal } from './CreateInvoiceModal';
 import { CreateEstimateDocumentModal } from './CreateEstimateDocumentModal';
 import * as S from '../../../JobDetailsPage.styles';
 import * as ES from './JobEstimateTab.styles';
+import { floowColors } from '../../../../../theme/colors';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queries } from '../../../../../services/queries';
 
 
 interface JobEstimateTabProps {
@@ -74,11 +83,19 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const { showError } = useSnackbar();
-  const { formatCurrency: fmt } = useCurrency();
+  const { formatCurrency: fmt, currencySymbol } = useCurrency();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
 
-  const [estimate, setEstimate] = useState<EstimateResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Estimate, invoices and PDFs come from the shared query cache (services/queries.ts)
+  const queryClient = useQueryClient();
+  const estimateQuery = useQuery({ ...queries.estimateByJob(job.id ?? 0), enabled: !!job.id });
+  const estimate: EstimateResponse | null = estimateQuery.data ?? null;
+  const loading = estimateQuery.isLoading;
+  const estimateId = estimate?.id;
+  const invoicesQuery = useQuery({ ...queries.estimateInvoices(estimateId ?? 0), enabled: !!estimateId });
+  const docsQuery = useQuery({ ...queries.estimateDocuments(estimateId ?? 0), enabled: !!estimateId });
+  const invoices: InvoiceResponse[] = useMemo(() => invoicesQuery.data ?? [], [invoicesQuery.data]);
+  const estimateDocs: EstimateDocumentResponse[] = useMemo(() => docsQuery.data ?? [], [docsQuery.data]);
 
   const [showAddRow, setShowAddRow] = useState(false);
   const [availableLineItems, setAvailableLineItems] = useState<LineItemResponse[]>([]);
@@ -86,6 +103,8 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
   const [newItem, setNewItem] = useState(defaultNewItem);
   const [selectedExistingId, setSelectedExistingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  // Blocks a second save while the first is still running (e.g. Enter pressed twice quickly)
+  const savingRef = useRef(false);
 
   const mobileAddCardRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -99,10 +118,8 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
   const [editItem, setEditItem] = useState(defaultNewItem);
   const [editSaving, setEditSaving] = useState(false);
 
-  const [invoices, setInvoices] = useState<InvoiceResponse[]>([]);
   const [expandedInvoiceIds, setExpandedInvoiceIds] = useState<Set<number>>(new Set());
 
-  const [estimateDocs, setEstimateDocs] = useState<EstimateDocumentResponse[]>([]);
   const [expandedDocIds, setExpandedDocIds] = useState<Set<number>>(new Set());
   const [openingDocId, setOpeningDocId] = useState<number | null>(null);
 
@@ -112,46 +129,26 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
 
   // ── Fetching ───────────────────────────────────────────────────
 
-  const fetchInvoices = useCallback(async (estimateId: number) => {
-    try {
-      const res = await estimateService.listInvoicesForEstimate(estimateId);
-      const data = Array.isArray(res.data) ? res.data : [];
-      setInvoices(data.slice().sort((a, b) =>
-        (b.createdAt ? new Date(b.createdAt).getTime() : 0) -
-        (a.createdAt ? new Date(a.createdAt).getTime() : 0)
-      ));
-    } catch { /* non-critical */ }
-  }, []);
+  /** Puts a fresh estimate straight into the cache (e.g. the one a save returned). */
+  const setEstimate = useCallback(
+    (data: EstimateResponse | null | undefined) => {
+      if (job.id && data) queryClient.setQueryData(queries.estimateByJob(job.id).queryKey, data);
+    },
+    [job.id, queryClient]
+  );
 
-  const fetchEstimateDocs = useCallback(async (estimateId: number) => {
-    try {
-      const res = await estimateService.listEstimateDocuments(estimateId);
-      const data = Array.isArray(res.data) ? res.data : [];
-      setEstimateDocs(data.slice().sort((a, b) =>
-        (b.createdAt ? new Date(b.createdAt).getTime() : 0) -
-        (a.createdAt ? new Date(a.createdAt).getTime() : 0)
-      ));
-    } catch { /* non-critical */ }
-  }, []);
-
+  /** Loads the estimate, its invoices and its PDFs again. */
   const fetchEstimate = useCallback(async () => {
     if (!job.id) return;
-    try {
-      setLoading(true);
-      const res = await estimateService.getByJobId(job.id);
-      setEstimate(res.data);
-      if (res.data?.id) {
-        await fetchInvoices(res.data.id);
-        await fetchEstimateDocs(res.data.id);
-      }
-    } catch {
-      showError('Failed to load estimate');
-    } finally {
-      setLoading(false);
-    }
-  }, [job.id, showError, fetchInvoices, fetchEstimateDocs]);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: queries.estimateByJob(job.id).queryKey }),
+      estimateId ? queryClient.invalidateQueries({ queryKey: ['estimates', estimateId] }) : undefined,
+    ]);
+  }, [job.id, estimateId, queryClient]);
 
-  useEffect(() => { fetchEstimate(); }, [fetchEstimate]);
+  useEffect(() => {
+    if (estimateQuery.isError) showError('Failed to load estimate');
+  }, [estimateQuery.isError, showError]);
 
   useEffect(() => {
     if (showAddRow && isMobile) {
@@ -378,9 +375,10 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
   };
 
   const handleSave = async () => {
-    if (!estimate?.id) return;
+    if (!estimate?.id || savingRef.current) return;
     if (!newItem.productCode.trim()) { showError('Product code is required'); return; }
     if (!selectedExistingId && !newItem.productDescription.trim()) { showError('Description is required'); return; }
+    savingRef.current = true;
     setSaving(true);
     try {
       if (selectedExistingId) {
@@ -423,6 +421,7 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
     } catch {
       showError('Failed to add line item');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -491,6 +490,296 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
     return isNaN(rate) ? 0 : calcNet * (rate / 100);
   })();
   const calcTotal = calcNet + calcVat;
+
+  const renderAddForm = () => {
+    const dark = theme.palette.mode === 'dark';
+    const ink = dark ? floowColors.brand.lime : floowColors.brand.ink;
+    const ring = '0 0 0 4px rgba(163,230,53,0.35)';
+    const fieldSx = {
+      '& .MuiOutlinedInput-root': {
+        minHeight: 52,
+        borderRadius: '14px',
+        fontSize: 16,
+        fontWeight: 600,
+        backgroundColor: 'background.paper',
+        transition: 'box-shadow .15s ease',
+        '& fieldset': { borderWidth: '1.5px', borderColor: 'divider' },
+        '&:hover fieldset': { borderColor: 'text.disabled' },
+        '&.Mui-focused fieldset': { borderColor: ink, borderWidth: '1.5px' },
+        '&.Mui-focused': { boxShadow: ring },
+        '& input::placeholder': { fontWeight: 500, opacity: 0.55 },
+      },
+    } as const;
+    const labelSx = { display: 'block', fontSize: 12, fontWeight: 700, color: 'text.secondary', mb: 0.875 } as const;
+    const vatNow = newItem.vatRate;
+    // Quick-pick VAT rates come from this company's own items, so they fit any country.
+    const rateCounts = new Map<string, number>([['0', 0]]);
+    [...lineItems, ...availableLineItems].forEach((li) => {
+      if (li.vatRate === undefined || li.vatRate === null) return;
+      const key = String(li.vatRate);
+      rateCounts.set(key, (rateCounts.get(key) ?? 0) + 1);
+    });
+    const vatChips = [...rateCounts.entries()]
+      .sort((a, b) => (a[0] === '0' ? -1 : b[0] === '0' ? 1 : b[1] - a[1]))
+      .slice(0, 4)
+      .map(([rate]) => rate)
+      .sort((a, b) => parseFloat(a) - parseFloat(b));
+    const qtyNum = parseInt(newItem.quantity) || 1;
+    const canAdd = newItem.productCode.trim() !== '' && (selectedExistingId !== null || newItem.productDescription.trim() !== '');
+
+    return (
+      <Box
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key === 'Escape') handleCloseAddRow();
+          // Enter in any single-line box adds the item, unless a suggestion list used it
+          const target = e.target as HTMLElement;
+          if (e.key === 'Enter' && !e.defaultPrevented && target.tagName === 'INPUT' && canAdd && !saving) {
+            e.preventDefault();
+            handleSave();
+          }
+        }}
+        sx={{
+          m: { xs: 1.5, sm: 2 },
+          p: { xs: 2, sm: 3 },
+          borderRadius: '22px',
+          border: '1px solid',
+          borderColor: 'divider',
+          backgroundColor: 'background.paper',
+          boxShadow: dark ? '0 12px 32px -12px rgba(0,0,0,0.6)' : '0 1px 2px rgba(22,24,27,0.04), 0 12px 32px -12px rgba(22,24,27,0.18)',
+          '@keyframes estFormRise': { from: { opacity: 0, transform: 'translateY(8px)' }, to: { opacity: 1, transform: 'none' } },
+          animation: 'estFormRise .35s ease both',
+          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, mb: 2.75 }}>
+          <Box
+            sx={{
+              width: 44,
+              height: 44,
+              borderRadius: '14px',
+              display: 'grid',
+              placeItems: 'center',
+              flexShrink: 0,
+              backgroundColor: dark ? floowColors.brand.lime : floowColors.brand.ink,
+              color: dark ? floowColors.brand.ink : floowColors.brand.lime,
+            }}
+          >
+            <AddIcon />
+          </Box>
+          <Box>
+            <Box sx={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.01em' }}>New line item</Box>
+            <Box sx={{ fontSize: 13, color: 'text.secondary' }}>Pick from your price list, or type a new item.</Box>
+          </Box>
+        </Box>
+
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(6, minmax(0, 1fr))' } }}>
+          <Box sx={{ gridColumn: { sm: 'span 2' } }}>
+            <Box component="label" sx={labelSx}>Product code</Box>
+            <Autocomplete
+              freeSolo
+              options={availableLineItems}
+              loading={pickerLoading}
+              getOptionLabel={(opt) => (typeof opt === 'string' ? opt : opt.productCode || '')}
+              filterOptions={(opts, state) => {
+                const q = state.inputValue.toLowerCase().trim();
+                return q
+                  ? opts.filter((o) => `${o.productCode} ${o.productDescription}`.toLowerCase().includes(q)).slice(0, 8)
+                  : opts.slice(0, 8);
+              }}
+              inputValue={newItem.productCode}
+              onInputChange={(_, value, reason) => {
+                setNewItem((prev) => ({ ...prev, productCode: value }));
+                if (reason === 'input') setSelectedExistingId(null);
+              }}
+              onChange={(_, value) => {
+                if (value && typeof value !== 'string') {
+                  setNewItem({
+                    productCode: value.productCode || '',
+                    productDescription: value.productDescription || '',
+                    unitPrice: String(value.unitPrice ?? ''),
+                    quantity: String(value.quantity ?? '1'),
+                    vatRate: String(value.vatRate ?? '0'),
+                  });
+                  setSelectedExistingId(value.id ?? null);
+                }
+              }}
+              slotProps={{ paper: { sx: { borderRadius: '16px', mt: 1, boxShadow: '0 18px 40px -12px rgba(22,24,27,0.35)' } } }}
+              renderOption={(props, opt) => {
+                const { key, ...rest } = props as React.HTMLAttributes<HTMLLIElement> & { key: string };
+                return (
+                  <Box component="li" key={key} {...rest} sx={{ display: 'flex', gap: 1.5, minHeight: 52, borderRadius: '12px', mx: 0.5 }}>
+                    <Box sx={{ fontSize: 12, fontWeight: 800, px: 1, py: 0.25, borderRadius: '8px', backgroundColor: dark ? floowColors.brand.lime : floowColors.brand.ink, color: dark ? floowColors.brand.ink : floowColors.brand.lime }}>
+                      {opt.productCode}
+                    </Box>
+                    <Box sx={{ flex: 1, fontSize: 13, fontWeight: 600 }}>{opt.productDescription}</Box>
+                    <Box sx={{ fontSize: 13, color: 'text.secondary', fontWeight: 700 }}>{fmt(opt.unitPrice)}</Box>
+                  </Box>
+                );
+              }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  autoFocus
+                  placeholder="Search price list"
+                  sx={fieldSx}
+                  InputProps={{
+                    ...params.InputProps,
+                    startAdornment: <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', mr: 0.5 }} />,
+                    endAdornment: (
+                      <>
+                        {pickerLoading && <CircularProgress size={14} />}
+                        {params.InputProps.endAdornment}
+                      </>
+                    ),
+                  }}
+                />
+              )}
+            />
+          </Box>
+          <Box sx={{ gridColumn: { sm: 'span 4' } }}>
+            <Box component="label" sx={labelSx}>Description</Box>
+            <TextField
+              fullWidth
+              placeholder="What is this charge for?"
+              value={newItem.productDescription}
+              onChange={(e) => setNewItem((prev) => ({ ...prev, productDescription: e.target.value }))}
+              sx={fieldSx}
+            />
+          </Box>
+
+          <Box sx={{ gridColumn: { sm: 'span 2' } }}>
+            <Box component="label" sx={labelSx}>Unit price</Box>
+            <TextField
+              fullWidth
+              placeholder="0.00"
+              value={newItem.unitPrice}
+              onChange={(e) => setNewItem((prev) => ({ ...prev, unitPrice: e.target.value.replace(/[^0-9.]/g, '') }))}
+              slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+              InputProps={{ startAdornment: <Box component="span" sx={{ mr: 0.75, fontWeight: 700, color: 'text.secondary' }}>{currencySymbol}</Box> }}
+              sx={fieldSx}
+            />
+          </Box>
+          <Box sx={{ gridColumn: { sm: 'span 2' } }}>
+            <Box component="label" sx={labelSx}>Quantity</Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', height: 52, border: '1.5px solid', borderColor: 'divider', borderRadius: '14px', overflow: 'hidden' }}>
+              <ButtonBase
+                aria-label="Decrease quantity"
+                onClick={() => setNewItem((prev) => ({ ...prev, quantity: String(Math.max(1, (parseInt(prev.quantity) || 1) - 1)) }))}
+                sx={{ width: 52, height: '100%', fontSize: 22, fontWeight: 700, backgroundColor: 'action.hover' }}
+              >
+                −
+              </ButtonBase>
+              <TextField
+                value={newItem.quantity}
+                onChange={(e) => setNewItem((prev) => ({ ...prev, quantity: e.target.value.replace(/[^0-9]/g, '') }))}
+                slotProps={{ htmlInput: { inputMode: 'numeric', 'aria-label': 'Quantity', style: { textAlign: 'center' } } }}
+                sx={{ flex: 1, '& fieldset': { border: 'none' }, '& input': { fontSize: 16, fontWeight: 700 } }}
+              />
+              <ButtonBase
+                aria-label="Increase quantity"
+                onClick={() => setNewItem((prev) => ({ ...prev, quantity: String((parseInt(prev.quantity) || 1) + 1) }))}
+                sx={{ width: 52, height: '100%', fontSize: 22, fontWeight: 700, backgroundColor: 'action.hover' }}
+              >
+                +
+              </ButtonBase>
+            </Box>
+          </Box>
+          <Box sx={{ gridColumn: { sm: 'span 2' } }}>
+            <Box component="label" sx={labelSx}>VAT %</Box>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              {vatChips.map((rate) => {
+                const on = vatNow === rate;
+                return (
+                  <ButtonBase
+                    key={rate}
+                    onClick={() => setNewItem((prev) => ({ ...prev, vatRate: rate }))}
+                    aria-pressed={on}
+                    sx={{
+                      flex: 1,
+                      height: 52,
+                      borderRadius: '14px',
+                      fontSize: 15,
+                      fontWeight: 700,
+                      border: '1.5px solid',
+                      borderColor: on ? ink : 'divider',
+                      backgroundColor: on ? ink : 'transparent',
+                      color: on ? (dark ? floowColors.brand.ink : floowColors.brand.lime) : 'text.primary',
+                    }}
+                  >
+                    {rate}%
+                  </ButtonBase>
+                );
+              })}
+              <TextField
+                value={vatChips.includes(vatNow) ? '' : vatNow}
+                placeholder="Other"
+                onChange={(e) => setNewItem((prev) => ({ ...prev, vatRate: e.target.value.replace(/[^0-9.]/g, '') }))}
+                slotProps={{ htmlInput: { inputMode: 'decimal', 'aria-label': 'Other VAT rate', style: { textAlign: 'center' } } }}
+                sx={{ flex: 1.3, ...fieldSx }}
+              />
+            </Box>
+          </Box>
+        </Box>
+
+        <Box sx={{ display: 'flex', gap: 2, mt: 3, flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'stretch' }}>
+          <Box
+            sx={{
+              flex: 1,
+              borderRadius: '18px',
+              px: 2.5,
+              py: 2,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 2,
+              backgroundColor: floowColors.brand.ink,
+              border: dark ? '1px solid rgba(255,255,255,0.12)' : 'none',
+              color: '#fff',
+            }}
+          >
+            <Box>
+              <Box sx={{ fontSize: 12, fontWeight: 600, color: '#A9ACB1' }}>Total</Box>
+              <Box sx={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1, color: floowColors.brand.lime }}>{fmt(calcTotal)}</Box>
+            </Box>
+            <Box sx={{ fontSize: 12, color: '#A9ACB1', textAlign: 'right', lineHeight: 1.7 }}>
+              <Box>Net <strong style={{ color: '#fff' }}>{fmt(calcNet)}</strong></Box>
+              <Box>VAT <strong style={{ color: '#fff' }}>{fmt(calcVat)}</strong></Box>
+              <Box sx={{ opacity: 0.8 }}>{qtyNum} × {fmt(parseFloat(newItem.unitPrice) || 0)}</Box>
+            </Box>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1.25, flexDirection: { xs: 'column-reverse', sm: 'row' }, alignItems: 'stretch' }}>
+            <ButtonBase
+              onClick={handleCloseAddRow}
+              disabled={saving}
+              sx={{ height: 52, px: 3, borderRadius: '14px', border: '1.5px solid', borderColor: 'divider', fontSize: 15, fontWeight: 800 }}
+            >
+              Cancel
+            </ButtonBase>
+            <ButtonBase
+              onClick={handleSave}
+              disabled={saving || !canAdd}
+              sx={{
+                height: 52,
+                px: 3.5,
+                borderRadius: '14px',
+                fontSize: 15,
+                fontWeight: 800,
+                backgroundColor: floowColors.brand.lime,
+                color: floowColors.brand.ink,
+                boxShadow: '0 8px 18px -8px rgba(132,204,22,0.8)',
+                '&.Mui-disabled': { opacity: 0.45, boxShadow: 'none', color: floowColors.brand.ink },
+              }}
+            >
+              {saving ? <CircularProgress size={18} sx={{ color: floowColors.brand.ink }} /> : 'Add item'}
+            </ButtonBase>
+          </Box>
+        </Box>
+        <Box sx={{ fontSize: 12, color: 'text.secondary', mt: 1.25, textAlign: { xs: 'center', sm: 'right' } }}>
+          Press Enter to add, Esc to cancel
+        </Box>
+      </Box>
+    );
+  };
 
   // ── Document tables ────────────────────────────────────────────
 
@@ -731,22 +1020,13 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
     <ES.TabContainer>
 
       {/* ── Financial summary ── */}
-      <ES.SummaryCardsContainer>
-        {[
-          { label: 'Waiting Approval', value: estimate.waitingApprovalValue, color: '#F59E0B' },
-          { label: 'Approved',         value: estimate.approvedValue,         color: '#10B981' },
-          { label: 'Invoiced',         value: estimate.invoicedValue,         color: '#6366F1' },
-        ].map(({ label, value, color }) => (
-          <S.EstimateSummaryCard key={label} accentcolor={color}>
-            <ES.SummaryCardLabel variant="caption" color="text.secondary">
-              {label}
-            </ES.SummaryCardLabel>
-            <ES.SummaryCardValue variant="h6" color={color}>
-              {fmt(value)}
-            </ES.SummaryCardValue>
-          </S.EstimateSummaryCard>
-        ))}
-      </ES.SummaryCardsContainer>
+      <EstimateSummary
+        total={estimate.grandTotal ?? 0}
+        waiting={estimate.waitingApprovalValue ?? 0}
+        approved={estimate.approvedValue ?? 0}
+        invoiced={estimate.invoicedValue ?? 0}
+        format={fmt}
+      />
 
       {/* ── Section 1: Line Items ── */}
       <S.CollapsibleSection>
@@ -781,6 +1061,16 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
           </ES.SectionHeaderRight>
         </ES.SectionHeaderBox>
 
+        {lineItems.length > 0 && (
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', px: 2, pt: 1 }}>
+            Tick items to make a PDF or an invoice. Invoices use approved items only.
+          </Typography>
+        )}
+
+        {lineItems.length === 0 && !showAddRow ? (
+          <EstimateEmptyState onAdd={handleOpenAddRow} />
+        ) : (
+          <>
         {/* Table */}
         {isMobile && (
           <ES.MobileHeaderControls>
@@ -809,6 +1099,8 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
             )}
           </ES.MobileHeaderControls>
         )}
+
+        {!isMobile && showAddRow && renderAddForm()}
 
         {isMobile ? (
           <ES.MobileCardsContainer>
@@ -1094,7 +1386,7 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
               </ES.EstimateMobileDashedCard>
             )}
           </ES.MobileCardsContainer>
-        ) : (
+        ) : lineItems.length === 0 && showAddRow ? null : (
           <StyledTableContainer>
             <StyledTable>
               <StyledTableHead>
@@ -1305,92 +1597,6 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
                 )}
 
                 {/* Add row */}
-                {showAddRow && (
-                  <StyledTableRow>
-                    <ES.CheckboxTableCellWidth36 />
-                    <ES.CellMin150>
-                      <Autocomplete
-                        freeSolo size="small" options={availableLineItems} loading={pickerLoading}
-                        getOptionLabel={(opt) => typeof opt === 'string' ? opt : opt.productCode || ''}
-                        inputValue={newItem.productCode}
-                        onInputChange={(_, value, reason) => {
-                          setNewItem((prev) => ({ ...prev, productCode: value }));
-                          if (reason === 'input') setSelectedExistingId(null);
-                        }}
-                        onChange={(_, value) => {
-                          if (value && typeof value !== 'string') {
-                            setNewItem({
-                              productCode: value.productCode || '',
-                              productDescription: value.productDescription || '',
-                              unitPrice: String(value.unitPrice ?? ''),
-                              quantity: String(value.quantity ?? '1'),
-                              vatRate: String(value.vatRate ?? '0'),
-                            });
-                            setSelectedExistingId(value.id ?? null);
-                          }
-                        }}
-                        renderInput={(params) => (
-                          <ES.StyledField
-                            {...params} placeholder="Product code..."
-                            InputProps={{
-                              ...params.InputProps,
-                              endAdornment: (
-                                <>
-                                  {pickerLoading && <CircularProgress size={12} />}
-                                  {params.InputProps.endAdornment}
-                                </>
-                              ),
-                            }}
-                          />
-                        )}
-                      />
-                    </ES.CellMin150>
-                    <ES.CellMin160>
-                      <ES.StyledField size="small" fullWidth placeholder="Description..."
-                        value={newItem.productDescription}
-                        onChange={(e) => setNewItem((prev) => ({ ...prev, productDescription: e.target.value }))}
-                      />
-                    </ES.CellMin160>
-                    <ES.CellMin120>
-                      <ES.AddPriceInput size="small" type="number" placeholder="0.00" value={newItem.unitPrice}
-                        onChange={(e) => setNewItem((prev) => ({ ...prev, unitPrice: e.target.value }))}
-                        slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
-                      />
-                    </ES.CellMin120>
-                    <ES.CellMin85>
-                      <ES.AddQtyInput size="small" type="number" placeholder="1" value={newItem.quantity}
-                        onChange={(e) => setNewItem((prev) => ({ ...prev, quantity: e.target.value }))}
-                        slotProps={{ htmlInput: { min: 1 } }}
-                      />
-                    </ES.CellMin85>
-                    <ES.CellMin90>
-                      <ES.AddVatInput size="small" type="number" placeholder="0" value={newItem.vatRate}
-                        onChange={(e) => setNewItem((prev) => ({ ...prev, vatRate: e.target.value }))}
-                        slotProps={{ htmlInput: { min: 0, max: 100, step: 0.1 } }}
-                      />
-                    </ES.CellMin90>
-                    <ES.MutedTableCell align="right">{fmt(calcNet)}</ES.MutedTableCell>
-                    <ES.MutedTableCell align="right">{fmt(calcVat)}</ES.MutedTableCell>
-                    <ES.MutedTableCell align="right">{fmt(calcTotal)}</ES.MutedTableCell>
-                    <ES.CompactTableCell />
-                    <ES.CompactActionsCell>
-                      <ES.ActionsBoxGap05>
-                        <Tooltip title="Save">
-                          <span>
-                            <ES.ZeroPaddingIconButton size="small" color="primary" onClick={handleSave} disabled={saving} aria-label="Save new line item">
-                              {saving ? <CircularProgress size={12} /> : <ES.SmallCheckIcon />}
-                            </ES.ZeroPaddingIconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip title="Cancel">
-                          <ES.ZeroPaddingIconButton size="small" onClick={handleCloseAddRow} disabled={saving} aria-label="Cancel new line item">
-                            <ES.SmallCloseIcon />
-                          </ES.ZeroPaddingIconButton>
-                        </Tooltip>
-                      </ES.ActionsBoxGap05>
-                    </ES.CompactActionsCell>
-                  </StyledTableRow>
-                )}
                 {/* Add line item row */}
                 {!showAddRow && (
                   <ES.AddRowClickableTableRow
@@ -1409,6 +1615,9 @@ export const JobEstimateTab: React.FC<JobEstimateTabProps> = ({ job }) => {
               </StyledTableBody>
             </StyledTable>
           </StyledTableContainer>
+        )}
+
+          </>
         )}
 
         {/* Totals row */}

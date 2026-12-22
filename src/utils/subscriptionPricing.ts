@@ -63,26 +63,33 @@ export interface PlanTier {
   extraStorageBlockPrice: number;
 }
 
+/** Length of the free trial new companies get. */
+export const TRIAL_LENGTH_DAYS = 14;
+
+/**
+ * Prices are in GBP and match https://www.workfloow.app/pricing (storage isn't listed there). The backend's `plan-limits` prices
+ * (39 / 79) are the USD base prices, so don't copy those here.
+ */
 export const PLAN_TIERS: Record<PaidPlanTierKey, PlanTier> = {
   STARTER: {
     key: 'STARTER',
-    basePrice: 39,
+    basePrice: 29,
     jobsLimit: 70,
     baseSeats: 3,
-    extraSeatPrice: 10,
+    extraSeatPrice: 7.5,
     baseStorageGB: 10,
     extraStorageBlockGB: 3,
-    extraStorageBlockPrice: 10,
+    extraStorageBlockPrice: 7.5,
   },
   PROFESSIONAL: {
     key: 'PROFESSIONAL',
-    basePrice: 79,
+    basePrice: 59,
     jobsLimit: 200,
     baseSeats: 8,
-    extraSeatPrice: 8,
+    extraSeatPrice: 5.95,
     baseStorageGB: 30,
     extraStorageBlockGB: 5,
-    extraStorageBlockPrice: 10,
+    extraStorageBlockPrice: 7.5,
   },
 };
 

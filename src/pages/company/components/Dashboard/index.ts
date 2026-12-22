@@ -1,5 +1,4 @@
 export * from './types';
-export { HeaderBanner } from './HeaderBanner';
 export { MetricsRow } from './MetricsRow';
 export { LiveJobLocationsWidget } from './LiveJobLocationsWidget';
 export { RecentActivityWidget } from './RecentActivityWidget/RecentActivityWidget';
@@ -10,3 +9,7 @@ export { InProgressJobsWidget } from './InProgressJobsWidget';
 export { QuickActionsWidget } from './QuickActionsWidget';
 export { DashboardCustomizerDrawer } from './DashboardCustomizerDrawer';
 export type { RecentWorkflowActivityData } from './RecentWorkflowActivity';
+export { DashboardHeader } from './DashboardHeader';
+export { NeedsAttentionWidget } from './NeedsAttentionWidget';
+export type { AttentionItem } from './NeedsAttentionWidget';
+export { JobsTableWidget } from './JobsTableWidget';

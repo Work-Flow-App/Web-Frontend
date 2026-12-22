@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
+import { Dialog } from '@mui/material';
+import WorkspacePremiumRoundedIcon from '@mui/icons-material/WorkspacePremiumRounded';
+import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
 import { useNavigate } from 'react-router-dom';
 import { useSubscription } from '../../../contexts/SubscriptionContext';
 import { useCompanyRole } from '../../../contexts/CompanyRoleContext';
 import { UPGRADE_PROMPT_EVENT, type UpgradePromptDetail } from '../../../utils/subscriptionErrors';
-import { PRO_FEATURE_MESSAGE } from '../../../utils/errorHandler';
+import * as S from './UpgradePrompt.styled';
 
 /**
  * Shown when a request fails with a Pro-only or plan-limit 402 (see handlePaymentRequired).
@@ -30,40 +32,49 @@ export const UpgradePrompt: React.FC = () => {
 
   const isProFeature = prompt.kind === 'upgrade';
   const title = isProFeature ? 'This is a Pro feature' : "You've reached your plan's limit";
-  const body = isProFeature ? PRO_FEATURE_MESSAGE : (prompt.message ?? 'Upgrade your plan to raise it.');
+  const body = isProFeature ? 'Upgrade to the Professional plan to use it.' : (prompt.message ?? 'Upgrade your plan to raise it.');
 
   // Professional is the top plan, so its limits are raised with add-ons in billing
   const action = !canManageSubscription
     ? null
     : status?.planType === 'PROFESSIONAL'
       ? { label: 'Go to billing', to: '/company/profile?tab=billing' }
-      : { label: 'Upgrade', to: '/subscribe' };
+      : { label: 'Upgrade plan', to: '/subscribe' };
 
   const close = () => setPrompt(null);
 
   return (
-    <Dialog open onClose={close} maxWidth="xs" fullWidth>
-      <DialogTitle>{title}</DialogTitle>
-      <DialogContent>
-        <DialogContentText>{body}</DialogContentText>
-        {!canManageSubscription && (
-          <DialogContentText sx={{ mt: 1 }}>Ask your account admin to upgrade.</DialogContentText>
-        )}
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={close}>{action ? 'Not now' : 'OK'}</Button>
+    <Dialog
+      open
+      onClose={close}
+      maxWidth="xs"
+      fullWidth
+      aria-labelledby="upgrade-prompt-title"
+      PaperProps={{ sx: { borderRadius: '20px', p: { xs: 2.5, sm: 3 } } }}
+    >
+      <S.IconChip aria-hidden="true">{isProFeature ? <WorkspacePremiumRoundedIcon /> : <TrendingUpRoundedIcon />}</S.IconChip>
+      <S.Title id="upgrade-prompt-title">{title}</S.Title>
+      <S.Body>{body}</S.Body>
+      <S.Hint>
+        {!canManageSubscription
+          ? 'Ask your account admin to upgrade. Everything you already have keeps working.'
+          : isProFeature
+            ? 'Your account and data are safe. Upgrade whenever you are ready.'
+            : 'Everything you already have keeps working. You can also free up space by archiving or deleting what you no longer need.'}
+      </S.Hint>
+      <S.Actions>
+        <S.SecondaryButton onClick={close}>{action ? 'Not now' : 'OK'}</S.SecondaryButton>
         {action && (
-          <Button
-            variant="contained"
+          <S.PrimaryButton
             onClick={() => {
               close();
               navigate(action.to);
             }}
           >
             {action.label}
-          </Button>
+          </S.PrimaryButton>
         )}
-      </DialogActions>
+      </S.Actions>
     </Dialog>
   );
 };

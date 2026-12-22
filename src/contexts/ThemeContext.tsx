@@ -91,8 +91,8 @@ export const ThemeContextProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const themeConfig = useMemo(() => {
     let customColors: CustomThemeColors | undefined;
 
-    if (activeThemeId !== 'default') {
-      // Check preset themes first, then user-created custom themes
+    {
+      // Check preset themes first (including the default "Volt"), then user-created custom themes
       const preset = THEME_PRESETS.find((p) => p.id === activeThemeId);
       if (preset) {
         customColors = preset.colors;

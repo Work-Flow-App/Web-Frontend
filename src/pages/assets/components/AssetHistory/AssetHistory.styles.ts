@@ -225,11 +225,6 @@ export const LoaderContainer = styled(Box)(() => ({
   minHeight: '400px',
 }));
 
-export const NotFoundText = styled(Typography)(() => ({
-  fontSize: rem(18),
-  fontWeight: Bold._500,
-}));
-
 export const EmptyStateContainer = styled(Box)(() => ({
   textAlign: 'center',
   paddingTop: rem(32),
@@ -333,7 +328,7 @@ export const AttachmentCard = styled(Box)(({ theme }) => ({
   flexDirection: 'column',
   gap: rem(10),
   minWidth: 0,
-  backgroundColor: '#fafafa',
+  backgroundColor: theme.palette.colors.grey_100,
   transition: 'box-shadow 0.2s',
   '&:hover': {
     boxShadow: `0 ${rem(2)} ${rem(8)} rgba(0, 0, 0, 0.05)`,

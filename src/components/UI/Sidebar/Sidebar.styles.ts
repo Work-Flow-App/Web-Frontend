@@ -1,6 +1,7 @@
 import { styled, Box, IconButton, Typography, ListItemButton, ListItemIcon } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { rem } from '../Typography/utility';
+import { floowColors } from '../../../theme/colors';
 
 interface SidebarWrapperProps {
   isCollapsed?: boolean;
@@ -282,8 +283,8 @@ export const SidebarMobileBrand = styled(Box)(() => ({
   gap: rem(10),
 
   '& img': {
-    height: rem(28),
-    width: rem(28),
+    height: rem(30),
+    width: 'auto',
     objectFit: 'contain',
   },
 }));
@@ -456,3 +457,280 @@ export const sidebarPopoverTextSlotProps = (isActive: boolean) => ({
     fontWeight: isActive ? 600 : 400,
   },
 });
+
+/**
+ * Outer shell: lets the collapse handle sit on the sidebar edge
+ * without being clipped by the scrolling sidebar itself.
+ */
+export const SidebarShell = styled(Box)(({ theme }) => ({
+  position: 'relative',
+  flexShrink: 0,
+  height: '100vh',
+  zIndex: 5,
+
+  // On phones the sidebar is a fixed drawer; the shell must not create a
+  // stacking context or the drawer would end up under its own backdrop.
+  [theme.breakpoints.down('sm')]: {
+    height: 0,
+    width: 0,
+    zIndex: 'auto',
+  },
+}));
+
+/**
+ * Round collapse handle on the sidebar's right edge
+ */
+export const SidebarEdgeHandle = styled('button', {
+  shouldForwardProp: (prop) => prop !== 'isCollapsed',
+})<{ isCollapsed?: boolean }>(({ theme, isCollapsed }) => ({
+  position: 'absolute',
+  top: rem(56),
+  right: rem(-14),
+  width: rem(28),
+  height: rem(28),
+  padding: 0,
+  display: 'grid',
+  placeItems: 'center',
+  borderRadius: '50%',
+  border: `${rem(1)} solid ${theme.palette.divider}`,
+  backgroundColor: theme.palette.mode === 'dark' ? '#272D36' : '#fff',
+  color: theme.palette.mode === 'dark' ? '#E5E7EB' : '#525252',
+  boxShadow: '0 2px 8px rgba(16, 26, 50, 0.13)',
+  cursor: 'pointer',
+  transition: 'background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease',
+
+  '& svg': {
+    width: rem(16),
+    height: rem(16),
+    transform: isCollapsed ? 'rotate(180deg)' : 'none',
+    transition: 'transform 0.32s cubic-bezier(0.3, 1.4, 0.5, 1)',
+  },
+
+  '&:hover': {
+    backgroundColor: '#77E20D',
+    borderColor: '#77E20D',
+    color: floowColors.brand.ink,
+    boxShadow: '0 6px 14px -4px rgba(119, 226, 13, 0.7)',
+  },
+  '&:hover svg': {
+    animation: `${isCollapsed ? 'sbEdgeNudgeR' : 'sbEdgeNudgeL'} 0.9s ease-in-out infinite`,
+  },
+  '&:active': { transform: 'scale(0.92)' },
+  '&:focus-visible': { outline: '2px solid #101A32', outlineOffset: 2 },
+
+  '@keyframes sbEdgeNudgeL': {
+    '0%, 100%': { translate: '0 0' },
+    '50%': { translate: '-2px 0' },
+  },
+  '@keyframes sbEdgeNudgeR': {
+    '0%, 100%': { translate: '0 0' },
+    '50%': { translate: '2px 0' },
+  },
+
+  '@media (prefers-reduced-motion: reduce)': {
+    '&, & svg': { transition: 'none', animation: 'none' },
+    '&:hover svg': { animation: 'none' },
+  },
+
+  // Mobile uses the slide-in drawer and the top bar button instead
+  [theme.breakpoints.down('sm')]: {
+    display: 'none',
+  },
+}));
+
+/**
+ * Small section heading above a group of sidebar items
+ */
+export const SidebarGroupLabel = styled(Box)(({ theme }) => ({
+  width: '100%',
+  padding: `${rem(10)} ${rem(12)} ${rem(2)}`,
+  fontSize: rem(12),
+  fontWeight: 700,
+  color: theme.palette.colors?.grey_500 || theme.palette.text.disabled,
+  whiteSpace: 'nowrap',
+  boxSizing: 'border-box',
+}));
+
+/**
+ * Thin divider used between groups when the sidebar is collapsed
+ */
+export const SidebarGroupDivider = styled(Box)(({ theme }) => ({
+  width: '100%',
+  height: rem(1),
+  margin: `${rem(6)} 0`,
+  backgroundColor: theme.palette.colors?.grey_200 || theme.palette.divider,
+}));
+
+/**
+ * "Today" shortcut card above the menu
+ */
+export const SidebarTodayLink = styled(Link, {
+  shouldForwardProp: (prop) => prop !== 'isCollapsed',
+})<{ isCollapsed?: boolean }>(({ theme, isCollapsed }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: isCollapsed ? 'center' : 'flex-start',
+  gap: rem(10),
+  width: '100%',
+  boxSizing: 'border-box',
+  padding: isCollapsed ? rem(12) : `${rem(9)} ${rem(12)}`,
+  borderRadius: rem(12),
+  textDecoration: 'none',
+  backgroundColor: theme.palette.colors?.grey_100 || theme.palette.action.hover,
+  color: theme.palette.text.primary,
+  transition: 'background-color 0.15s ease',
+
+  '&:hover': {
+    backgroundColor: theme.palette.colors?.grey_200 || theme.palette.action.selected,
+  },
+
+  '& .today-dot': {
+    width: rem(9),
+    height: rem(9),
+    borderRadius: '50%',
+    flexShrink: 0,
+    backgroundColor: '#F97316',
+    boxShadow: '0 0 0 4px rgba(249, 115, 22, 0.15)',
+  },
+  '& .today-dot.is-empty': {
+    backgroundColor: theme.palette.colors?.grey_400 || theme.palette.text.disabled,
+    boxShadow: 'none',
+  },
+  '& .today-title': {
+    display: 'block',
+    fontSize: rem(13.5),
+    fontWeight: 700,
+    lineHeight: 1.25,
+  },
+  '& .today-sub': {
+    display: 'block',
+    fontSize: rem(12),
+    fontWeight: 500,
+    color: theme.palette.text.secondary,
+    whiteSpace: 'nowrap',
+  },
+}));
+
+/**
+ * Small number pill on a menu item (new jobs, waiting invitations, ...)
+ */
+export const SidebarCountPill = styled('span', {
+  shouldForwardProp: (prop) => prop !== 'tone',
+})<{ tone?: 'default' | 'attention' }>(({ tone }) => ({
+  marginLeft: 'auto',
+  flexShrink: 0,
+  minWidth: rem(22),
+  padding: `${rem(1)} ${rem(7)}`,
+  borderRadius: rem(999),
+  fontSize: rem(11.5),
+  fontWeight: 800,
+  lineHeight: 1.5,
+  textAlign: 'center',
+  backgroundColor: tone === 'attention' ? '#FFF0CC' : '#171717',
+  color: tone === 'attention' ? '#8A5A00' : '#fff',
+}));
+
+/**
+ * "Jump to…" row under the logo: search button + light/dark switch
+ */
+export const SidebarToolsRow = styled(Box, {
+  shouldForwardProp: (prop) => prop !== 'isCollapsed',
+})<{ isCollapsed?: boolean }>(({ isCollapsed }) => ({
+  display: 'flex',
+  flexDirection: isCollapsed ? 'column' : 'row',
+  alignItems: 'center',
+  gap: rem(6),
+  width: '100%',
+}));
+
+export const SidebarJumpButton = styled('button', {
+  shouldForwardProp: (prop) => prop !== 'isCollapsed',
+})<{ isCollapsed?: boolean }>(({ theme, isCollapsed }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: isCollapsed ? 'center' : 'flex-start',
+  gap: rem(10),
+  flex: isCollapsed ? undefined : 1,
+  minWidth: 0,
+  width: isCollapsed ? '100%' : undefined,
+  height: rem(40),
+  boxSizing: 'border-box',
+  padding: isCollapsed ? 0 : `0 ${rem(10)} 0 ${rem(12)}`,
+  border: `${rem(1)} solid transparent`,
+  borderRadius: rem(12),
+  background: theme.palette.colors?.grey_100 || theme.palette.action.hover,
+  color: theme.palette.colors?.grey_600 || theme.palette.text.secondary,
+  fontFamily: 'inherit',
+  fontSize: rem(14),
+  fontWeight: 600,
+  whiteSpace: 'nowrap',
+  cursor: 'pointer',
+  transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
+
+  '&:hover': {
+    borderColor: theme.palette.colors?.grey_300 || theme.palette.divider,
+    color: theme.palette.text.primary,
+  },
+  '&:focus-visible': { outline: `${rem(2)} solid #77E20D`, outlineOffset: rem(2) },
+  '& svg': { width: rem(18), height: rem(18), flexShrink: 0 },
+  '& kbd': {
+    marginLeft: 'auto',
+    padding: `${rem(2)} ${rem(7)}`,
+    border: 'none',
+    borderRadius: rem(6),
+    background: theme.palette.background.paper,
+    boxShadow: `0 0 0 ${rem(1)} ${theme.palette.colors?.grey_200 || theme.palette.divider}`,
+    fontFamily: 'inherit',
+    fontSize: rem(11),
+    fontWeight: 700,
+    lineHeight: 1.4,
+    color: 'inherit',
+  },
+}));
+
+export const SidebarToneButton = styled('button')(({ theme }) => ({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: 0,
+  width: rem(40),
+  height: rem(40),
+  padding: 0,
+  border: `${rem(1)} solid transparent`,
+  borderRadius: rem(12),
+  background: theme.palette.colors?.grey_100 || theme.palette.action.hover,
+  color: theme.palette.colors?.grey_600 || theme.palette.text.secondary,
+  cursor: 'pointer',
+  transition: 'background-color 0.15s ease, color 0.15s ease, transform 0.15s ease',
+  '&:hover': {
+    background: '#171717',
+    color: '#77E20D',
+  },
+  '&:active': { transform: 'scale(0.94)' },
+  '&:focus-visible': { outline: `${rem(2)} solid #77E20D`, outlineOffset: rem(2) },
+  '& svg': { width: rem(18), height: rem(18) },
+}));
+
+/**
+ * Dark colours for the sidebar. Passed through the wrapper's `sx` so the
+ * light styles above stay the single source of truth.
+ */
+export const sidebarDarkSx = {
+  backgroundColor: floowColors.brand.ink,
+  borderRightColor: floowColors.brand.ink,
+  color: '#B4B8C0',
+  '& [role="menuitem"]': { color: '#B4B8C0' },
+  '& [role="menuitem"]:hover': { backgroundColor: '#1F242C', color: '#fff' },
+  '& [role="menuitem"].active': { backgroundColor: '#222A1A', color: '#fff' },
+  '& [role="menuitem"].active svg': { color: floowColors.brand.lime },
+  '& .sb-group-label': { color: '#6F7580' },
+  '& .sb-group-divider': { backgroundColor: '#2A2F38' },
+  '& .sb-today': { backgroundColor: '#1F242C', color: '#fff' },
+  '& .sb-today:hover': { backgroundColor: '#272D36' },
+  '& .sb-today .today-sub': { color: '#8A8F99' },
+  '& .sb-count': { backgroundColor: floowColors.brand.lime, color: floowColors.brand.ink },
+  '& .sb-count.attention': { backgroundColor: '#3A3320', color: '#F6C77D' },
+  '& .sb-jump, & .sb-tone': { backgroundColor: '#1F242C', color: '#B4B8C0' },
+  '& .sb-jump:hover': { borderColor: '#3A414C', color: '#fff' },
+  '& .sb-jump kbd': { backgroundColor: floowColors.brand.ink, boxShadow: '0 0 0 1px #2A2F38' },
+  '& .sb-tone:hover': { backgroundColor: floowColors.brand.lime, color: floowColors.brand.ink },
+} as const;
