@@ -21,18 +21,22 @@ export function inlineScriptHashes(html: string): string[] {
     .map((body) => `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`);
 }
 
-function apiHost(apiBaseUrl: string | undefined): string | null {
-  if (!apiBaseUrl) return null;
+/** The APIs the in-app environment switcher (src/config/env.ts) can point a deployed build at. */
+const KNOWN_API_HOSTS = ['api.dev2.workfloow.app', 'api.workfloow.app'];
+
+function apiHost(apiBaseUrl: string | undefined): string {
   try {
-    return new URL(apiBaseUrl).host;
+    if (apiBaseUrl) return new URL(apiBaseUrl).host;
   } catch {
-    return null;
+    // fall through
   }
+  // Without it the policy would block every API call, and nothing would say why.
+  throw new Error(`CSP: VITE_API_BASE_URL must be a full URL at build time (got ${JSON.stringify(apiBaseUrl)})`);
 }
 
 export function buildCsp({ apiBaseUrl, scriptHashes }: { apiBaseUrl: string | undefined; scriptHashes: string[] }): string {
-  const api = apiHost(apiBaseUrl);
-  const apiSources = api ? [`https://${api}`, `wss://${api}`] : [];
+  const apiHosts = [...new Set([apiHost(apiBaseUrl), ...KNOWN_API_HOSTS])];
+  const apiSources = apiHosts.flatMap((host) => [`https://${host}`, `wss://${host}`]);
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': [
@@ -40,10 +44,19 @@ export function buildCsp({ apiBaseUrl, scriptHashes }: { apiBaseUrl: string | un
       ...scriptHashes,
       'https://cdn.firstpromoter.com',
       'https://accounts.google.com',
-      'https://maps.googleapis.com',
+      // Google Maps JS: its documented allowlist.
+      'https://*.googleapis.com',
+      'https://*.gstatic.com',
+      'https://*.google.com',
       'https://*.paddle.com',
     ],
-    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com'],
+    'style-src': [
+      "'self'",
+      "'unsafe-inline'",
+      'https://fonts.googleapis.com',
+      'https://accounts.google.com',
+      'https://*.paddle.com',
+    ],
     'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'connect-src': [
@@ -51,13 +64,16 @@ export function buildCsp({ apiBaseUrl, scriptHashes }: { apiBaseUrl: string | un
       ...apiSources,
       'https://*.amazonaws.com',
       'https://*.googleapis.com',
+      'https://*.gstatic.com',
+      'https://*.google.com',
       'https://accounts.google.com',
       'https://*.paddle.com',
       'https://api.tomtom.com',
       'https://nominatim.openstreetmap.org',
       'https://*.firstpromoter.com',
     ],
-    'frame-src': ['https://accounts.google.com', 'https://*.paddle.com'],
+    // S3: the file viewer shows PDFs from presigned URLs in an iframe.
+    'frame-src': ['https://accounts.google.com', 'https://*.google.com', 'https://*.paddle.com', 'https://*.amazonaws.com', 'blob:'],
     'worker-src': ["'self'", 'blob:'],
     'form-action': ["'self'"],
     'base-uri': ["'self'"],
@@ -70,7 +86,8 @@ export function buildCsp({ apiBaseUrl, scriptHashes }: { apiBaseUrl: string | un
 
 export function addCspMeta(html: string, csp: string): string {
   const meta = `<meta http-equiv="Content-Security-Policy" content="${csp.replace(/"/g, '&quot;')}" />`;
-  return html.replace(/<head>/i, `<head>\n    ${meta}`);
+  if (!/<head>/i.test(html)) throw new Error('CSP: index.html has no plain <head> tag to put the policy in');
+  return html.replace(/<head>/i, (head) => `${head}\n    ${meta}`);
 }
 
 /** Build only: the dev server injects its own inline scripts for HMR. */
@@ -80,7 +97,9 @@ export function cspPlugin(apiBaseUrl: string | undefined): Plugin {
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
-      handler(html) {
+      handler(html, ctx) {
+        // Only the app's index.html: Storybook builds iframe.html with this same config.
+        if (!/(^|[\\/])index\.html$/.test(ctx.filename)) return html;
         return addCspMeta(html, buildCsp({ apiBaseUrl, scriptHashes: inlineScriptHashes(html) }));
       },
     },
