@@ -36,7 +36,7 @@ describe('buildCsp', () => {
   it('keeps the third parties the app loads', () => {
     expect(directive('script-src')).toContain('https://*.paddle.com');
     expect(directive('script-src')).toContain('https://accounts.google.com');
-    expect(directive('script-src')).toContain('https://*.googleapis.com');
+    expect(directive('script-src')).toContain('https://maps.googleapis.com');
     expect(directive('frame-src')).toContain('https://*.paddle.com');
     expect(csp).toContain("object-src 'none'");
   });
@@ -53,12 +53,16 @@ describe('buildCsp', () => {
     }
   });
 
+  it('allows no Google wildcard for scripts: storage.googleapis.com serves anyone\'s files', () => {
+    expect(directive('script-src')).not.toMatch(/\*\.(googleapis|gstatic|google)\.com/);
+  });
+
   it('lets the file viewer show S3 PDFs in a frame', () => {
     expect(directive('frame-src')).toContain('https://*.amazonaws.com');
   });
 
   it('covers what Google Maps and Paddle checkout load', () => {
-    expect(directive('script-src')).toContain('https://*.gstatic.com');
+    expect(directive('script-src')).toContain('https://maps.gstatic.com');
     expect(directive('connect-src')).toContain('https://*.gstatic.com');
     expect(directive('frame-src')).toContain('https://*.google.com');
     expect(directive('style-src')).toContain('https://*.paddle.com');

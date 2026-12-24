@@ -44,10 +44,10 @@ export function buildCsp({ apiBaseUrl, scriptHashes }: { apiBaseUrl: string | un
       ...scriptHashes,
       'https://cdn.firstpromoter.com',
       'https://accounts.google.com',
-      // Google Maps JS: its documented allowlist.
-      'https://*.googleapis.com',
-      'https://*.gstatic.com',
-      'https://*.google.com',
+      // Google Maps JS. Exact hosts only: a *.googleapis.com wildcard would include storage.googleapis.com,
+      // where anyone can host a script. connect-src keeps the wildcards; it cannot run code.
+      'https://maps.googleapis.com',
+      'https://maps.gstatic.com',
       'https://*.paddle.com',
     ],
     'style-src': [
