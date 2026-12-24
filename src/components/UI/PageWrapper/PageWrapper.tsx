@@ -34,58 +34,65 @@ const PageWrapperContent = memo(
       [onDropdownChange]
     );
 
+    // Pages with their own header pass an empty title: without this an empty bar would sit on top of them
+    const hasHeader = Boolean(
+      title || description || actions.length || headerExtra || dropdownOptions?.length || showSearch || (showFilter && onFilterClick)
+    );
+
     return (
       <S.PageContainer maxWidth={maxWidth}>
-        <S.PageHeader>
-          <S.HeaderContent>
-            <S.HeaderLeft>
-              <S.Title>{title}</S.Title>
-              {description && <S.Description>{description}</S.Description>}
-            </S.HeaderLeft>
+        {hasHeader && (
+          <S.PageHeader>
+            <S.HeaderContent>
+              <S.HeaderLeft>
+                <S.Title>{title}</S.Title>
+                {description && <S.Description>{description}</S.Description>}
+              </S.HeaderLeft>
 
-            <S.HeaderRight>
-              {actions.map((action) => (
-                <Button
-                  key={action.label}
-                  onClick={action.onClick}
-                  variant={action.variant || 'contained'}
-                  color={action.color || 'primary'}
-                  disabled={action.disabled}
-                  startIcon={action.icon}
-                  size="small"
-                >
-                  {action.label}
-                </Button>
-              ))}
+              <S.HeaderRight>
+                {actions.map((action) => (
+                  <Button
+                    key={action.label}
+                    onClick={action.onClick}
+                    variant={action.variant || 'contained'}
+                    color={action.color || 'primary'}
+                    disabled={action.disabled}
+                    startIcon={action.icon}
+                    size="small"
+                  >
+                    {action.label}
+                  </Button>
+                ))}
 
-              {headerExtra}
+                {headerExtra}
 
-              {dropdownOptions && dropdownOptions.length > 0 && (
-                <S.DropdownWrapper>
-                  <StandaloneDropdown
-                    name="pageDropdown"
-                    placeHolder={dropdownPlaceholder}
-                    preFetchedOptions={dropdownOptions}
-                    defaultValue={dropdownValue || ''}
-                    onChange={handleDropdownChange}
-                    hideErrorMessage
-                    size="medium"
-                  />
-                </S.DropdownWrapper>
-              )}
+                {dropdownOptions && dropdownOptions.length > 0 && (
+                  <S.DropdownWrapper>
+                    <StandaloneDropdown
+                      name="pageDropdown"
+                      placeHolder={dropdownPlaceholder}
+                      preFetchedOptions={dropdownOptions}
+                      defaultValue={dropdownValue || ''}
+                      onChange={handleDropdownChange}
+                      hideErrorMessage
+                      size="medium"
+                    />
+                  </S.DropdownWrapper>
+                )}
 
-              {showSearch && <Search placeholder={searchPlaceholder} onChange={onSearchChange} onSearch={onSearch} />}
+                {showSearch && <Search placeholder={searchPlaceholder} onChange={onSearchChange} onSearch={onSearch} />}
 
-              {showFilter && onFilterClick && (
-                <S.FilterButton onClick={onFilterClick}>
-                  <FilterIcon />
-                </S.FilterButton>
-              )}
-            </S.HeaderRight>
-          </S.HeaderContent>
-        </S.PageHeader>
+                {showFilter && onFilterClick && (
+                  <S.FilterButton onClick={onFilterClick}>
+                    <FilterIcon />
+                  </S.FilterButton>
+                )}
+              </S.HeaderRight>
+            </S.HeaderContent>
+          </S.PageHeader>
+        )}
 
-        <S.PageContent>{children}</S.PageContent>
+        <S.PageContent $alone={!hasHeader}>{children}</S.PageContent>
       </S.PageContainer>
     );
   }

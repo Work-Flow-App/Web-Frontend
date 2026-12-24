@@ -191,19 +191,19 @@ export const FilterButton = styled(Box)(({ theme }) => ({
   },
 }));
 
-export const PageContent = styled(Box)(({ theme }) => ({
+export const PageContent = styled(Box, { shouldForwardProp: (prop) => prop !== '$alone' })<{ $alone: boolean }>(({ theme, $alone }) => ({
   display: 'flex',
   flexDirection: 'column',
   width: '100%',
   background: theme.palette.colors?.white || theme.palette.background.paper,
-  borderRadius: '0px 0px 8px 8px',
+  borderRadius: $alone ? rem(8) : '0px 0px 8px 8px',
   minHeight: rem(200),
-  padding: `0 ${theme.spacing(2.5)}`,
+  padding: `${$alone ? theme.spacing(2.5) : 0} ${theme.spacing(2.5)}`,
   paddingBottom: theme.spacing(2.5),
   boxSizing: 'border-box',
 
   [theme.breakpoints.down('md')]: {
-    padding: `0 ${theme.spacing(2)}`,
+    padding: `${$alone ? theme.spacing(2) : 0} ${theme.spacing(2)}`,
     paddingBottom: theme.spacing(2),
   },
 
