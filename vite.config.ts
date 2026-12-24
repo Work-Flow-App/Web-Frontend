@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
+import { cspPlugin } from './infra/csp/csp';
 import react from '@vitejs/plugin-react';
 
 // https://vite.dev/config/
@@ -14,7 +15,8 @@ export default defineConfig({
   // sockjs-client (used by the STOMP notification socket, src/services/notificationSocket.ts)
   // references the Node-style `global` at module scope; the browser has no such binding.
   define: { global: 'globalThis' },
-  plugins: [react()],
+  // The API origin goes into the CSP. CI passes VITE_API_BASE_URL in the environment; local builds read .env files.
+  plugins: [react(), cspPlugin(process.env.VITE_API_BASE_URL ?? loadEnv('production', process.cwd(), 'VITE_').VITE_API_BASE_URL)],
   server: {
     watch: {
       usePolling: true,

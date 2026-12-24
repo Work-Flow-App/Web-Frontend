@@ -32,6 +32,8 @@ Do dev first and check it, then repeat for prod. Keep this order: the function m
    - Error caching minimum TTL: 10
 4. **Headers not covered yet.** The managed SecurityHeadersPolicy adds Strict-Transport-Security (`max-age=31536000`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-XSS-Protection`. It has no CSP or Permissions-Policy. A custom policy with the values in `security-headers.json` needs the Business plan; on the Free plan they would have to be added by a viewer-response CloudFront Function instead.
 
+   The CSP is applied anyway: the build writes it into `index.html` as a `<meta>` tag (`infra/csp/csp.ts`, a Vite plugin). It is enforced, not report-only, and allows inline scripts only by hash. Add a new third-party origin there, or the browser blocks it.
+
 ## Check
 
 ```sh
