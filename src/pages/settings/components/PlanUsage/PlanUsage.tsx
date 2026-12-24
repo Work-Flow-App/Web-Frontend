@@ -16,18 +16,27 @@ const ADD_LABEL: Partial<Record<MeterKind, string>> = { seats: 'Change seats', s
 const MAX_PEOPLE_DRAWN = 30;
 const MAX_LARGE_PEOPLE = 5;
 
-const describeCell = (kind: MeterKind, perCell: number): string => {
+const describeCell = ({ kind, drawnIn }: PlanMeter, perCell: number): string => {
   if (kind === 'jobs') return perCell === 1 ? 'Each square is one job' : `Each square is ${perCell} jobs`;
-  if (kind === 'storage') return `Each box is ${perCell} GB`;
+  if (kind === 'storage') return `Each box is ${perCell} ${drawnIn}`;
   if (kind === 'documents') return perCell === 1 ? 'Each square is one document' : `Each square is ${perCell} documents`;
   return 'Includes office staff and pending invites';
 };
 
 const columnsFor = (kind: MeterKind, count: number): number => {
-  if (kind === 'storage') return Math.min(count, 10);
+  // At least 5, so a limit of 1 or 2 GB doesn't become one or two giant boxes
+  if (kind === 'storage') return Math.min(Math.max(count, 5), 10);
   if (kind === 'documents') return 25;
+  // The jobs tile is as tall as the two beside it, so a small limit gets bigger squares to fill it
+  if (kind === 'jobs' && count <= 10) return Math.min(count, 5);
   // Rows of 10 can be counted at a glance
   return Math.min(count, count > 100 ? 20 : 10);
+};
+
+/** Most marks a tile draws before they start to stand for more than one. */
+const maxCellsFor = ({ kind, drawnIn }: PlanMeter): number => {
+  if (kind === 'jobs') return 200;
+  return drawnIn === 'MB' ? 30 : 100;
 };
 
 const UsageTile: React.FC<{ meter: PlanMeter; onAddMore?: () => void }> = ({ meter, onAddMore }) => {
@@ -35,7 +44,7 @@ const UsageTile: React.FC<{ meter: PlanMeter; onAddMore?: () => void }> = ({ met
   const isJobs = kind === 'jobs';
   const addLabel = ADD_LABEL[kind];
   const drawPeople = kind === 'seats' && meter.limitCount <= MAX_PEOPLE_DRAWN;
-  const { fills, perCell } = buildCells(meter.usedCount, meter.limitCount, isJobs ? 200 : 100);
+  const { fills, perCell } = buildCells(meter.usedCount, meter.limitCount, maxCellsFor(meter));
 
   return (
     <S.Tile $kind={kind}>
@@ -68,7 +77,7 @@ const UsageTile: React.FC<{ meter: PlanMeter; onAddMore?: () => void }> = ({ met
         <S.Note $level={level} $onLime={isJobs}>
           {meter.note}
         </S.Note>
-        <S.Hint>{describeCell(kind, perCell)}</S.Hint>
+        <S.Hint>{describeCell(meter, perCell)}</S.Hint>
         {addLabel && onAddMore && (
           <S.Action>
             <Button variant="outlined" size="small" onClick={onAddMore}>
@@ -81,7 +90,7 @@ const UsageTile: React.FC<{ meter: PlanMeter; onAddMore?: () => void }> = ({ met
   );
 };
 
-/** Plan usage drawn from what it counts: a square per job, a person per seat, a box per GB. */
+/** Plan usage drawn from what it counts: a square per job, a person per seat, a box per GB (or per few MB on small plans). */
 export const PlanUsage: React.FC<PlanUsageProps> = ({ meters, onAddMore }) => (
   <S.Container>
     <S.Board>

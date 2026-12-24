@@ -87,8 +87,7 @@ export const Cell = styled('span', { shouldForwardProp: (p) => !String(p).starts
   const dark = theme.palette.mode === 'dark';
   const filled = $onLime || (!dark && $level === 'ok') ? ink : $level === 'ok' ? lime : theme.palette[levelColor[$level]].main;
   const empty = $onLime ? alpha(ink, 0.14) : theme.palette.action.selected;
-  // At least a sliver, so a nearly empty box still reads as started
-  const pct = $fill > 0 ? Math.max(18, $fill * 100) : 0;
+  const pct = $fill * 100;
   return {
     aspectRatio: '1',
     borderRadius: '22%',

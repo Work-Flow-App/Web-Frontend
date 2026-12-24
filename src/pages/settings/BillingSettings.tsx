@@ -132,9 +132,12 @@ export const BillingSettings: React.FC = () => {
   const currentStatus = status.status as SubscriptionStatusResponseStatusEnum | undefined;
   const statusConfig = currentStatus ? STATUS_CONFIG[currentStatus] : undefined;
 
-  const canManageBilling = currentStatus ? MANAGEABLE_STATUSES.includes(currentStatus) : false;
+  // The free plan has no card, billing period or subscription behind it, though its status is Active
+  const onFreePlan = status.planType === 'FREE';
 
-  const canCancel = currentStatus === SubscriptionStatusResponseStatusEnum.Active;
+  const canManageBilling = !onFreePlan && currentStatus ? MANAGEABLE_STATUSES.includes(currentStatus) : false;
+
+  const canCancel = !onFreePlan && currentStatus === SubscriptionStatusResponseStatusEnum.Active;
 
   const needsSubscription = currentStatus ? SUBSCRIBE_STATUSES.includes(currentStatus) : false;
 
@@ -228,7 +231,7 @@ export const BillingSettings: React.FC = () => {
     ? PLAN_LABELS[currentTier.key]
     : onTrial
       ? 'Free trial'
-      : status.planType === 'FREE'
+      : onFreePlan
         ? 'Free plan'
         : 'Your plan';
 
@@ -249,7 +252,8 @@ export const BillingSettings: React.FC = () => {
             </S.PlanNameRow>
             {onTrial
               ? status.trialEndsAt && <S.PlanDate>Your trial ends on {formatDate(status.trialEndsAt)}</S.PlanDate>
-              : status.currentPeriodEnd && (
+              : !onFreePlan &&
+                status.currentPeriodEnd && (
                   <S.PlanDate>This billing period ends on {formatDate(status.currentPeriodEnd)}</S.PlanDate>
                 )}
             {canUpgrade && !onProfessional && (
