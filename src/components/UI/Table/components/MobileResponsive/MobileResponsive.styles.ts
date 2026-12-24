@@ -63,7 +63,7 @@ export const CardTitle = styled(Typography)(({ theme }) => ({
   fontSize: rem(16),
   fontWeight: 700,
   color: theme.palette.colors.black,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
 }));
 
 export const FieldsContainer = styled(Box)(() => ({
@@ -86,7 +86,7 @@ export const FieldLabel = styled(Typography)(({ theme }) => ({
   fontSize: rem(14),
   fontWeight: 500,
   color: theme.palette.colors.grey_600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
 }));
 
 export const FieldValueContainer = styled(Box)(() => ({
@@ -100,14 +100,14 @@ export const FieldValue = styled(Box)(({ theme }) => ({
   fontSize: rem(14),
   fontWeight: 400,
   color: theme.palette.colors.grey_800,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
 }));
 
 export const FieldRightValue = styled(Box)(({ theme }) => ({
   fontSize: rem(14),
   fontWeight: 400,
   color: theme.palette.colors.grey_800,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   marginLeft: 'auto',
 }));
 
@@ -156,7 +156,7 @@ export const SelectorAvatar = styled(Box)(({ theme }) => ({
   fontSize: rem(10),
   fontWeight: 600,
   color: theme.palette.colors.grey_600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   textTransform: 'uppercase',
   overflow: 'hidden',
   '& img': {
@@ -170,7 +170,7 @@ export const SelectorName = styled(Typography)(({ theme }) => ({
   fontSize: rem(12),
   fontWeight: 500,
   color: theme.palette.colors.grey_800,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
 }));
 
 export const ViewButton = styled(Box)(({ theme }) => {
@@ -186,7 +186,7 @@ export const ViewButton = styled(Box)(({ theme }) => {
     cursor: 'pointer',
     fontSize: rem(14),
     fontWeight: 600,
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     transition: 'background 0.2s ease',
     userSelect: 'none',
     width: rem(120),

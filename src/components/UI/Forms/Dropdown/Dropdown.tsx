@@ -130,7 +130,6 @@ export const BaseDropdown = memo((props: DropdownProps) => {
     }
     // If it's a primitive (string/number), find the matching option
     const matchingOption = options.find(opt => opt.value === String(fieldValueRaw));
-    console.log(`Dropdown [${name}]: raw=${fieldValueRaw}, options=${options.length}, matched=`, matchingOption);
 
     // If we found a match and the current value is primitive, update the form value
     if (matchingOption && setValue) {

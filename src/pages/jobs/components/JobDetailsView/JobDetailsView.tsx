@@ -1,14 +1,6 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { CircularProgress, Menu, MenuItem, useMediaQuery, useTheme } from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import CheckIcon from '@mui/icons-material/Check';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-// import IconButton from '@mui/material/IconButton';
-// import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-// import EditIcon from '@mui/icons-material/Edit';
+import { CircularProgress, useMediaQuery, useTheme } from '@mui/material';
 import { PageWrapper } from '../../../../components/UI/PageWrapper';
 import { NotFoundState } from '../../../../components/UI/NotFoundState';
 import { isMissingRecordError } from '../../../../utils/httpStatus';
@@ -16,36 +8,44 @@ import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded';
 import { jobService, jobTemplateService, companyClientService, customerService } from '../../../../services/api';
 import type {
   JobResponse,
+  JobUpdateRequest,
   JobTemplateResponse,
   ClientResponse,
   CustomerResponse,
   JobTemplateFieldResponse,
 } from '../../../../services/api';
+import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import * as S from '../../JobDetailsPage.styles';
-import { JobWorkflowStages } from '../JobWorkflowStages/JobWorkflowStages';
-import { JobDetailsSection } from '../JobDetailsSection/JobDetailsSection';
-import { AdditionalInformationSection } from '../AdditionalInformationSection';
-import { QuickActions } from '../QuickActions';
+import { JobHeader, JobOverview, JobPage, type JobTab } from '../JobOverview';
 import { JobDocumentsTab } from '../JobDetailsTabs/tabs/JobDocumentsTab';
-import { JobActivityLogTab } from '../JobDetailsTabs/tabs/JobActivityLogTab';
-import { StepActivityTab } from '../JobDetailsTabs/tabs/StepActivityTab';
-import { JobAssetsSection } from '../../../assets/components/JobAssetsSection/JobAssetsSection';
-import { JobEstimateTab } from '../JobDetailsTabs/tabs/JobEstimateTab';
-import { JobWorkLogsTab } from '../JobDetailsTabs/tabs/JobWorkLogsTab';
-import { JobFormsTab } from '../JobDetailsTabs/tabs/JobFormsTab';
-import { CustomerName, JobValue, Status, Progress, Created, OverviewContainer } from '../OverviewField';
+import { JobEstimate } from '../JobEstimate';
+import { JobForms } from '../JobForms';
+import { JobLog } from '../JobLog';
+import { JobMessages } from '../JobMessages';
+import { JobHours } from '../JobHours';
+import { JobTools } from '../JobTools';
 
-const JOB_TABS = ['overview', 'activity-log', 'estimate', 'documents', 'step-activity', 'work-logs', 'assets', 'forms'];
+// The ids are in saved links and notifications, so they stay as they were
+const JOB_TABS: JobTab[] = [
+  { id: 'overview', label: 'Steps' },
+  { id: 'step-activity', label: 'Messages' },
+  { id: 'work-logs', label: 'Hours' },
+  { id: 'estimate', label: 'Estimate' },
+  { id: 'activity-log', label: 'Activity log' },
+  { id: 'documents', label: 'Documents' },
+  { id: 'forms', label: 'Forms' },
+  { id: 'assets', label: 'Equipment' },
+];
 
-/** The tab named in the address, or Overview for an old or unknown tab (e.g. the removed Complaints tab). */
-const knownTab = (tab: string | null) => (tab && JOB_TABS.includes(tab) ? tab : 'overview');
+/** The tab named in the address, or the steps for an old or unknown tab (e.g. the removed Complaints tab). */
+const knownTab = (tab: string | null) => (JOB_TABS.some((t) => t.id === tab) ? tab! : 'overview');
 
 export const JobDetailsView: React.FC = () => {
   const { jobId } = useParams<{ jobId: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { showError } = useSnackbar();
+  const { showSuccess, showError } = useSnackbar();
 
   const [job, setJob] = useState<JobResponse | null>(null);
   const [template, setTemplate] = useState<JobTemplateResponse | null>(null);
@@ -56,51 +56,9 @@ export const JobDetailsView: React.FC = () => {
   // Why the job couldn't be shown: it isn't there, or loading it failed (so a retry may work)
   const [loadProblem, setLoadProblem] = useState<'missing' | 'failed' | null>(null);
   const [activeTab, setActiveTab] = useState<string>(() => knownTab(searchParams.get('tab')));
+  const [savingStatus, setSavingStatus] = useState(false);
   const theme = useTheme();
-  const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
-  const [tabMenuAnchor, setTabMenuAnchor] = useState<HTMLElement | null>(null);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const [canScroll, setCanScroll] = useState({ left: false, right: false });
-
-  const updateTabArrows = useCallback(() => {
-    const el = tabsRef.current;
-    if (!el) return;
-    setCanScroll({
-      left: el.scrollLeft > 4,
-      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
-    });
-  }, []);
-
-  // On narrow screens the tab bar scrolls sideways: keep the selected tab visible
-  // and show arrows so people can tell there are more tabs.
-  useEffect(() => {
-    const el = tabsRef.current;
-    el?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
-    updateTabArrows();
-    window.addEventListener('resize', updateTabArrows);
-    return () => window.removeEventListener('resize', updateTabArrows);
-  }, [activeTab, updateTabArrows]);
-
-  const TAB_LIST = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'activity-log', label: 'Activity Log' },
-    { id: 'estimate', label: 'Estimate' },
-    { id: 'documents', label: 'Documents' },
-    { id: 'step-activity', label: 'Step Activity' },
-    { id: 'work-logs', label: 'Work Logs' },
-    { id: 'assets', label: 'Assets' },
-    { id: 'forms', label: 'Forms' },
-  ];
-  const activeTabIndex = Math.max(
-    0,
-    TAB_LIST.findIndex((t) => t.id === activeTab)
-  );
-
-  const scrollTabs = (dir: 1 | -1) => {
-    const el = tabsRef.current;
-    el?.scrollBy?.({ left: dir * el.clientWidth * 0.6, behavior: 'smooth' });
-  };
-  const [workflowUpdateTrigger, setWorkflowUpdateTrigger] = useState(0);
+  const phone = useMediaQuery(theme.breakpoints.down('sm'));
 
   useEffect(() => {
     const tab = knownTab(searchParams.get('tab'));
@@ -118,10 +76,6 @@ export const JobDetailsView: React.FC = () => {
       { replace: true }
     );
   };
-
-  const handleWorkflowUpdate = useCallback(() => {
-    setWorkflowUpdateTrigger((prev) => prev + 1);
-  }, []);
 
   const fetchJobDetails = useCallback(async () => {
     if (!jobId) return;
@@ -190,11 +144,11 @@ export const JobDetailsView: React.FC = () => {
 
   if (loading) {
     return (
-      <PageWrapper title="" description="">
+      <JobPage>
         <S.JobDetailsViewCenter>
           <CircularProgress />
         </S.JobDetailsViewCenter>
-      </PageWrapper>
+      </JobPage>
     );
   }
 
@@ -223,193 +177,73 @@ export const JobDetailsView: React.FC = () => {
     );
   }
 
+  const saveStatus = async (status: NonNullable<JobUpdateRequest['status']>) => {
+    if (!job.id) return;
+    setSavingStatus(true);
+    try {
+      setJob((await jobService.patchJob(job.id, { status })).data);
+      showSuccess('Job status saved');
+    } catch (error) {
+      showError(extractErrorMessage(error, "The status didn't save. Try again."));
+    } finally {
+      setSavingStatus(false);
+    }
+  };
+
+  const section = () => {
+    switch (activeTab) {
+      case 'documents':
+        return <JobDocumentsTab job={job} />;
+      default:
+        return null;
+    }
+  };
+
+  // A phone has room for two tabs, so Hours waits under "More" there
+  const onShow = phone ? 2 : 3;
+
   return (
-    <PageWrapper title="" description="">
-      <S.ContentContainer>
-        {/* Header */}
-        <S.JobHeader>
-          <S.JobHeaderLeft>
-            <S.BackButton onClick={handleBackClick}>
-              <ArrowBackIcon />
-            </S.BackButton>
-            <S.JobHeaderInfo>
-              <S.JobHeaderTitle>{customer?.name || 'No Customer'}</S.JobHeaderTitle>
-              <S.JobHeaderMeta>
-                {job.id}-{template?.name || 'Mayday Resources'}
-              </S.JobHeaderMeta>
-            </S.JobHeaderInfo>
-          </S.JobHeaderLeft>
-
-          {/* <S.JobHeaderRight>
-            <S.AssignedToSelector>
-              <span className="label">Assigned to</span>
-              <KeyboardArrowDownIcon fontSize="small" />
-            </S.AssignedToSelector>
-            <IconButton size="small">
-              <EditIcon />
-            </IconButton>
-          </S.JobHeaderRight> */}
-        </S.JobHeader>
-
-        {/* Tabs Navigation */}
-        {isPhone ? (
-          <>
-            <S.TabPicker
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={Boolean(tabMenuAnchor)}
-              onClick={(e) => setTabMenuAnchor(e.currentTarget)}
-            >
-              <span className="text">
-                <span className="hint">
-                  Tap to switch section · {activeTabIndex + 1} of {TAB_LIST.length}
-                </span>
-                <span className="label">{TAB_LIST[activeTabIndex].label}</span>
-              </span>
-              <span className="chevron">
-                <KeyboardArrowDownIcon />
-              </span>
-            </S.TabPicker>
-            <Menu
-              anchorEl={tabMenuAnchor}
-              open={Boolean(tabMenuAnchor)}
-              onClose={() => setTabMenuAnchor(null)}
-              slotProps={{ paper: { sx: { minWidth: 240, borderRadius: '14px', mt: 0.5 } } }}
-            >
-              {TAB_LIST.map((t) => (
-                <MenuItem
-                  key={t.id}
-                  selected={t.id === activeTab}
-                  onClick={() => {
-                    handleTabChange(t.id);
-                    setTabMenuAnchor(null);
-                  }}
-                  sx={{ minHeight: 46, fontWeight: t.id === activeTab ? 700 : 500, justifyContent: 'space-between' }}
-                >
-                  {t.label}
-                  {t.id === activeTab && <CheckIcon fontSize="small" />}
-                </MenuItem>
-              ))}
-            </Menu>
-          </>
-        ) : (
-        <S.TabsViewport>
-        {canScroll.left && (
-          <S.TabsScrollArrow side="left" type="button" aria-label="Scroll tabs left" onClick={() => scrollTabs(-1)}>
-            <ChevronLeftIcon />
-          </S.TabsScrollArrow>
-        )}
-        {canScroll.right && (
-          <S.TabsScrollArrow side="right" type="button" aria-label="Scroll tabs right" onClick={() => scrollTabs(1)}>
-            <ChevronRightIcon />
-          </S.TabsScrollArrow>
-        )}
-        <S.TabsContainer ref={tabsRef} onScroll={updateTabArrows}>
-          <S.TabButton active={activeTab === 'overview'} aria-current={activeTab === 'overview' ? 'page' : undefined} onClick={() => handleTabChange('overview')}>
-            Overview
-          </S.TabButton>
-          <S.TabButton active={activeTab === 'activity-log'} aria-current={activeTab === 'activity-log' ? 'page' : undefined} onClick={() => handleTabChange('activity-log')}>
-            Activity Log
-          </S.TabButton>
-          <S.TabButton active={activeTab === 'estimate'} aria-current={activeTab === 'estimate' ? 'page' : undefined} onClick={() => handleTabChange('estimate')}>
-            Estimate
-          </S.TabButton>
-          {/* <S.TabButton active={activeTab === 'financials'} aria-current={activeTab === 'financials' ? 'page' : undefined} onClick={() => handleTabChange('financials')}>
-            Financials
-          </S.TabButton> */}
-          <S.TabButton active={activeTab === 'documents'} aria-current={activeTab === 'documents' ? 'page' : undefined} onClick={() => handleTabChange('documents')}>
-            Documents
-          </S.TabButton>
-          <S.TabButton active={activeTab === 'step-activity'} aria-current={activeTab === 'step-activity' ? 'page' : undefined} onClick={() => handleTabChange('step-activity')}>
-            Step Activity
-          </S.TabButton>
-          <S.TabButton active={activeTab === 'work-logs'} aria-current={activeTab === 'work-logs' ? 'page' : undefined} onClick={() => handleTabChange('work-logs')}>
-            Work Logs
-          </S.TabButton>
-          <S.TabButton active={activeTab === 'assets'} aria-current={activeTab === 'assets' ? 'page' : undefined} onClick={() => handleTabChange('assets')}>
-            Assets
-          </S.TabButton>
-          {/* <S.TabButton active={activeTab === 'history'} aria-current={activeTab === 'history' ? 'page' : undefined} onClick={() => handleTabChange('history')}>
-            History
-          </S.TabButton> */}
-          <S.TabButton active={activeTab === 'forms'} aria-current={activeTab === 'forms' ? 'page' : undefined} onClick={() => handleTabChange('forms')}>
-            Forms
-          </S.TabButton>
-        </S.TabsContainer>
-        </S.TabsViewport>
-        )}
-
-        {/* Overview Fields */}
-        {activeTab === 'overview' && (
-          <OverviewContainer>
-            <CustomerName name={job.customerName || customer?.name} />
-            <JobValue jobId={job.id!} workflowUpdateTrigger={workflowUpdateTrigger} />
-            <Status status={job.status} />
-            <Progress jobId={job.id!} workflowUpdateTrigger={workflowUpdateTrigger} />
-            <Created createdAt={job.createdAt} />
-          </OverviewContainer>
-        )}
-
-        {/* Main Content Layout */}
-        <S.JobDetailsLayout fullWidth={activeTab !== 'overview'}>
-          {/* Left Sidebar - Workflow (overview only) */}
-          {activeTab === 'overview' && <JobWorkflowStages job={job} onStepUpdate={handleWorkflowUpdate} />}
-
-          {/* Right Content - Details */}
-          <S.MainContentPanel>
-            {activeTab === 'documents' ? (
-              <S.DetailsSection>
-                <JobDocumentsTab job={job} />
-              </S.DetailsSection>
-            ) : activeTab === 'activity-log' ? (
-              <S.DetailsSection>
-                <JobActivityLogTab job={job} refreshTrigger={workflowUpdateTrigger} />
-              </S.DetailsSection>
-            ) : activeTab === 'step-activity' ? (
-              <S.DetailsSection>
-                <StepActivityTab job={job} />
-              </S.DetailsSection>
-            ) : activeTab === 'assets' ? (
-              <S.DetailsSection>
-                <JobAssetsSection jobId={job.id!} />
-              </S.DetailsSection>
-            ) : activeTab === 'work-logs' ? (
-              <S.DetailsSection>
-                <JobWorkLogsTab job={job} />
-              </S.DetailsSection>
-            ) : activeTab === 'estimate' ? (
-              <S.DetailsSection>
-                <JobEstimateTab job={job} />
-              </S.DetailsSection>
-            ) : activeTab === 'forms' ? (
-              <S.DetailsSection>
-                <JobFormsTab job={job} />
-              </S.DetailsSection>
-            ) : (
-              <>
-                {/* Job Details Section */}
-                <JobDetailsSection
-                  job={job}
-                  client={client}
-                  customer={customer}
-                  template={template}
-                  templateFields={templateFields}
-                  title="Job Details"
-                  onJobUpdate={(updatedJob) => setJob(updatedJob)}
-                  onCustomerUpdate={(updatedCustomer) => setCustomer(updatedCustomer)}
-                  onClientUpdate={(updatedClient) => setClient(updatedClient)}
-                />
-
-                {/* Additional Information Section - Description and Attachments */}
-                <AdditionalInformationSection job={job} />
-
-                {/* Quick Actions */}
-                <QuickActions job={job} />
-              </>
-            )}
-          </S.MainContentPanel>
-        </S.JobDetailsLayout>
-      </S.ContentContainer>
-    </PageWrapper>
+    <JobPage>
+      <JobHeader
+        job={job}
+        templateName={template?.name || job.templateName}
+        tabs={JOB_TABS.slice(0, onShow)}
+        moreTabs={JOB_TABS.slice(onShow)}
+        activeTab={activeTab}
+        savingStatus={savingStatus}
+        onTab={handleTabChange}
+        onBack={handleBackClick}
+        onStatus={saveStatus}
+      />
+      {activeTab === 'overview' ? (
+        <JobOverview
+          job={job}
+          customer={customer}
+          client={client}
+          template={template}
+          templateFields={templateFields}
+          savingStatus={savingStatus}
+          onJobUpdate={setJob}
+          onCustomerUpdate={setCustomer}
+          onClientUpdate={setClient}
+          onCompleteJob={() => saveStatus('COMPLETED')}
+          onOpenTab={handleTabChange}
+        />
+      ) : activeTab === 'step-activity' ? (
+        <JobMessages job={job} />
+      ) : activeTab === 'work-logs' ? (
+        <JobHours job={job} />
+      ) : activeTab === 'estimate' ? (
+        <JobEstimate job={job} />
+      ) : activeTab === 'activity-log' ? (
+        <JobLog job={job} />
+      ) : activeTab === 'forms' ? (
+        <JobForms job={job} />
+      ) : activeTab === 'assets' ? (
+        <JobTools job={job} />
+      ) : (
+        <S.DetailsSection>{section()}</S.DetailsSection>
+      )}
+    </JobPage>
   );
 };

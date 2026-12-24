@@ -5,11 +5,11 @@ export interface IStyledInputProp {
   variants?: string[];
 }
 
-export const StyledFormControl = styled(FormControl)(({ theme: {} }) => ({
+export const StyledFormControl = styled(FormControl)({
   width: '100%',
   rowGap: rem(6),
   outline: 'none',
-}));
+});
 
 export const StyledInput = styled(InputBase, {
   shouldForwardProp: (prop) => prop !== 'variants',
@@ -116,9 +116,9 @@ export const ErrorWrapper = styled(Box)(({ theme }) => ({
   marginTop: rem(4),
 }));
 
-export const InputWrapper = styled(Box)(({ theme: {} }) => ({
+export const InputWrapper = styled(Box)({
   position: 'relative',
-}));
+});
 
 export const InputLabel = styled('label')(({ theme }) => ({
   fontSize: rem(14),

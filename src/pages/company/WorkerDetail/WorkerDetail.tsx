@@ -25,6 +25,7 @@ import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
 import { useFetch } from '../../../hooks';
 import * as S from './WorkerDetail.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 export const WorkerDetail: React.FC = () => {
   const { workerId } = useParams<{ workerId: string }>();
@@ -104,6 +105,7 @@ export const WorkerDetail: React.FC = () => {
   const {
     data: rawCertificates,
     loading: loadingCertificates,
+    error: certificatesError,
     refetch: refetchCertificates,
   } = useFetch(
     () => certificateService.getWorkerCertificates(numericWorkerId),
@@ -174,37 +176,41 @@ export const WorkerDetail: React.FC = () => {
 
   const certificateColumns = useMemo(() => createCertificateColumns(), []);
 
-  if (loadingWorker) {
+  if (loadingWorker && !worker) {
     return <Loader />;
+  }
+
+  if (!worker) {
+    return <LoadFailed what="this worker" onRetry={refetchWorker} />;
   }
 
   return (
     <S.PageContent>
       <S.ProfileHeaderCard>
-        <AvatarUpload photoUrl={worker?.photoUrl} name={worker?.name} editable={canManageWorkers} onUpload={handlePhotoUpload} />
+        <AvatarUpload photoUrl={worker.photoUrl} name={worker.name} editable={canManageWorkers} onUpload={handlePhotoUpload} />
 
         <S.HeaderTop>
           <S.IdBlock>
             <S.HeaderTitleRow>
-              <S.HeaderTitle>{worker?.name || 'Worker'}</S.HeaderTitle>
-              {worker?.archived && (
+              <S.HeaderTitle>{worker.name || 'Worker'}</S.HeaderTitle>
+              {worker.archived && (
                 <Badge variant="default" size="small">
                   Archived
                 </Badge>
               )}
             </S.HeaderTitleRow>
             <S.HeaderMetaRow>
-              {worker?.username && <span>@{worker.username}</span>}
-              {worker?.email && (
+              {worker.username && <span>@{worker.username}</span>}
+              {worker.email && (
                 <>
                   <S.HeaderMetaDot>&bull;</S.HeaderMetaDot>
                   <a href={`mailto:${worker.email}`}>{worker.email}</a>
                 </>
               )}
-              {(worker?.telephone || worker?.mobile) && (
+              {(worker.telephone || worker.mobile) && (
                 <>
                   <S.HeaderMetaDot>&bull;</S.HeaderMetaDot>
-                  <span>{worker?.telephone || worker?.mobile}</span>
+                  <span>{worker.telephone || worker.mobile}</span>
                 </>
               )}
             </S.HeaderMetaRow>
@@ -248,8 +254,8 @@ export const WorkerDetail: React.FC = () => {
                   sx={{ width: 120 }}
                 />
               ) : (
-                <S.RateValue $empty={worker?.hourlyRate == null}>
-                  {worker?.hourlyRate != null ? (
+                <S.RateValue $empty={worker.hourlyRate == null}>
+                  {worker.hourlyRate != null ? (
                     <>
                       {worker.hourlyRate}
                       <span>/hr</span>
@@ -275,8 +281,8 @@ export const WorkerDetail: React.FC = () => {
                   sx={{ width: 120 }}
                 />
               ) : (
-                <S.RateValue $empty={worker?.overtimeRate == null}>
-                  {worker?.overtimeRate != null ? (
+                <S.RateValue $empty={worker.overtimeRate == null}>
+                  {worker.overtimeRate != null ? (
                     <>
                       {worker.overtimeRate}
                       <span>/hr</span>
@@ -318,6 +324,7 @@ export const WorkerDetail: React.FC = () => {
           showActions={canManageWorkers}
           actions={certificateActions}
           loading={loadingCertificates}
+          failed={!!certificatesError && { what: 'the certificates', onRetry: refetchCertificates }}
           emptyMessage="No certificates on file for this worker."
           rowsPerPage={10}
           showPagination

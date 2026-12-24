@@ -48,6 +48,7 @@ interface JobFilterPanelProps {
   customerOptions: DropdownOption[];
   clientOptions: DropdownOption[];
   workflowOptions: DropdownOption[];
+  withView?: boolean;
 }
 
 export const JobFilterPanel: React.FC<JobFilterPanelProps> = ({
@@ -61,6 +62,7 @@ export const JobFilterPanel: React.FC<JobFilterPanelProps> = ({
   customerOptions,
   clientOptions,
   workflowOptions,
+  withView = true,
 }) => {
   const [draft, setDraft] = useState<JobFilters>(currentFilters);
   // Incremented only when we want to force-remount the dropdowns (panel open /
@@ -101,7 +103,7 @@ export const JobFilterPanel: React.FC<JobFilterPanelProps> = ({
     setDraft({});
     setDropdownKey((k) => k + 1);
     onApply({});
-    onChangeViewTab('active');
+    if (withView) onChangeViewTab('active');
     onClose();
   };
 
@@ -124,25 +126,28 @@ export const JobFilterPanel: React.FC<JobFilterPanelProps> = ({
     >
       <PanelContainer>
         <PanelHeader>
-          <PanelTitle variant="subtitle2">View & Filter</PanelTitle>
+          <PanelTitle variant="subtitle2">{withView ? 'View & Filter' : 'Filter'}</PanelTitle>
         </PanelHeader>
 
         <Divider />
 
         <PanelBody>
-          <FilterRow label="View">
-            <StandaloneDropdown
-              key={`view-${dropdownKey}`}
-              name="filter-view"
-              placeHolder="Select view"
-              preFetchedOptions={VIEW_OPTIONS}
-              defaultValue={toOption(VIEW_OPTIONS, viewTab) as unknown as string}
-              onChange={handleViewChange}
-              disableClearable
-              hideErrorMessage
-              fullWidth
-            />
-          </FilterRow>
+          {/* The page of all jobs has tabs for this */}
+          {withView && (
+            <FilterRow label="View">
+              <StandaloneDropdown
+                key={`view-${dropdownKey}`}
+                name="filter-view"
+                placeHolder="Select view"
+                preFetchedOptions={VIEW_OPTIONS}
+                defaultValue={toOption(VIEW_OPTIONS, viewTab)}
+                onChange={handleViewChange}
+                disableClearable
+                hideErrorMessage
+                fullWidth
+              />
+            </FilterRow>
+          )}
 
           <FilterSection $disabled={isFiltersDisabled}>
             <FilterRow label="Status">
@@ -151,7 +156,7 @@ export const JobFilterPanel: React.FC<JobFilterPanelProps> = ({
                 name="filter-status"
                 placeHolder={statusPlaceholder}
                 preFetchedOptions={STATUS_OPTIONS}
-                defaultValue={toOption(STATUS_OPTIONS, draft.status) as unknown as string}
+                defaultValue={toOption(STATUS_OPTIONS, draft.status)}
                 onChange={set('status')}
                 hideErrorMessage
                 fullWidth
@@ -166,7 +171,7 @@ export const JobFilterPanel: React.FC<JobFilterPanelProps> = ({
                   name="filter-template"
                   placeHolder="Any template"
                   preFetchedOptions={templateOptions}
-                  defaultValue={toOption(templateOptions, draft.templateName) as unknown as string}
+                  defaultValue={toOption(templateOptions, draft.templateName)}
                   onChange={set('templateName')}
                   hideErrorMessage
                   fullWidth
@@ -181,7 +186,7 @@ export const JobFilterPanel: React.FC<JobFilterPanelProps> = ({
                   name="filter-customer"
                   placeHolder="Any customer"
                   preFetchedOptions={customerOptions}
-                  defaultValue={toOption(customerOptions, draft.customerName) as unknown as string}
+                  defaultValue={toOption(customerOptions, draft.customerName)}
                   onChange={set('customerName')}
                   hideErrorMessage
                   fullWidth
@@ -196,7 +201,7 @@ export const JobFilterPanel: React.FC<JobFilterPanelProps> = ({
                   name="filter-client"
                   placeHolder="Any client"
                   preFetchedOptions={clientOptions}
-                  defaultValue={toOption(clientOptions, draft.clientName) as unknown as string}
+                  defaultValue={toOption(clientOptions, draft.clientName)}
                   onChange={set('clientName')}
                   hideErrorMessage
                   fullWidth
@@ -211,7 +216,7 @@ export const JobFilterPanel: React.FC<JobFilterPanelProps> = ({
                   name="filter-workflow"
                   placeHolder="Any workflow"
                   preFetchedOptions={workflowOptions}
-                  defaultValue={toOption(workflowOptions, draft.workflowName) as unknown as string}
+                  defaultValue={toOption(workflowOptions, draft.workflowName)}
                   onChange={set('workflowName')}
                   hideErrorMessage
                   fullWidth

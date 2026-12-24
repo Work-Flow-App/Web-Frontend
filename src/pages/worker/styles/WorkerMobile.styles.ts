@@ -22,7 +22,7 @@ export const WorkerHeader = styled(Box)(() => ({
   padding: '4px 0 8px',
   '& h1': {
     margin: 0,
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     fontSize: '22px',
     fontWeight: 800,
     color: floowColors.text.heading,
@@ -73,7 +73,7 @@ export const FilterTab = styled('button', {
   shouldForwardProp: (prop) => prop !== 'active',
 })<FilterTabProps>(({ active }) => ({
   padding: '8px 16px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '12px',
   fontWeight: 700,
   letterSpacing: '0.04em',
@@ -154,7 +154,7 @@ export const RefBadge = styled(Box)(() => ({
   padding: '4px 10px',
   background: floowColors.tailwind.gray[100],
   borderRadius: '6px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '11px',
   fontWeight: 700,
   letterSpacing: '0.04em',
@@ -177,7 +177,7 @@ export const StatusPill = styled(Box, {
   borderRadius: '999px',
   background: bg,
   color: fg,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '11px',
   fontWeight: 700,
   letterSpacing: '0.04em',
@@ -193,7 +193,7 @@ export const StatusPill = styled(Box, {
 
 export const TaskTitle = styled('h3')(() => ({
   margin: 0,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '16px',
   fontWeight: 700,
   color: floowColors.text.heading,
@@ -203,7 +203,7 @@ export const TaskTitle = styled('h3')(() => ({
 
 export const TaskDescription = styled('p')(() => ({
   margin: 0,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '13px',
   fontWeight: 400,
   color: floowColors.text.muted,
@@ -227,7 +227,7 @@ export const InfoLine = styled(Box)(() => ({
   display: 'flex',
   alignItems: 'flex-start',
   gap: '8px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '13px',
   fontWeight: 500,
   color: floowColors.text.heading,
@@ -250,7 +250,7 @@ export const TimelineRow = styled(Box, {
   display: 'flex',
   alignItems: 'center',
   gap: '6px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '12px',
   fontWeight: 600,
   color: fg,
@@ -269,7 +269,7 @@ export const EmptyState = styled(Box)(() => ({
   padding: '60px 24px',
   textAlign: 'center',
   color: floowColors.text.muted,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '14px',
   fontWeight: 500,
   '& svg': {
@@ -295,7 +295,7 @@ export const StepBadgesRow = styled(Box)(() => ({
 
 export const PageTitle = styled('h1')(() => ({
   margin: '4px 0 12px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '26px',
   fontWeight: 800,
   color: floowColors.text.heading,
@@ -341,7 +341,7 @@ export const AccordionHeader = styled('button')(() => ({
   padding: '14px 16px 14px 22px',
   cursor: 'pointer',
   textAlign: 'left',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   '&:hover': {
     background: floowColors.tailwind.gray[50],
   },
@@ -371,7 +371,7 @@ export const AccordionIcon = styled(Box, {
 
 export const AccordionTitle = styled('span')(() => ({
   flex: 1,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '15px',
   fontWeight: 700,
   color: floowColors.text.heading,
@@ -404,7 +404,7 @@ export const AccordionBodyRow = styled(Box)(() => ({
   flexDirection: 'column',
   gap: '4px',
   '& .label': {
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     fontSize: '11px',
     fontWeight: 700,
     letterSpacing: '0.04em',
@@ -412,7 +412,7 @@ export const AccordionBodyRow = styled(Box)(() => ({
     textTransform: 'uppercase',
   },
   '& .value': {
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     fontSize: '14px',
     fontWeight: 500,
     color: floowColors.text.heading,
@@ -428,7 +428,7 @@ export const PrimaryActionButton = styled('button')(() => ({
   borderRadius: '12px',
   background: 'rgba(244, 67, 54, 0.10)',
   color: '#D32F2F',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '14px',
   fontWeight: 700,
   letterSpacing: '0.01em',
@@ -463,7 +463,7 @@ export const FloatingActionButton = styled('button')(() => ({
   borderRadius: '999px',
   background: '#FF8A00',
   color: floowColors.white,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '14px',
   fontWeight: 700,
   cursor: 'pointer',
@@ -490,7 +490,7 @@ export const ActivityCard = styled(Box)(() => ({
   gap: '10px',
   cursor: 'pointer',
   transition: 'all 0.2s ease',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '14px',
   fontWeight: 600,
   color: floowColors.indigo.main,
@@ -550,7 +550,7 @@ export const HeroCompletionCard = styled(Box)(() => ({
   flexDirection: 'column',
   gap: '12px',
   color: floowColors.white,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   boxShadow: '0 10px 24px rgba(0,0,0,0.18)',
   overflow: 'hidden',
   '&::after': {
@@ -612,7 +612,7 @@ export const HeroProgressFill = styled(Box, {
 
 export const SectionTitle = styled('h2')(() => ({
   margin: '4px 0 0',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '18px',
   fontWeight: 800,
   color: floowColors.text.heading,
@@ -647,7 +647,7 @@ export const BreakdownTile = styled(Box, {
   display: 'flex',
   flexDirection: 'column',
   gap: '10px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   minWidth: 0,
   transition: 'all 0.2s ease',
   '&:hover': {
@@ -694,7 +694,7 @@ export const DistributionCard = styled(Box)(() => ({
   gap: '14px',
   '& h3': {
     margin: 0,
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     fontSize: '15px',
     fontWeight: 700,
     color: floowColors.text.heading,
@@ -706,7 +706,7 @@ export const DistributionRow = styled(Box)(() => ({
   gridTemplateColumns: '88px 1fr 28px',
   alignItems: 'center',
   gap: '12px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   '& .label': {
     fontSize: '11px',
     fontWeight: 700,
@@ -759,7 +759,7 @@ export const LocationCard = styled(Box)(() => ({
   gap: '12px',
   cursor: 'pointer',
   transition: 'all 0.2s ease',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   '&:hover': {
     borderColor: floowColors.tailwind.gray[300],
     transform: 'translateY(-1px)',
@@ -809,230 +809,8 @@ export const LocationCard = styled(Box)(() => ({
   },
 }));
 
-export const StatsGrid = styled(Box)(() => ({
-  display: 'grid',
-  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-  gap: '10px',
-  '@media (min-width: 720px)': {
-    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-    gap: '16px',
-  },
-}));
 
-interface StatCardProps {
-  accent: string;
-}
 
-export const StatCard = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'accent',
-})<StatCardProps>(({ accent }) => ({
-  position: 'relative',
-  background: floowColors.white,
-  border: `1px solid ${floowColors.tailwind.gray[200]}`,
-  borderRadius: '14px',
-  padding: '14px 14px 14px 18px',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6px',
-  boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-  fontFamily: 'Manrope, sans-serif',
-  minWidth: 0,
-  '&::before': {
-    content: '""',
-    position: 'absolute',
-    top: 12,
-    bottom: 12,
-    left: 6,
-    width: 3,
-    borderRadius: '3px',
-    background: accent,
-  },
-  '& .label': {
-    fontSize: '10px',
-    fontWeight: 700,
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
-    color: floowColors.text.muted,
-    lineHeight: 1.3,
-  },
-  '& .value': {
-    fontSize: '28px',
-    fontWeight: 800,
-    color: floowColors.text.heading,
-    lineHeight: 1.1,
-  },
-  '& .meta': {
-    fontSize: '11px',
-    fontWeight: 600,
-    color: floowColors.text.muted,
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '4px',
-    '& svg': {
-      fontSize: 14,
-    },
-  },
-}));
-
-export const SectionHeader = styled(Box)(() => ({
-  display: 'flex',
-  alignItems: 'baseline',
-  justifyContent: 'space-between',
-  gap: '10px',
-  '& h2': {
-    margin: 0,
-    fontFamily: 'Manrope, sans-serif',
-    fontSize: '16px',
-    fontWeight: 700,
-    color: floowColors.text.heading,
-  },
-  '& .subtitle': {
-    fontFamily: 'Manrope, sans-serif',
-    fontSize: '12px',
-    color: floowColors.text.muted,
-    fontWeight: 500,
-  },
-}));
-
-export const PipelineRail = styled(Box)(() => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '8px',
-  overflowX: 'auto',
-  padding: '4px 2px',
-  WebkitOverflowScrolling: 'touch',
-  scrollbarWidth: 'none',
-  '&::-webkit-scrollbar': {
-    display: 'none',
-  },
-}));
-
-interface PipelinePillProps {
-  bg: string;
-  fg: string;
-  active?: boolean;
-}
-
-export const PipelinePill = styled('button', {
-  shouldForwardProp: (prop) => prop !== 'bg' && prop !== 'fg' && prop !== 'active',
-})<PipelinePillProps>(({ bg, fg, active }) => ({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '6px',
-  padding: '8px 14px',
-  border: 'none',
-  borderRadius: '999px',
-  background: bg,
-  color: fg,
-  fontFamily: 'Manrope, sans-serif',
-  fontSize: '12px',
-  fontWeight: 700,
-  cursor: 'pointer',
-  whiteSpace: 'nowrap',
-  flexShrink: 0,
-  transition: 'all 0.2s ease',
-  outline: active ? `2px solid ${fg}` : 'none',
-  outlineOffset: '1px',
-  '&:hover': {
-    transform: 'translateY(-1px)',
-  },
-  '& .count': {
-    background: 'rgba(0,0,0,0.08)',
-    borderRadius: '999px',
-    padding: '0 8px',
-    fontSize: '11px',
-    fontWeight: 800,
-  },
-}));
-
-export const PipelineArrow = styled('span')(() => ({
-  fontSize: '18px',
-  color: floowColors.tailwind.gray[300],
-  flexShrink: 0,
-  fontWeight: 700,
-}));
-
-export const EventCard = styled(Box)(() => ({
-  background: floowColors.white,
-  border: `1px solid ${floowColors.tailwind.gray[200]}`,
-  borderRadius: '14px',
-  padding: '12px',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4px',
-  boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-}));
-
-export const EventRow = styled(Box)(() => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '12px',
-  padding: '10px 8px',
-  borderRadius: '10px',
-  cursor: 'pointer',
-  transition: 'background 0.2s ease',
-  '&:hover': {
-    background: floowColors.tailwind.gray[50],
-  },
-  '& + &': {
-    borderTop: `1px solid ${floowColors.tailwind.gray[100]}`,
-  },
-}));
-
-interface EventBadgeProps {
-  bg: string;
-}
-
-export const EventBadge = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'bg',
-})<EventBadgeProps>(({ bg }) => ({
-  width: 40,
-  height: 40,
-  borderRadius: '10px',
-  background: bg,
-  color: floowColors.white,
-  fontFamily: 'Manrope, sans-serif',
-  fontWeight: 800,
-  fontSize: '15px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-}));
-
-export const EventBody = styled(Box)(() => ({
-  flex: 1,
-  minWidth: 0,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4px',
-  '& .name': {
-    fontFamily: 'Manrope, sans-serif',
-    fontSize: '14px',
-    fontWeight: 700,
-    color: floowColors.text.heading,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  '& .meta': {
-    fontFamily: 'Manrope, sans-serif',
-    fontSize: '12px',
-    fontWeight: 500,
-    color: floowColors.text.muted,
-  },
-}));
-
-export const EventChevron = styled(Box)(() => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  color: floowColors.tailwind.gray[300],
-  flexShrink: 0,
-  '& svg': {
-    fontSize: 22,
-  },
-}));
 
 export const WorkLogsHeader = styled(Box)(() => ({
   display: 'flex',
@@ -1042,7 +820,7 @@ export const WorkLogsHeader = styled(Box)(() => ({
   flexWrap: 'wrap',
   '& h3': {
     margin: 0,
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     fontSize: '15px',
     fontWeight: 700,
     color: floowColors.text.heading,
@@ -1066,7 +844,7 @@ export const WorkLogsSummaryTile = styled(Box)(() => ({
   display: 'flex',
   flexDirection: 'column',
   gap: '4px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   '& .label': {
     fontSize: '10px',
     fontWeight: 700,
@@ -1115,7 +893,7 @@ export const WorkLogTopRow = styled(Box)(() => ({
   justifyContent: 'space-between',
   gap: '8px',
   flexWrap: 'wrap',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   '& .date': {
     fontSize: '13px',
     fontWeight: 700,
@@ -1135,7 +913,7 @@ export const WorkLogTimeRow = styled(Box)(() => ({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '6px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '12px',
   fontWeight: 600,
   color: floowColors.text.muted,
@@ -1145,7 +923,7 @@ export const WorkLogTimeRow = styled(Box)(() => ({
 }));
 
 export const WorkLogDescription = styled(Box)(() => ({
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '13px',
   fontWeight: 400,
   color: floowColors.text.heading,
@@ -1154,7 +932,7 @@ export const WorkLogDescription = styled(Box)(() => ({
 }));
 
 export const WorkLogMeta = styled(Box)(() => ({
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '11px',
   fontWeight: 500,
   color: floowColors.text.muted,

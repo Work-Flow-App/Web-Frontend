@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useRef, memo, useCallback } from 'react';
+import React, { useEffect, useMemo, useState, useRef, memo, useCallback } from 'react';
 import { TextField, CircularProgress, FormHelperText, InputLabel } from '@mui/material';
-import type { DropdownProps, DropdownOption } from './Dropdown.types';
+import type { DropdownProps, DropdownOption, DropdownValue } from './Dropdown.types';
 import * as S from './Dropdown.styles';
 
 // Helper function to add scrollbar classes
@@ -74,13 +74,17 @@ export const StandaloneDropdown = memo((props: DropdownProps) => {
   const [hasValue, setHasValue] = useState<boolean>(false);
   const [hasError, setHasError] = useState<boolean>(false);
   const [inputFieldValue, setInputFieldValue] = useState<string>('');
-  const [internalValue, setInternalValue] = useState<DropdownOption | null>(
-    controlledValue || defaultValue || null
-  );
+  const [internalValue, setInternalValue] = useState<DropdownValue | null>(controlledValue || defaultValue || null);
   const parentRef = useRef<HTMLDivElement>(null);
 
-  // Use controlled value if provided, otherwise use internal state
-  const fieldValue = controlledValue !== undefined ? controlledValue : internalValue;
+  // Callers may pass the whole option or only its value, e.g. 'EDITOR'. The box needs the
+  // option, or it looks empty.
+  const givenValue = controlledValue !== undefined ? controlledValue : internalValue;
+  const fieldValue = useMemo(() => {
+    if (givenValue === null || typeof givenValue === 'object') return givenValue;
+    const known = setFetchedOption ? setFetchedOption(preFetchedOptions, name) : (preFetchedOptions as DropdownOption[]);
+    return [...options, ...known].find((option) => option.value === givenValue) ?? null;
+  }, [givenValue, options, preFetchedOptions, setFetchedOption, name]);
 
   // Local Variables
   const isValueFetchableOnPress = apiHook && isAsync;

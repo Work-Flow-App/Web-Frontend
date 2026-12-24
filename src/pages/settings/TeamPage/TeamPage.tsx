@@ -31,12 +31,15 @@ export const TeamPage: React.FC = () => {
   const [members, setMembers] = useState<MemberTableRow[]>([]);
   const [invitations, setInvitations] = useState<InvitationTableRow[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(true);
+  const [membersFailed, setMembersFailed] = useState(false);
   const [loadingInvitations, setLoadingInvitations] = useState(false);
+  const [invitationsFailed, setInvitationsFailed] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
 
   const fetchMembers = useCallback(async () => {
     try {
       setLoadingMembers(true);
+      setMembersFailed(false);
       const response = await companyMemberService.getMembers();
       const data = Array.isArray(response.data) ? response.data : [];
       setMembers(
@@ -52,6 +55,7 @@ export const TeamPage: React.FC = () => {
         }))
       );
     } catch (error) {
+      setMembersFailed(true);
       showError(extractErrorMessage(error, 'Failed to load team members.'));
     } finally {
       setLoadingMembers(false);
@@ -61,6 +65,7 @@ export const TeamPage: React.FC = () => {
   const fetchInvitations = useCallback(async () => {
     try {
       setLoadingInvitations(true);
+      setInvitationsFailed(false);
       const response = await companyMemberService.getInvitations();
       const data = Array.isArray(response.data) ? response.data : [];
       setInvitations(
@@ -75,6 +80,7 @@ export const TeamPage: React.FC = () => {
         }))
       );
     } catch (error) {
+      setInvitationsFailed(true);
       showError(extractErrorMessage(error, 'Failed to load invitations.'));
     } finally {
       setLoadingInvitations(false);
@@ -177,14 +183,14 @@ export const TeamPage: React.FC = () => {
         id: 'changeRole',
         label: 'Change Role',
         onClick: handleChangeRole,
-        isDisabled: (row) => row.companyRole === MemberResponseCompanyRoleEnum.CompanyAdmin,
+        isDisabled: (row: MemberTableRow) => row.companyRole === MemberResponseCompanyRoleEnum.CompanyAdmin,
       },
       {
         id: 'remove',
         label: 'Remove',
         onClick: handleRemoveMember,
         color: 'error' as const,
-        isDisabled: (row) => row.companyRole === MemberResponseCompanyRoleEnum.CompanyAdmin,
+        isDisabled: (row: MemberTableRow) => row.companyRole === MemberResponseCompanyRoleEnum.CompanyAdmin,
       },
     ];
   }, [canManageRoles, handleChangeRole, handleRemoveMember]);
@@ -233,6 +239,7 @@ export const TeamPage: React.FC = () => {
             columns={memberColumns}
             data={members}
             loading={loadingMembers}
+            failed={membersFailed && { what: 'your team', onRetry: fetchMembers }}
             showActions={canManageRoles}
             actions={memberActions}
             emptyMessage="No team members found."
@@ -247,6 +254,7 @@ export const TeamPage: React.FC = () => {
             columns={invitationColumns}
             data={invitations}
             loading={loadingInvitations}
+            failed={invitationsFailed && { what: 'your invitations', onRetry: fetchInvitations }}
             emptyMessage="No invitations found. Invite your first team member to get started."
             rowsPerPage={10}
             showPagination={true}

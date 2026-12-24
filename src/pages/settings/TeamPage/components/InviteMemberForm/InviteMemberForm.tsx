@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import type { ObjectSchema } from 'yup';
 import { Input } from '../../../../../components/UI/Forms/Input';
 import { StandaloneDropdown } from '../../../../../components/UI/Forms/Dropdown';
 import { companyMemberService } from '../../../../../services/api/companyMember';
@@ -32,7 +33,7 @@ export const InviteMemberForm: React.FC<InviteMemberFormProps> = ({ onSuccess, o
   const { fieldRules, defaultValues, placeHolders, fieldLabels } = useSchema(InviteMemberFormSchema);
 
   const methods = useForm<InviteFormData>({
-    resolver: yupResolver(fieldRules),
+    resolver: yupResolver(fieldRules as unknown as ObjectSchema<InviteFormData>),
     defaultValues,
     mode: 'onChange',
   });

@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
-import { useGlobalModalInnerContext } from '../context';
-import { ModalContainer, MessageText, DescriptionText } from './ConfirmationModal.style';
-import type { ConfirmationModalProps } from './IConfirmationModal';
+import { AskDialog } from '../../AskDialog';
+import type { AskChoice } from '../../AskDialog';
+import { useGlobalModalOuterContext } from '../context';
 import { CONFIRMATION_MODAL_DEFAULTS } from '../Utils/GlobalConst';
+import { wordsOf } from './confirmationWords';
+import type { ConfirmationModalProps } from './IConfirmationModal';
 
+/** "Are you sure?" with big clear buttons. Open it as the direct child of the global modal. */
 export const ConfirmationModal = ({
   title = CONFIRMATION_MODAL_DEFAULTS.title,
   message,
@@ -14,39 +16,20 @@ export const ConfirmationModal = ({
   description,
   variant = CONFIRMATION_MODAL_DEFAULTS.variant,
 }: ConfirmationModalProps) => {
-  const { updateModalTitle, updateGlobalModalInnerConfig, updateOnClose, updateOnConfirm } =
-    useGlobalModalInnerContext();
+  const { resetGlobalModalOuterProps } = useGlobalModalOuterContext();
+  const words = wordsOf(title, message, description);
 
-  useEffect(() => {
-    updateModalTitle(title);
-    updateGlobalModalInnerConfig({
-      confirmModalButtonText: confirmButtonText,
-      cancelButtonText: cancelButtonText,
-    });
-    updateOnClose(() => {
-      onCancel?.();
-    });
-    updateOnConfirm(() => {
-      onConfirm();
-    });
-  }, [
-    title,
-    confirmButtonText,
-    cancelButtonText,
-    onConfirm,
-    onCancel,
-    updateModalTitle,
-    updateGlobalModalInnerConfig,
-    updateOnClose,
-    updateOnConfirm,
-  ]);
+  const close = (then?: () => void) => {
+    then?.();
+    resetGlobalModalOuterProps();
+  };
 
-  return (
-    <ModalContainer>
-      <MessageText variant="body1" colorVariant={variant} hasDescription={!!description}>
-        {message}
-      </MessageText>
-      {description && <DescriptionText variant="body2">{description}</DescriptionText>}
-    </ModalContainer>
-  );
+  const cancel: AskChoice = { label: cancelButtonText, look: 'plain', onPick: () => close(onCancel) };
+  // When something would be lost, the way back comes first
+  const choices: AskChoice[] =
+    variant === 'danger'
+      ? [cancel, { label: confirmButtonText, look: 'danger', onPick: () => close(onConfirm) }]
+      : [{ label: confirmButtonText, look: 'main', onPick: () => close(onConfirm) }, cancel];
+
+  return <AskDialog open title={words.title} text={words.text} choices={choices} onClose={() => close(onCancel)} />;
 };

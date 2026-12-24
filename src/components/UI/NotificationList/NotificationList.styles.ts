@@ -59,7 +59,7 @@ export const NotificationTitleGroup = styled(Box)(() => ({
 export const NotificationTitle = styled(Box)(({ theme }) => ({
   fontSize: rem(16),
   fontWeight: 700,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: theme.palette.text.primary,
   lineHeight: 1.4,
 }));
@@ -67,7 +67,7 @@ export const NotificationTitle = styled(Box)(({ theme }) => ({
 export const UnreadCountBadge = styled(Box)(() => ({
   fontSize: rem(12),
   fontWeight: 600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: floowColors.white,
   background: floowColors.error.main,
   borderRadius: rem(10),
@@ -81,7 +81,7 @@ export const MarkAllReadButton = styled('button')(({ theme }) => ({
   padding: 0,
   fontSize: rem(13),
   fontWeight: 600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: floowColors.blue.main,
   cursor: 'pointer',
   transition: 'opacity 0.2s ease',
@@ -133,7 +133,7 @@ export const FilterChip = styled('button', { shouldForwardProp: (prop) => prop !
   padding: `${rem(6)} ${rem(12)}`,
   fontSize: rem(13),
   fontWeight: 600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   cursor: 'pointer',
   transition: 'all 0.15s ease',
 
@@ -223,7 +223,7 @@ export const NotificationAvatar = styled(Avatar)(() => ({
   height: rem(40),
   fontSize: rem(14),
   fontWeight: 600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   flexShrink: 0,
 }));
 
@@ -251,7 +251,7 @@ export const NotificationMainText = styled(Box, { shouldForwardProp: (prop) => p
 }>(({ theme, unread }) => ({
   fontSize: rem(14),
   fontWeight: unread ? 700 : 500,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: theme.palette.text.primary,
   lineHeight: 1.4,
   wordBreak: 'break-word',
@@ -260,7 +260,7 @@ export const NotificationMainText = styled(Box, { shouldForwardProp: (prop) => p
 export const NotificationSubText = styled(Box)(({ theme }) => ({
   fontSize: rem(13),
   fontWeight: 400,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: theme.palette.colors.grey_600,
   lineHeight: 1.4,
   display: '-webkit-box',
@@ -281,7 +281,7 @@ export const CategoryLabel = styled('span', { shouldForwardProp: (prop) => prop 
   ({ theme, color }) => ({
     fontSize: rem(12),
     fontWeight: 600,
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     color: color ?? theme.palette.colors.grey_500,
   })
 );
@@ -297,7 +297,7 @@ export const MetaDot = styled('span')(({ theme }) => ({
 export const MetaTime = styled('span')(({ theme }) => ({
   fontSize: rem(12),
   fontWeight: 400,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: theme.palette.colors.grey_500,
   whiteSpace: 'nowrap',
 }));
@@ -305,7 +305,7 @@ export const MetaTime = styled('span')(({ theme }) => ({
 export const UrgentTag = styled('span')(() => ({
   fontSize: rem(11),
   fontWeight: 700,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: floowColors.error.main,
   background: floowColors.error.light,
   borderRadius: rem(4),
@@ -335,7 +335,7 @@ export const MarkReadButton = styled('button')(() => ({
   marginLeft: 'auto',
   fontSize: rem(12),
   fontWeight: 600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: floowColors.blue.main,
   cursor: 'pointer',
   opacity: 0,
@@ -377,13 +377,13 @@ export const EmptyState = styled(Box)(({ theme }) => ({
 export const EmptyStateTitle = styled(Box)(({ theme }) => ({
   fontSize: rem(14),
   fontWeight: 600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: theme.palette.colors.grey_600,
 }));
 
 export const EmptyStateSubtitle = styled(Box)(({ theme }) => ({
   fontSize: rem(13),
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: theme.palette.colors.grey_400,
   textAlign: 'center',
 }));
@@ -407,19 +407,4 @@ export const NotificationFooter = styled(Box)(({ theme }) => ({
   padding: rem(12),
   borderTop: `1px solid ${theme.palette.colors.grey_100}`,
   flexShrink: 0,
-}));
-
-export const FooterLink = styled('button')(() => ({
-  border: 'none',
-  background: 'transparent',
-  padding: 0,
-  fontSize: rem(13),
-  fontWeight: 600,
-  fontFamily: 'Manrope, sans-serif',
-  color: floowColors.blue.main,
-  cursor: 'pointer',
-
-  '&:hover': {
-    textDecoration: 'underline',
-  },
 }));

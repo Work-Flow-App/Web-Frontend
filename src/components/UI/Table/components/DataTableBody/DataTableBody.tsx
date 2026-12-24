@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
 import { useTheme } from '@mui/material/styles';
 import type { IDataTableBody } from './IDataTableBody';
+import type { ITableRow } from '../../ITable';
 import { useDataRow, useDataColumn, usePagination } from '../../context';
 import { Loader } from '../../../Loader';
+import { LoadFailed } from '../../../LoadFailed';
 import {
   StyledTableRow,
   StyledTableCell,
@@ -39,7 +41,7 @@ import {
  * />
  * ```
  */
-const DataTableBody: React.FC<IDataTableBody> = ({
+const DataTableBody = <T extends ITableRow = ITableRow>({
   selectable = false,
   showActions = false,
   actions,
@@ -47,11 +49,12 @@ const DataTableBody: React.FC<IDataTableBody> = ({
   onActionClick,
   onRowClick,
   loading = false,
+  failed = false,
   emptyMessage = 'No data available',
   enableStickyLeft = false,
   enableStickyRight = false,
   highlightedRowId,
-}) => {
+}: IDataTableBody<T>) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const bodyBg = isDark ? theme.palette.background.paper : theme.palette.colors.white;
@@ -65,10 +68,11 @@ const DataTableBody: React.FC<IDataTableBody> = ({
   const paginatedRows = useMemo(() => {
     const startIndex = (currentPage - 1) * rowsPerPage;
     const endIndex = startIndex + rowsPerPage;
-    return filteredRows.slice(startIndex, endIndex);
+    // The context keeps rows of every table, so it does not know this table's row type
+    return filteredRows.slice(startIndex, endIndex) as T[];
   }, [filteredRows, currentPage, rowsPerPage]);
 
-  const handleRowClick = (row: any, event: React.MouseEvent) => {
+  const handleRowClick = (row: T, event: React.MouseEvent) => {
     // Don't trigger row click when clicking on checkboxes, action buttons, or interactive elements
     const target = event.target as HTMLElement;
     if (
@@ -87,7 +91,7 @@ const DataTableBody: React.FC<IDataTableBody> = ({
     }
   };
 
-  const handleActionClick = (row: any, event: React.MouseEvent) => {
+  const handleActionClick = (row: T, event: React.MouseEvent) => {
     event.stopPropagation();
     if (onActionClick) {
       onActionClick(row, event);
@@ -119,7 +123,7 @@ const DataTableBody: React.FC<IDataTableBody> = ({
     return (
       <StyledTableRow>
         <StyledTableCell colSpan={totalColumns} sx={getEmptyCellStyles()}>
-          <EmptyState>{emptyMessage}</EmptyState>
+          {failed ? <LoadFailed {...failed} /> : <EmptyState>{emptyMessage}</EmptyState>}
         </StyledTableCell>
       </StyledTableRow>
     );

@@ -118,7 +118,7 @@ export const TabIconWrapper = styled(Box)(() => ({
  * Label text for tab items
  */
 export const TabLabel = styled(Typography)(() => ({
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: rem(10),
   fontWeight: 500,
   marginTop: rem(2),
@@ -359,7 +359,7 @@ export const PopupItemIcon = styled(Box)(() => ({
  * Label typography for popover items
  */
 export const PopupItemLabel = styled(Typography)(() => ({
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: rem(11),
   fontWeight: 500,
   textAlign: 'center',

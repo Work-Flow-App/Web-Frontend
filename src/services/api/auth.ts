@@ -6,14 +6,12 @@ import type {
   SignupRequest as WorkflowSignupRequest,
   SignupResponse,
   LoginRequest,
-  RefreshTokenRequest,
   ForgotPasswordRequest,
   ResetPasswordRequest,
   PasswordResetResponse,
-  VerifyEmailRequest,
   ResendVerificationRequest,
 } from '../../../workflow-api';
-import type { UserRole, AuthTokens, User } from '../../types/auth';
+import type { UserRole, AuthTokens } from '../../types/auth';
 import type { WorkerSignupRequest, WorkerSignupResponse } from './worker';
 import type { MemberSignupRequest, MemberSignupResponse } from './companyMember';
 
@@ -27,7 +25,7 @@ export type SignupRequest = Omit<WorkflowSignupRequest, 'role'> & {
 };
 
 // Re-export types
-export type { SignupResponse, LoginRequest, RefreshTokenRequest, ForgotPasswordRequest, ResetPasswordRequest, PasswordResetResponse, VerifyEmailRequest, ResendVerificationRequest };
+export type { LoginRequest, ForgotPasswordRequest, ResetPasswordRequest };
 
 export type AuthResponse = AuthTokens;
 
@@ -120,48 +118,10 @@ export const authService = {
   },
 
   /**
-   * Sign out the current user from all devices
-   * Invalidates all refresh tokens for the user
-   */
-  async logoutFromAllDevices(): Promise<void> {
-    try {
-      await apiClient.post('/api/v1/auth/logout-all');
-    } finally {
-      // Clear tokens from memory even if request fails
-      apiClient.clearAuthToken();
-      apiClient.clearRefreshToken();
-      queryClient.clear();
-    }
-  },
-
-  /**
-   * Get current user profile
-   * NOTE: This endpoint is not currently available in the backend.
-   * Use getRoleFromToken() from utils/jwt.ts to extract role from JWT token instead.
-   */
-  async getCurrentUser(): Promise<ApiResponse<User>> {
-    return await apiClient.get<User>('/api/v1/auth/me');
-  },
-
-  /**
-   * Verify if user is authenticated
-   */
-  isAuthenticated(): boolean {
-    return !!apiClient.getStoredAccessToken();
-  },
-
-  /**
    * Get stored access token
    */
   getAccessToken(): string | null {
     return apiClient.getStoredAccessToken();
-  },
-
-  /**
-   * Get stored refresh token
-   */
-  getRefreshToken(): string | null {
-    return apiClient.getStoredRefreshToken();
   },
 
   /**

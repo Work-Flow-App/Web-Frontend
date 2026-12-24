@@ -6,10 +6,3 @@ export const FormContainer = styled.div`
   flex-direction: column;
   gap: 20px;
 `;
-
-export const FormWrapper = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-`;

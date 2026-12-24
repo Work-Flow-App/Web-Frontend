@@ -13,10 +13,3 @@ export const FormWrapper = styled.form`
   gap: 20px;
   width: 100%;
 `;
-
-export const ButtonGroup = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 8px;
-`;

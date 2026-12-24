@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { PageWrapper } from '../../../../components/UI/PageWrapper';
 import Table from '../../../../components/UI/Table/Table';
 import type { ITableAction } from '../../../../components/UI/Table/ITable';
@@ -13,12 +13,13 @@ import { useFetch } from '../../../../hooks';
 import { getColumns, type LineItemTableRow } from './DataColumn';
 
 export const PageList: React.FC = () => {
+  const [search, setSearch] = useState('');
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
   const { formatCurrency } = useCurrency();
   const columns = useMemo(() => getColumns(formatCurrency), [formatCurrency]);
 
-  const { data: rawLineItems, loading, refetch: fetchLineItems } = useFetch(
+  const { data: rawLineItems, loading, error, refetch: fetchLineItems } = useFetch(
     () => lineItemService.getAll(),
     [],
     { onError: (err) => showError(extractErrorMessage(err, 'Failed to load line items')) }
@@ -150,6 +151,7 @@ export const PageList: React.FC = () => {
         },
       ]}
       showSearch
+      onSearchChange={setSearch}
       searchPlaceholder="Search line items"
     >
       <Table<LineItemTableRow>
@@ -158,7 +160,9 @@ export const PageList: React.FC = () => {
         selectable
         showActions
         actions={tableActions}
+        search={search}
         loading={loading}
+        failed={!!error && { what: 'your price list', onRetry: fetchLineItems }}
         emptyMessage="No line items found. Create your first line item to get started."
         rowsPerPage={10}
         showPagination={true}

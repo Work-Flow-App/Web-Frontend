@@ -1,139 +1,51 @@
-import { styled, Box, Typography, Paper, Chip } from '@mui/material';
-import { rem, Bold } from '../../../../components/UI/Typography/utility';
+import { styled } from '@mui/material/styles';
+import { rem } from '../../../../components/UI/Typography/utility';
+import { brandFocusColor, brandInverse } from '../../../../theme/brandSurfaces';
 
-export const ContentSection = styled(Box)(({ theme }) => ({
+export const Loading = styled('div')({
   display: 'flex',
-  gap: theme.spacing(1),
-  height: `calc(100vh - ${rem(200)})`,
-  alignItems: 'stretch',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: rem(320),
+});
 
-  [theme.breakpoints.down('lg')]: {
-    flexDirection: 'column',
-    height: 'auto',
-  },
+/** Switches between the map views, as one pill. */
+export const ViewSwitch = styled('div')(({ theme }) => ({
+  display: 'inline-flex',
+  alignSelf: 'flex-start',
+  gap: rem(4),
+  marginBottom: rem(12),
+  padding: rem(4),
+  borderRadius: rem(14),
+  backgroundColor: theme.palette.action.hover,
+
+  [theme.breakpoints.down('md')]: { alignSelf: 'stretch', gap: 0 },
 }));
 
-export const MapSection = styled(Box)(({ theme }) => ({
-  flex: 1,
-  padding: theme.spacing(2),
-  height: '100%',
+export const ViewButton = styled('button', { shouldForwardProp: (p) => p !== '$active' })<{ $active: boolean }>(
+  ({ theme, $active }) => ({
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: rem(7),
+    minHeight: rem(38),
+    padding: `0 ${rem(14)}`,
+    border: 'none',
+    borderRadius: rem(10),
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+    fontSize: rem(14),
+    fontWeight: 700,
+    whiteSpace: 'nowrap',
+    ...($active ? brandInverse(theme) : { color: theme.palette.text.primary, backgroundColor: 'transparent' }),
+    '& svg': { fontSize: rem(18) },
+    '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: rem(2) },
 
-  [theme.breakpoints.down('lg')]: {
-    height: rem(500),
-    flex: 'none',
-  },
-}));
-
-export const SidePanel = styled(Box)(({ theme }) => ({
-  width: rem(600),
-  flexShrink: 0,
-  padding: theme.spacing(2),
-  height: '100%',
-
-  [theme.breakpoints.down('lg')]: {
-    width: '100%',
-    height: rem(500),
-    flex: 'none',
-  },
-}));
-
-export const SidePanelPaper = styled(Paper)(({ theme }) => ({
-  padding: theme.spacing(2),
-  backgroundColor: theme.palette.background.paper,
-  height: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: theme.spacing(2),
-}));
-
-export const QuickLocationSection = styled(Box)(() => ({
-  display: 'flex',
-  flexDirection: 'column',
-}));
-
-export const SectionTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: Bold._600,
-  marginBottom: theme.spacing(1),
-}));
-
-export const SectionDescription = styled(Typography)(({ theme }) => ({
-  marginBottom: theme.spacing(2),
-  display: 'block',
-}));
-
-export const LocationChipContainer = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: theme.spacing(1),
-  marginTop: theme.spacing(1),
-}));
-
-export const LocationChip = styled(Chip)(({ theme }) => ({
-  borderRadius: theme.spacing(1),
-  fontWeight: Bold._500,
-  fontSize: rem(14),
-  transition: 'all 0.2s ease-in-out',
-  cursor: 'pointer',
-
-  '&:hover': {
-    transform: `translateY(${rem(-2)})`,
-    boxShadow: theme.shadows[2],
-  },
-
-  '&:active': {
-    transform: 'translateY(0)',
-  },
-}));
-
-export const LocationInfo = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: theme.spacing(2),
-}));
-
-export const LocationDetailsSection = styled(Box)(({ theme }) => ({
-  padding: theme.spacing(2),
-  backgroundColor: theme.palette.background.default,
-  borderRadius: theme.spacing(1),
-}));
-
-export const InfoRow = styled(Box)(({ theme }) => ({
-  marginBottom: theme.spacing(2),
-
-  '&:last-child': {
-    marginBottom: 0,
-  },
-}));
-
-export const InfoLabel = styled(Typography)(({ theme }) => ({
-  fontSize: rem(12),
-  fontWeight: Bold._600,
-  color: theme.palette.text.secondary,
-  textTransform: 'uppercase',
-  marginBottom: theme.spacing(0.5),
-}));
-
-export const InfoValue = styled(Typography)(({ theme }) => ({
-  fontSize: rem(14),
-  color: theme.palette.text.primary,
-}));
-
-export const PlaceIdValue = styled(InfoValue)(() => ({
-  fontSize: rem(12),
-  wordBreak: 'break-all',
-}));
-
-export const InstructionsBox = styled(Box)(({ theme }) => ({
-  padding: theme.spacing(2),
-  backgroundColor: theme.palette.background.default,
-  borderRadius: theme.spacing(1),
-}));
-
-export const InstructionsText = styled(Typography)(({ theme }) => ({
-  fontSize: rem(12),
-  color: theme.palette.text.secondary,
-
-  '& strong': {
-    fontWeight: Bold._600,
-  },
-}));
+    [theme.breakpoints.down('md')]: {
+      flex: '1 1 auto',
+      justifyContent: 'center',
+      padding: `0 ${rem(6)}`,
+      fontSize: rem(13),
+      '& svg': { display: 'none' },
+    },
+  })
+);

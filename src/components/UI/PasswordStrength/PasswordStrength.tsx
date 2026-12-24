@@ -17,7 +17,7 @@ const calculatePasswordStrength = (password: string): number => {
   if (/[a-z]/.test(password)) strength += 15;
   if (/[A-Z]/.test(password)) strength += 15;
   if (/\d/.test(password)) strength += 15;
-  if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) strength += 15;
+  if (/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) strength += 15;
 
   return Math.min(strength, 100);
 };

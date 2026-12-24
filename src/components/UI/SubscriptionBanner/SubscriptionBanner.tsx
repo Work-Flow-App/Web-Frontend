@@ -44,7 +44,7 @@ export const SubscriptionBanner: React.FC<SubscriptionBannerProps> = ({ classNam
                   : 'Your free trial ends today'}
             </S.BannerTitle>
             <S.TrialTrack aria-hidden="true">
-              <S.TrialFill $pct={usedPct} $urgent={urgent} />
+              <S.TrialFill $pct={usedPct} $severity={urgent ? 'warning' : 'info'} />
             </S.TrialTrack>
           </S.BannerBody>
           <S.BannerAction $severity={urgent ? 'warning' : 'info'} onClick={() => navigate('/subscribe')}>

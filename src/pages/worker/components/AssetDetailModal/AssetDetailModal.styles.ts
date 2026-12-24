@@ -11,7 +11,7 @@ export const DetailBody = styled(Box)(() => ({
 export const EmptyText = styled(Box)(() => ({
   padding: '32px 16px',
   textAlign: 'center',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '14px',
   color: floowColors.text.muted,
 }));
@@ -26,7 +26,7 @@ export const AttachmentLink = styled('a')(() => ({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '6px',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '13px',
   fontWeight: 600,
   color: floowColors.indigo.main,

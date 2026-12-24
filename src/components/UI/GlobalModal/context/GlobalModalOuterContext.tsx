@@ -27,7 +27,7 @@ export const useGlobalModalOuterContext = () => {
   return useContext(GlobalModalOuterContext);
 };
 
-export const GlobalModalOuterContextProvider = ({ children }: IGlobalModalOuterContextProvider): JSX.Element => {
+export const GlobalModalOuterContextProvider = ({ children }: IGlobalModalOuterContextProvider) => {
   const [globalModalOuterProps, setGlobalModalOuterProps] = useState<IGlobalModalOuterProps>({
     isOpen: false,
     children: '',

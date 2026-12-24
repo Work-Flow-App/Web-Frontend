@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Alert } from '@mui/material';
+import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
+import { Button } from '../../components/UI/Button';
 import { useSnackbar } from '../../contexts/SnackbarContext';
 import {
   DashboardHeader,
@@ -76,6 +79,11 @@ export const CompanyPage: React.FC = () => {
   const loadingWorkflows = workflowActivityQuery.isLoading;
   const loadingFinancial = financialQuery.isLoading;
 
+  // A figure that didn't come is blank or a dash below. This says why, and offers another go.
+  const missing = [profileQuery, jobStatsQuery, financialQuery, recentJobsQuery, inProgressJobsQuery, announcementsQuery, workflowActivityQuery].filter(
+    (query) => query.isError && query.data === undefined
+  );
+
   // Widget Preferences Toggles
   const handleToggleWidget = (id: WidgetId) => {
     updatePreferences({
@@ -115,15 +123,15 @@ export const CompanyPage: React.FC = () => {
   const getJobStatusOverviewData = () => {
     const completed = jobStats?.completed ?? 0;
     const inProgress = jobStats?.inProgress ?? 0;
-    const pending = jobStats?.newJobs ?? 0;
+    const isNew = jobStats?.newJobs ?? 0;
     const cancelled = jobStats?.cancelled ?? 0;
-    const total = completed + inProgress + pending + cancelled || 1;
+    const total = completed + inProgress + isNew + cancelled || 1;
 
     return [
       { name: 'Completed', value: completed, color: '#10B981', percentage: Math.round((completed / total) * 100) },
       { name: 'In Progress', value: inProgress, color: '#F97316', percentage: Math.round((inProgress / total) * 100) },
-      { name: 'Pending', value: pending, color: '#F59E0B', percentage: Math.round((pending / total) * 100) },
-      { name: 'On Hold', value: cancelled, color: '#EF4444', percentage: Math.round((cancelled / total) * 100) },
+      { name: 'New', value: isNew, color: '#F59E0B', percentage: Math.round((isNew / total) * 100) },
+      { name: 'Cancelled', value: cancelled, color: '#EF4444', percentage: Math.round((cancelled / total) * 100) },
     ];
   };
 
@@ -167,7 +175,7 @@ export const CompanyPage: React.FC = () => {
       jobId: job.id,
       name: `Job #${job.jobRef || job.id} - ${job.templateName || 'Job'}`,
       status: 'In Progress',
-      createdDate: job.createdAt ? new Date(job.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Pending',
+      createdDate: job.createdAt ? dayjs(job.createdAt).format('MMM D') : '',
     }));
   };
 
@@ -199,7 +207,7 @@ export const CompanyPage: React.FC = () => {
 
   // Trigger Action Redirect Navigation
   const handleNewJobClick = () => {
-    navigate('/company/jobs?openAddModal=true');
+    navigate('/company/jobs/new');
   };
 
   const handleAddWorkerClick = () => {
@@ -238,9 +246,6 @@ export const CompanyPage: React.FC = () => {
     navigate('/company/maps');
   };
 
-  const handleViewAllTasks = () => {
-    navigate('/company/jobs');
-  };
 
   const handleViewActivity = () => {
     navigate('/company/jobs');
@@ -273,7 +278,6 @@ export const CompanyPage: React.FC = () => {
     }
   };
 
-
   return (
     <S.PageContainer>
       {/* 1. Header: the company's own logo and name, plus page actions */}
@@ -285,6 +289,20 @@ export const CompanyPage: React.FC = () => {
         onNewJobClick={handleNewJobClick}
         onProfileClick={() => navigate('/company/profile')}
       />
+
+      {missing.length > 0 && (
+        <Alert
+          severity="warning"
+          sx={{ mb: 2 }}
+          action={
+            <Button size="small" variant="text" color="tertiary" onClick={() => missing.forEach((query) => void query.refetch())}>
+              Try again
+            </Button>
+          }
+        >
+          Some of this page couldn’t load. Check your connection.
+        </Alert>
+      )}
 
       {/* 2. Top Row Metrics Cards */}
       <MetricsRow

@@ -1,87 +1,39 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { FileThumbnail } from '../../../../components/UI/FileThumbnail';
 import DOMPurify from 'dompurify';
-import { Box, Tooltip } from '@mui/material';
 import { useForm, FormProvider } from 'react-hook-form';
-import SaveIcon from '@mui/icons-material/Save';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
-import ImageIcon from '@mui/icons-material/Image';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import DescriptionIcon from '@mui/icons-material/Description';
-import DeleteIcon from '@mui/icons-material/Delete';
-import DownloadIcon from '@mui/icons-material/Download';
-import EditIcon from '@mui/icons-material/Edit';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import { useMediaQuery } from '@mui/material';
+import AttachFileRoundedIcon from '@mui/icons-material/AttachFileRounded';
+import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
 import type { JobResponse, StepTimelineItemResponse } from '../../../../services/api';
 import {
   jobWorkflowService,
   stepActivityService,
 } from '../../../../services/api';
+import { httpStatusOf } from '../../../../utils/httpStatus';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
-import { Button } from '../../../../components/UI/Button';
-import { IconButton } from '../../../../components/UI/Button/IconButton';
 import { RichTextEditor } from '../../../../components/UI/Forms/RichTextEditor';
 import { Loader } from '../../../../components/UI/Loader/Loader';
 import {
   AttachmentUploadDialog,
   UploadAttachmentTypeEnum,
-  ExpandableDescription,
   EditAttachmentDialog,
   type AttachmentUploadItem,
 } from '../../../../components/UI/AttachmentUploadDialog';
-import * as S from '../../JobDetailsPage.styles';
+import { Act, Groups, Hint, Rows } from '../JobDetailsSection/JobDetailsSection.styles';
+import { MainButton, Muted } from '../JobOverview/JobOverview.styles';
+import * as S from './AdditionalInformationSection.styles';
 
 interface AdditionalInformationSectionProps {
   job: JobResponse;
-}
-
-interface PendingFile {
-  id: string;
-  name: string;
-  type: string;
-  size: number;
-  file: File;
 }
 
 interface AdditionalInfoFormValues {
   description: string;
 }
 
-const getFileIconFromName = (fileName: string) => {
-  const lower = fileName.toLowerCase();
-  if (lower.match(/\.(jpg|jpeg|png|gif|webp|svg)$/)) {
-    return <ImageIcon fontSize="small" sx={{ color: 'success.main' }} />;
-  }
-  if (lower.endsWith('.pdf')) {
-    return <PictureAsPdfIcon fontSize="small" sx={{ color: 'error.main' }} />;
-  }
-  if (lower.match(/\.(doc|docx)$/)) {
-    return <DescriptionIcon fontSize="small" sx={{ color: 'info.main' }} />;
-  }
-  return <InsertDriveFileIcon fontSize="small" sx={{ color: 'text.secondary' }} />;
-};
-
-const getFileIconFromType = (fileType: string) => {
-  if (fileType.startsWith('image/')) {
-    return <ImageIcon fontSize="small" sx={{ color: 'success.main' }} />;
-  }
-  if (fileType === 'application/pdf') {
-    return <PictureAsPdfIcon fontSize="small" sx={{ color: 'error.main' }} />;
-  }
-  if (fileType.includes('word') || fileType.includes('document')) {
-    return <DescriptionIcon fontSize="small" sx={{ color: 'info.main' }} />;
-  }
-  return <InsertDriveFileIcon fontSize="small" sx={{ color: 'text.secondary' }} />;
-};
-
-const formatFileSize = (bytes: number): string => {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-};
+const when = (date?: string) =>
+  date ? new Date(date).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
 
 export const AdditionalInformationSection: React.FC<AdditionalInformationSectionProps> = ({
   job,
@@ -89,7 +41,10 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
   const { showSuccess, showError } = useSnackbar();
   const [firstStepId, setFirstStepId] = useState<number | null>(null);
   const [existingItems, setExistingItems] = useState<StepTimelineItemResponse[]>([]);
-  const [loadingItems, setLoadingItems] = useState(false);
+  const [loadingItems, setLoadingItems] = useState(true);
+  // Dragging files in only makes sense with a mouse
+  const canDrop = useMediaQuery('(hover: hover)');
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -107,8 +62,9 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
     if (!job.id) return;
     try {
       setLoadingItems(true);
+      setLoadFailed(false);
       const workflowResponse = await jobWorkflowService.getJobWorkflowByJobId(job.id);
-      const steps = (workflowResponse.data?.steps || []).filter((step: any) => step.status?.toUpperCase() !== 'SKIPPED');
+      const steps = (workflowResponse.data?.steps || []).filter((step) => step.status?.toUpperCase() !== 'SKIPPED');
       if (steps.length === 0) return;
 
       const sorted = [...steps].sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
@@ -120,6 +76,8 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
       setExistingItems(allItems.filter((item) => item.discussionType === 'ADDITIONAL'));
     } catch (error) {
       console.error('Error fetching additional information:', error);
+      // A job without a workflow answers 404 or 409, which isn't a fault
+      setLoadFailed(![404, 409].includes(httpStatusOf(error) ?? 0));
     } finally {
       setLoadingItems(false);
     }
@@ -143,17 +101,17 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+  const handleDragOver = (event: React.DragEvent) => {
     event.preventDefault();
     setIsDragging(true);
   };
 
-  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+  const handleDragLeave = (event: React.DragEvent) => {
     event.preventDefault();
     setIsDragging(false);
   };
 
-  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (event: React.DragEvent) => {
     event.preventDefault();
     setIsDragging(false);
     if (event.dataTransfer.files) openUploadDialog(Array.from(event.dataTransfer.files));
@@ -187,9 +145,9 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
 
       if (failedUploads.length === 0) {
         if (items.length === 1) {
-          showSuccess('Attachment uploaded successfully');
+          showSuccess('File added');
         } else {
-          showSuccess('All attachments uploaded successfully');
+          showSuccess('Files added');
         }
       } else if (failedUploads.length < items.length) {
         showError(`Failed to upload: ${failedUploads.join(', ')}. Other attachments uploaded successfully.`);
@@ -210,11 +168,11 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
 
   const handleSave = async (data: AdditionalInfoFormValues) => {
     if (!firstStepId) {
-      showError('No workfloow step found for this job');
+      showError('Add a step to this job first');
       return;
     }
     if (!data.description.trim()) {
-      showError('Please add a description');
+      showError('Write a note first');
       return;
     }
 
@@ -225,12 +183,12 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
         type: 'ADDITIONAL',
       });
 
-      showSuccess('Additional information saved successfully');
+      showSuccess('Note saved');
       methods.reset();
       fetchWorkflowAndItems();
     } catch (error) {
       console.error('Error saving additional information:', error);
-      showError('Failed to save additional information');
+      showError("Couldn't save the note. Try again.");
     } finally {
       setSaving(false);
     }
@@ -257,131 +215,81 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
     }
   };
 
+  const noSteps = !loadingItems && !firstStepId;
+
   return (
-    <S.CollapsibleSection>
-      <S.CollapsibleSectionHeader>
-        <S.CollapsibleSectionTitle>Additional Information</S.CollapsibleSectionTitle>
-      </S.CollapsibleSectionHeader>
-
-      <S.CollapsibleSectionContent>
-        {/* Existing saved ADDITIONAL items */}
-        {loadingItems ? (
-          <Loader size={20} centered minHeight="60px" />
-        ) : existingItems.length > 0 ? (
-          <S.EventNoteBox>
-            <S.EventNoteHeader>
-              <S.EventNoteTitle>Saved Information</S.EventNoteTitle>
-            </S.EventNoteHeader>
-            {existingItems.map((item) => (
-              <S.CommentItemBox key={`${item.itemType}-${item.id}`}>
-                {item.itemType === 'COMMENT' ? (
-                  <>
-                    <S.EventNoteContent dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.content || '') }} />
-                    {item.createdAt && (
-                      <S.CommentTimestamp>
-                        {new Date(item.createdAt).toLocaleString()}
-                      </S.CommentTimestamp>
+    <Groups>
+      {(loadingItems || existingItems.length > 0) && (
+        <Rows as="div">
+          {loadingItems && existingItems.length === 0 ? (
+            <Loader size={20} centered minHeight="60px" />
+          ) : (
+            existingItems.map((item) =>
+              item.itemType === 'COMMENT' ? (
+                <S.Note key={`note-${item.id}`}>
+                  <S.NoteText dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.content || '') }} />
+                  <Muted>{when(item.createdAt)}</Muted>
+                </S.Note>
+              ) : (
+                <S.FileRow key={`file-${item.id}`}>
+                  <FileThumbnail src={item.thumbnailUrl} size={44} fallback={<InsertDriveFileOutlinedIcon />} />
+                  <div>
+                    <S.FileName>{item.content || 'Unnamed file'}</S.FileName>
+                    {item.description && <Muted style={{ margin: 0 }}>{item.description}</Muted>}
+                    <Muted style={{ margin: 0 }}>{when(item.createdAt)}</Muted>
+                  </div>
+                  <S.FileTools>
+                    {item.fileUrl && (
+                      <Act onClick={() => handleDownload(item)} aria-label={`Open ${item.content || 'file'}`}>
+                        Open
+                      </Act>
                     )}
-                  </>
-                ) : (
-                  <S.CommentContentRow>
-                    <S.AttachmentInfoWrapper>
-                      <FileThumbnail src={item.thumbnailUrl} size={32} fallback={getFileIconFromName(item.content || item.description || '')} />
-                      <S.AttachmentFileName>
-                        <div className="name">
-                          {item.content || 'Unnamed file'}
-                        </div>
-                        {item.createdAt && (
-                          <div className="date">
-                            {new Date(item.createdAt).toLocaleDateString()}
-                          </div>
-                        )}
-                        <ExpandableDescription description={item.description} />
-                      </S.AttachmentFileName>
-                    </S.AttachmentInfoWrapper>
-                    <S.CommentActionsRow>
-                      <Tooltip title="Edit attachment">
-                        <IconButton
-                          size="small"
-                          variant="text"
-                          color="secondary"
-                          onClick={() => setEditingAttachment(item)}
-                          aria-label="Edit attachment"
-                        >
-                          <EditIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                      {item.fileUrl && (
-                        <Tooltip title="Download">
-                          <IconButton
-                            size="small"
-                            variant="text"
-                            color="secondary"
-                            onClick={() => handleDownload(item)}
-                            aria-label="Download file"
-                          >
-                            <DownloadIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      )}
-                    </S.CommentActionsRow>
-                  </S.CommentContentRow>
-                )}
-              </S.CommentItemBox>
-            ))}
-          </S.EventNoteBox>
-        ) : null}
+                    <Act onClick={() => setEditingAttachment(item)} aria-label={`Change the description of ${item.content || 'file'}`}>
+                      {item.description ? 'Edit' : 'Describe'}
+                    </Act>
+                  </S.FileTools>
+                </S.FileRow>
+              )
+            )
+          )}
+        </Rows>
+      )}
 
-        {/* Add new information form */}
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(handleSave)}>
-            <S.AdditionalInfoContainer>
-              <RichTextEditor
-                name="description"
-                label="Description"
-                placeholder="Enter additional information or notes about this job..."
-              />
+      {loadFailed ? (
+        <Hint $error role="alert">
+          Couldn&apos;t load the notes. Close this and open it again.
+        </Hint>
+      ) : noSteps ? (
+        <Hint>This job has no steps yet. Add a step first, then you can save notes and files here.</Hint>
+      ) : (
+        <>
+          <FormProvider {...methods}>
+            <S.NoteForm onSubmit={methods.handleSubmit(handleSave)}>
+              <RichTextEditor name="description" label="New note" placeholder="Anything worth remembering about this job" />
+              <MainButton type="submit" disabled={saving || !firstStepId}>
+                {saving ? 'Saving' : 'Save note'}
+              </MainButton>
+            </S.NoteForm>
+          </FormProvider>
 
-              <div>
-                <S.FormLabel>Attachments</S.FormLabel>
-                <S.HiddenFileInput
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileSelect}
-                  multiple
-                />
-
-                <S.UploadArea
-                  onClick={handleUploadClick}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                  isDragging={isDragging}
-                >
-                  <CloudUploadIcon />
-                  <S.UploadText>
-                    <S.UploadHighlight>Click to upload</S.UploadHighlight> or drag and drop
-                  </S.UploadText>
-                  <S.UploadSubtext>Any file type supported</S.UploadSubtext>
-                </S.UploadArea>
-              </div>
-
-              <S.ButtonActionsRow>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  size="medium"
-                  type="submit"
-                  startIcon={<SaveIcon />}
-                  disabled={saving || (!firstStepId && !loadingItems)}
-                >
-                  {saving ? 'Saving...' : 'Save'}
-                </Button>
-              </S.ButtonActionsRow>
-            </S.AdditionalInfoContainer>
-          </form>
-        </FormProvider>
-      </S.CollapsibleSectionContent>
+          <div>
+            <input type="file" ref={fileInputRef} onChange={handleFileSelect} multiple hidden />
+            <S.DropArea
+              type="button"
+              $over={isDragging}
+              onClick={handleUploadClick}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              <AttachFileRoundedIcon />
+              <span>
+                Add files<small>{canDrop ? 'Choose them, or drop them here' : 'Photos, PDFs or any other file'}</small>
+              </span>
+            </S.DropArea>
+          </div>
+        </>
+      )}
 
       <AttachmentUploadDialog
         open={isUploadDialogOpen}
@@ -407,6 +315,6 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
         onSave={(newDesc) => handleSaveAttachmentEdit(newDesc)}
         onClose={() => setEditingAttachment(null)}
       />
-    </S.CollapsibleSection>
+    </Groups>
   );
 };

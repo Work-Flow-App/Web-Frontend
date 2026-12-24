@@ -1,6 +1,7 @@
 import { styled } from '@mui/material/styles';
 import { Avatar, ButtonBase } from '@mui/material';
 import { rem } from '../../../../../components/UI/Typography/utility';
+import { brandFocusColor } from '../../../../../theme/brandSurfaces';
 
 export const Header = styled('header')({
   display: 'flex',
@@ -57,4 +58,49 @@ export const CompanyName = styled('h1')(({ theme }) => ({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   [theme.breakpoints.up('md')]: { fontSize: rem(26) },
+}));
+
+/** Tap to switch between 12 and 24-hour time, everywhere in the app */
+export const Clock = styled(ButtonBase)(({ theme }) => ({
+  display: 'none',
+  alignItems: 'center',
+  gap: rem(14),
+  marginRight: rem(12),
+  padding: `${rem(4)} ${rem(12)} ${rem(4)} ${rem(4)}`,
+  borderRadius: rem(36),
+  textAlign: 'left',
+  color: theme.palette.text.primary,
+  '&:hover': { backgroundColor: theme.palette.action.hover },
+  '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}` },
+  [theme.breakpoints.up('md')]: { display: 'inline-flex' },
+}));
+
+export const ClockText = styled('span')({ display: 'flex', flexDirection: 'column' });
+
+export const ClockTime = styled('span')({
+  fontSize: rem(28),
+  fontWeight: 800,
+  lineHeight: 1.1,
+  letterSpacing: '-0.03em',
+  fontVariantNumeric: 'tabular-nums',
+});
+
+export const ClockPeriod = styled('span')(({ theme }) => ({
+  marginLeft: rem(5),
+  fontSize: rem(14),
+  fontWeight: 700,
+  letterSpacing: 0,
+  color: theme.palette.text.secondary,
+}));
+
+export const ClockDate = styled('span')(({ theme }) => ({
+  fontSize: rem(13),
+  fontWeight: 500,
+  whiteSpace: 'nowrap',
+  color: theme.palette.text.secondary,
+}));
+
+/** Small screens have no room for the clock, so the time joins the greeting */
+export const PhoneTime = styled('span')(({ theme }) => ({
+  [theme.breakpoints.up('md')]: { display: 'none' },
 }));

@@ -2,15 +2,12 @@ import { WorkflowStepVisitLogsApi, Configuration } from '../../../workflow-api';
 import type {
   StepVisitLogCreateRequest,
   StepVisitLogResponse,
-  StepVisitLogSummaryResponse,
 } from '../../../workflow-api';
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
 export type {
-  StepVisitLogCreateRequest,
-  StepVisitLogResponse,
-  StepVisitLogSummaryResponse,
+  StepVisitLogResponse
 };
 
 function getVisitLogApi(): WorkflowStepVisitLogsApi {

@@ -1,10 +1,8 @@
 import { CompanyMembersApi, Configuration } from '../../../workflow-api';
 import type {
   MemberResponse,
-  MemberInvitationCheckResponse,
   MemberInvitationStatusResponse,
   MemberInviteRequest,
-  MemberInviteResponse,
   MemberSignupRequest,
   MemberSignupResponse,
   MemberResponseCompanyRoleEnum,
@@ -16,15 +14,10 @@ export type CompanyRole = MemberResponseCompanyRoleEnum;
 
 export type {
   MemberResponse,
-  MemberInvitationCheckResponse,
   MemberInvitationStatusResponse,
-  MemberInviteRequest,
-  MemberInviteResponse,
   MemberSignupRequest,
   MemberSignupResponse,
 };
-
-export { MemberResponseCompanyRoleEnum as CompanyRoleEnum };
 
 function getCompanyMembersApi(): CompanyMembersApi {
   const config = new Configuration({ basePath: env.apiBaseUrl });

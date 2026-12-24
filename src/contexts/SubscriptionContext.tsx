@@ -2,10 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { subscriptionService } from '../services/api/subscription';
 import type { SubscriptionStatusResponse } from '../services/api/subscription';
 import { useAuth } from './AuthContext';
+import { httpStatusOf } from '../utils/httpStatus';
 
 export interface SubscriptionContextValue {
   status: SubscriptionStatusResponse | null;
   isLoading: boolean;
+  /** True when the server couldn't be asked, so a missing status means nothing */
+  failed: boolean;
   refresh: () => Promise<void>;
 }
 
@@ -27,14 +30,19 @@ export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) =>
   const { accessToken, userRole } = useAuth();
   const [status, setStatus] = useState<SubscriptionStatusResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const refresh = useCallback(async (): Promise<void> => {
     if (!accessToken || (userRole !== 'ROLE_COMPANY' && userRole !== 'COMPANY')) return;
     try {
       const { data } = await subscriptionService.getStatus();
       setStatus(data);
-    } catch {
-      // silently fail — 402 redirect handled globally in API client
+      setFailed(false);
+    } catch (error) {
+      // 404 and 402 are answers: there is no subscription (402 is redirected by the API client).
+      // Anything else means we don't know, and must not be shown as "no subscription".
+      const code = httpStatusOf(error);
+      setFailed(code !== 404 && code !== 402);
     }
   }, [accessToken, userRole]);
 
@@ -46,6 +54,7 @@ export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) =>
   const value: SubscriptionContextValue = {
     status,
     isLoading,
+    failed,
     refresh,
   };
 

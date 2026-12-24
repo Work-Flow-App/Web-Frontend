@@ -4,17 +4,14 @@ import type {
   JobTemplateCreateRequest,
   JobTemplateFieldResponse,
   JobTemplateFieldCreateRequest,
-  JobTemplateWithFieldsResponse,
 } from '../../../workflow-api';
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
 export type {
   JobTemplateResponse,
-  JobTemplateCreateRequest,
   JobTemplateFieldResponse,
-  JobTemplateFieldCreateRequest,
-  JobTemplateWithFieldsResponse,
+  JobTemplateFieldCreateRequest
 };
 
 function getJobTemplateApi(): JobTemplatesApi {
@@ -25,10 +22,6 @@ function getJobTemplateApi(): JobTemplatesApi {
 export const jobTemplateService = {
   async getAllTemplates() {
     return await getJobTemplateApi().jobTemplateGetAllTemplates();
-  },
-
-  async getTemplateById(id: number) {
-    return await getJobTemplateApi().jobTemplateGetTemplate(id);
   },
 
   async getTemplateWithFields(id: number) {
@@ -49,10 +42,6 @@ export const jobTemplateService = {
 
   async getTemplateFields(templateId: number) {
     return await getJobTemplateApi().jobTemplateGetTemplateFields(templateId);
-  },
-
-  async getFieldById(fieldId: number) {
-    return await getJobTemplateApi().jobTemplateGetTemplateField(fieldId);
   },
 
   async createField(data: JobTemplateFieldCreateRequest) {

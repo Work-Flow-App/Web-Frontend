@@ -111,7 +111,6 @@ export class ApiClient {
   private async restoreSession(): Promise<void> {
     try {
       if (this.getAuthToken()) {
-        console.log('Access token found in session');
         this.scheduleTokenRefresh();
         this.sessionRestored = true;
         return;
@@ -120,10 +119,8 @@ export class ApiClient {
       const refreshToken = this.getRefreshToken();
       if (refreshToken) {
         try {
-          console.log('Restoring session with refresh token');
           const success = await this.refreshAccessToken();
           if (success) {
-            console.log('Session restored successfully');
             this.scheduleTokenRefresh();
           } else {
             console.warn('Token refresh returned false - will retry on next request');
@@ -134,8 +131,6 @@ export class ApiClient {
           // Keep tokens - this might be a temporary network issue
           // The next API call will trigger another refresh attempt
         }
-      } else {
-        console.log('No tokens found - user needs to log in');
       }
     } finally {
       this.sessionRestored = true;
@@ -321,7 +316,6 @@ export class ApiClient {
         } else {
           this.setAuthToken(data.accessToken);
         }
-        console.log('Token refreshed successfully');
         return true;
       }
 
@@ -446,44 +440,15 @@ export class ApiClient {
     throw error;
   }
 
-  /**
-   * Make a GET request
-   */
-  async get<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
+  /** Sends one request, and once more after a token refresh when the first is refused */
+  private async request<T>(method: string, endpoint: string, body?: unknown, options?: RequestInit): Promise<ApiResponse<T>> {
     const makeRequest = async (isRetry = false): Promise<ApiResponse<T>> => {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.timeout);
 
       try {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
-          method: 'GET',
-          headers: this.getHeaders(options?.headers, endpoint),
-          signal: controller.signal,
-          credentials: 'include',
-          mode: 'cors',
-          ...options,
-        });
-
-        return await this.handleResponse<T>(response, isRetry ? null : () => makeRequest(true), endpoint);
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    };
-
-    return makeRequest();
-  }
-
-  /**
-   * Make a POST request
-   */
-  async post<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<ApiResponse<T>> {
-    const makeRequest = async (isRetry = false): Promise<ApiResponse<T>> => {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-      try {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
-          method: 'POST',
+          method,
           headers: this.getHeaders(options?.headers, endpoint),
           body: body ? JSON.stringify(body) : undefined,
           signal: controller.signal,
@@ -501,87 +466,24 @@ export class ApiClient {
     return makeRequest();
   }
 
-  /**
-   * Make a PUT request
-   */
-  async put<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<ApiResponse<T>> {
-    const makeRequest = async (isRetry = false): Promise<ApiResponse<T>> => {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-      try {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
-          method: 'PUT',
-          headers: this.getHeaders(options?.headers, endpoint),
-          body: body ? JSON.stringify(body) : undefined,
-          signal: controller.signal,
-          credentials: 'include',
-          mode: 'cors',
-          ...options,
-        });
-
-        return await this.handleResponse<T>(response, isRetry ? null : () => makeRequest(true), endpoint);
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    };
-
-    return makeRequest();
+  get<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
+    return this.request<T>('GET', endpoint, undefined, options);
   }
 
-  /**
-   * Make a PATCH request
-   */
-  async patch<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<ApiResponse<T>> {
-    const makeRequest = async (isRetry = false): Promise<ApiResponse<T>> => {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-      try {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
-          method: 'PATCH',
-          headers: this.getHeaders(options?.headers, endpoint),
-          body: body ? JSON.stringify(body) : undefined,
-          signal: controller.signal,
-          credentials: 'include',
-          mode: 'cors',
-          ...options,
-        });
-
-        return await this.handleResponse<T>(response, isRetry ? null : () => makeRequest(true), endpoint);
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    };
-
-    return makeRequest();
+  post<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<ApiResponse<T>> {
+    return this.request<T>('POST', endpoint, body, options);
   }
 
-  /**
-   * Make a DELETE request
-   */
-  async delete<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
-    const makeRequest = async (isRetry = false): Promise<ApiResponse<T>> => {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.timeout);
+  put<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<ApiResponse<T>> {
+    return this.request<T>('PUT', endpoint, body, options);
+  }
 
-      try {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
-          method: 'DELETE',
-          headers: this.getHeaders(options?.headers, endpoint),
-          signal: controller.signal,
-          credentials: 'include',
-          mode: 'cors',
-          ...options,
-        });
+  patch<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<ApiResponse<T>> {
+    return this.request<T>('PATCH', endpoint, body, options);
+  }
 
-        return await this.handleResponse<T>(response, isRetry ? null : () => makeRequest(true), endpoint);
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    };
-
-    return makeRequest();
+  delete<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
+    return this.request<T>('DELETE', endpoint, undefined, options);
   }
 
   /**

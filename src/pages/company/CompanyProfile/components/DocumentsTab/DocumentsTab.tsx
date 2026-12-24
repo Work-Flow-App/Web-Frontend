@@ -38,6 +38,7 @@ import {
   EmptyRow,
   LoadingContainer,
 } from './DocumentsTab.styles';
+import { LoadFailed } from '../../../../../components/UI/LoadFailed';
 
 const formatDate = (value?: string): string => (value ? new Date(value).toLocaleDateString() : '—');
 
@@ -49,7 +50,7 @@ export const DocumentsTab: React.FC = () => {
   const [menuState, setMenuState] = useState<{ anchor: HTMLElement; doc: CompanyDocumentResponse } | null>(null);
 
   const fetchDocuments = useCallback(() => companyService.getDocuments(), []);
-  const { data, loading, refetch } = useFetch<CompanyDocumentResponse[]>(fetchDocuments, [], {
+  const { data, loading, error, refetch } = useFetch<CompanyDocumentResponse[]>(fetchDocuments, [], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load documents.')),
   });
 
@@ -124,8 +125,8 @@ export const DocumentsTab: React.FC = () => {
     <>
       <TabHeader>
         <TabHeaderText>
-          <TabTitle>Company Documents</TabTitle>
-          <TabDescription>Certificates, licenses, insurance and other company documents.</TabDescription>
+          <TabTitle>Certificates</TabTitle>
+          <TabDescription>Certificates, licences and insurance. Make one public and it goes on your public page.</TabDescription>
         </TabHeaderText>
         <ToolsRow>
           <SearchBox>
@@ -151,6 +152,8 @@ export const DocumentsTab: React.FC = () => {
           <LoadingContainer>
             <CircularProgress size={32} />
           </LoadingContainer>
+        ) : documents.length === 0 && error ? (
+          <LoadFailed what="your certificates" onRetry={refetch} />
         ) : filteredDocuments.length === 0 ? (
           <EmptyRow>
             {documents.length === 0 ? 'No documents uploaded yet.' : 'No documents match your search.'}

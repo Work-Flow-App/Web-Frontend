@@ -58,13 +58,15 @@ export function toJobLocationMarkers(locations: JobLocationResponse[]): PlaceDet
   return locations.flatMap((job) => {
     if (!hasCoordinates(job)) return [];
 
-    const jobRef = job.jobRef ?? job.jobId ?? 0;
+    const jobId = job.jobId ?? 0;
+    const jobRef = job.jobRef ?? jobId;
     return {
       address: job.address ?? '',
       name: `Job #${jobRef}`,
       location: { lat: job.lat, lng: job.lng },
       jobLocationData: {
-        jobId: jobRef,
+        jobId,
+        jobRef,
         status: job.status ?? 'UNKNOWN',
         clientName: job.clientName,
         customerName: job.customerName,

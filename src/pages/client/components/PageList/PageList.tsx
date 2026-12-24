@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useEffect, useRef } from 'react';
+import React, { useCallback, useMemo, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { PageWrapper } from '../../../../components/UI/PageWrapper';
 import Table from '../../../../components/UI/Table/Table';
@@ -13,13 +13,14 @@ import { useFetch } from '../../../../hooks';
 import { columns, type ClientTableRow } from './DataColumn';
 
 export const PageList: React.FC = () => {
+  const [search, setSearch] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
   const hasAutoOpened = useRef(false);
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
 
-  const { data: rawClients, loading, refetch: fetchClients } = useFetch(
+  const { data: rawClients, loading, error, refetch: fetchClients } = useFetch(
     () => companyClientService.getAllClients(),
     [],
     { onError: (err) => showError(extractErrorMessage(err, 'Failed to load clients')) }
@@ -156,6 +157,7 @@ export const PageList: React.FC = () => {
         },
       ]}
       showSearch
+      onSearchChange={setSearch}
       searchPlaceholder="Search clients"
     >
       <Table<ClientTableRow>
@@ -164,7 +166,9 @@ export const PageList: React.FC = () => {
         selectable
         showActions
         actions={tableActions}
+        search={search}
         loading={loading}
+        failed={!!error && { what: 'your clients', onRetry: fetchClients }}
         emptyMessage="No clients found. Add your first client to get started."
         rowsPerPage={10}
         showPagination={true}

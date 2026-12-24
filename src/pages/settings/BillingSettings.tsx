@@ -35,6 +35,7 @@ import { PLAN_LABELS, formatPrice } from '../../utils/planAdvisor';
 import { buildPlanMeters, seatsInUse, type PlanUsageSummary } from '../../utils/planUsage';
 import { PlanUsage } from './components/PlanUsage';
 import * as S from './BillingSettings.styled';
+import { LoadFailed } from '../../components/UI/LoadFailed';
 
 type ChipColor = 'success' | 'warning' | 'error' | 'default' | 'info';
 
@@ -76,7 +77,7 @@ const UPGRADE_STATUSES: SubscriptionStatusResponseStatusEnum[] = [
 const formatDate = (value: string): string => new Date(value).toLocaleDateString(undefined, { dateStyle: 'long' });
 
 export const BillingSettings: React.FC = () => {
-  const { status, isLoading, refresh } = useSubscription();
+  const { status, isLoading, failed, refresh } = useSubscription();
   const { showSuccess, showError } = useSnackbar();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -109,6 +110,14 @@ export const BillingSettings: React.FC = () => {
     );
   }
 
+  if (!status && failed) {
+    return (
+      <S.SectionWrapper elevation={0}>
+        <LoadFailed what="your plan" onRetry={refresh} />
+      </S.SectionWrapper>
+    );
+  }
+
   if (!status) {
     return (
       <S.SectionWrapper elevation={0}>
@@ -132,9 +141,12 @@ export const BillingSettings: React.FC = () => {
   const currentStatus = status.status as SubscriptionStatusResponseStatusEnum | undefined;
   const statusConfig = currentStatus ? STATUS_CONFIG[currentStatus] : undefined;
 
-  const canManageBilling = currentStatus ? MANAGEABLE_STATUSES.includes(currentStatus) : false;
+  // The free plan has no card, billing period or subscription behind it, though its status is Active
+  const onFreePlan = status.planType === 'FREE';
 
-  const canCancel = currentStatus === SubscriptionStatusResponseStatusEnum.Active;
+  const canManageBilling = !onFreePlan && currentStatus ? MANAGEABLE_STATUSES.includes(currentStatus) : false;
+
+  const canCancel = !onFreePlan && currentStatus === SubscriptionStatusResponseStatusEnum.Active;
 
   const needsSubscription = currentStatus ? SUBSCRIBE_STATUSES.includes(currentStatus) : false;
 
@@ -228,7 +240,7 @@ export const BillingSettings: React.FC = () => {
     ? PLAN_LABELS[currentTier.key]
     : onTrial
       ? 'Free trial'
-      : status.planType === 'FREE'
+      : onFreePlan
         ? 'Free plan'
         : 'Your plan';
 
@@ -249,7 +261,8 @@ export const BillingSettings: React.FC = () => {
             </S.PlanNameRow>
             {onTrial
               ? status.trialEndsAt && <S.PlanDate>Your trial ends on {formatDate(status.trialEndsAt)}</S.PlanDate>
-              : status.currentPeriodEnd && (
+              : !onFreePlan &&
+                status.currentPeriodEnd && (
                   <S.PlanDate>This billing period ends on {formatDate(status.currentPeriodEnd)}</S.PlanDate>
                 )}
             {canUpgrade && !onProfessional && (

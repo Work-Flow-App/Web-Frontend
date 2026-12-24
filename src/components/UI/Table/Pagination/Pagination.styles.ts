@@ -1,7 +1,7 @@
 import { styled } from '@mui/material/styles';
 import { Box } from '@mui/material';
 
-export const PaginationContainer = styled(Box)(({ theme }) => ({
+export const PaginationContainer = styled(Box)(() => ({
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
@@ -17,6 +17,6 @@ export const EllipsisContainer = styled(Box)(({ theme }) => ({
   padding: '0.5rem 0.75rem',
   color: theme.palette.colors.grey_600,
   fontSize: '0.875rem',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   userSelect: 'none',
 }));

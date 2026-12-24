@@ -113,7 +113,7 @@ export const StepperControl = styled(Box)(({ theme }) => ({
 }));
 
 export const StepperCount = styled(Box)(() => ({
-  fontFamily: "'Manrope', sans-serif",
+  fontFamily: "'Inter', sans-serif",
   fontWeight: 700,
   fontSize: rem(24),
   minWidth: rem(32),

@@ -4,15 +4,28 @@ import {
   companyService,
   customerService,
   estimateService,
+  formService,
   dashboardService,
   jobService,
+  jobTemplateService,
+  jobWorkflowService,
   leaveService,
+  lineItemService,
   notificationService,
+  stepActivityService,
+  visitLogService,
   workerService,
   workerJobWorkflowService,
   workflowService,
 } from './api';
+import { assetService } from './api/asset';
+import { assetGroupService } from './api/assetGroup';
+import type { JobFilters, JobResponse } from './api';
+import type { AssetAssignmentResponse } from './api/asset';
 import { getAiStatus } from './ai/aiApi';
+import { httpStatusOf, isMissingRecordError } from '../utils/httpStatus';
+
+const HOLDERS_AT_ONCE = 8;
 
 const newestFirst = <T extends { createdAt?: string }>(data: T[] | undefined): T[] =>
   (Array.isArray(data) ? data : [])
@@ -63,11 +76,109 @@ export const queries = {
       staleTime: 0,
     }),
 
+  /** The company's saved items and prices. */
+  priceList: () =>
+    queryOptions({
+      queryKey: ['line-items', 'list'],
+      queryFn: async () => (await lineItemService.getAll()).data ?? [],
+      staleTime: 60_000,
+    }),
+
   /** Estimate PDFs made from an estimate, newest first. */
   estimateDocuments: (estimateId: number) =>
     queryOptions({
       queryKey: ['estimates', estimateId, 'documents'],
       queryFn: async () => newestFirst((await estimateService.listEstimateDocuments(estimateId)).data),
+      staleTime: 0,
+    }),
+
+  // Workers change a job's steps from their phones, so these are checked again each time they
+  // are shown (staleTime 0), with the cached copy on screen meanwhile.
+  /** A job's workflow with its steps, or null when the job has no workflow yet. */
+  jobWorkflow: (jobId: number) =>
+    queryOptions({
+      queryKey: ['jobs', jobId, 'workflow'],
+      queryFn: async () => {
+        try {
+          return (await jobWorkflowService.getJobWorkflowByJobId(jobId)).data;
+        } catch (error) {
+          // 409: the workflow hasn't been started for this job
+          if (isMissingRecordError(error) || httpStatusOf(error) === 409) return null;
+          throw error;
+        }
+      },
+      staleTime: 0,
+    }),
+
+  /** Files and photos on a step. */
+  stepAttachments: (stepId: number) =>
+    queryOptions({
+      queryKey: ['steps', stepId, 'attachments'],
+      queryFn: async () => (await stepActivityService.getAttachments(stepId)).data ?? [],
+      staleTime: 0,
+    }),
+
+  /** Comments on a step, notes and complaints included. */
+  stepComments: (stepId: number) =>
+    queryOptions({
+      queryKey: ['steps', stepId, 'comments'],
+      queryFn: async () => (await stepActivityService.getComments(stepId)).data ?? [],
+      staleTime: 0,
+    }),
+
+  /** Messages and files on a step, together, for the Messages tab. */
+  stepTimeline: (stepId: number) =>
+    queryOptions({
+      queryKey: ['steps', stepId, 'timeline'],
+      queryFn: async () => (await stepActivityService.getDiscussionTimeline(stepId)).data ?? [],
+      staleTime: 0,
+    }),
+
+  /** Everything that happened on a step, for the activity log. */
+  stepActivity: (stepId: number) =>
+    queryOptions({
+      queryKey: ['steps', stepId, 'activity'],
+      queryFn: async () => (await stepActivityService.getTimeline(stepId)).data ?? [],
+      staleTime: 0,
+    }),
+
+  /** Hours the workers logged on a step. */
+  stepVisitLogs: (stepId: number) =>
+    queryOptions({
+      queryKey: ['steps', stepId, 'visit-logs'],
+      queryFn: async () => (await visitLogService.getVisitLogs(stepId)).data,
+      staleTime: 0,
+    }),
+
+  /** Every worker in the company. */
+  workers: () =>
+    queryOptions({
+      queryKey: ['workers', 'list'],
+      queryFn: async () => (await workerService.getAllWorkers()).data ?? [],
+      staleTime: 60_000,
+    }),
+
+  /** The company's forms, older versions included (those are marked archived). */
+  formTemplates: () =>
+    queryOptions({
+      queryKey: ['forms', 'templates'],
+      queryFn: async () => (await formService.getAllTemplates()).data ?? [],
+      staleTime: 0,
+    }),
+
+  /** Every form sent, being filled in or finished, with its answers. Workers change these from their phones. */
+  formSubmissions: () =>
+    queryOptions({
+      queryKey: ['forms', 'submissions'],
+      queryFn: async () => (await formService.getAllSubmissions()).data ?? [],
+      staleTime: 0,
+    }),
+
+  /** One job's forms. Refreshed together with the full list above. */
+  jobForms: (jobId: number) =>
+    queryOptions({
+      queryKey: ['forms', 'submissions', 'job', jobId],
+      queryFn: async () => (await jobService.getJobForms(jobId)).data ?? [],
       staleTime: 0,
     }),
 
@@ -78,10 +189,91 @@ export const queries = {
       queryFn: async () => (await companyService.getUsage()).data,
     }),
 
+  /** Every asset that isn't archived, from all pages */
+  activeAssets: () =>
+    queryOptions({
+      queryKey: ['company', 'assets', 'active'],
+      queryFn: async () => (await assetService.getAllAssetPages()).data,
+    }),
+
+  /** Particular jobs, for the ones that are too old to be in a list of the newest. */
+  jobsById: (jobIds: number[]) =>
+    queryOptions({
+      queryKey: ['jobs', 'by-id', jobIds],
+      queryFn: async () => {
+        const found = await Promise.allSettled(jobIds.map((id) => jobService.getJobById(id)));
+        return found.flatMap((result) => (result.status === 'fulfilled' ? [result.value.data] : []));
+      },
+      staleTime: 60_000,
+    }),
+
+  // Everything about equipment sits under ['company', 'assets'], so one change refreshes it all
+  assetGroups: () =>
+    queryOptions({
+      queryKey: ['company', 'assets', 'groups'],
+      queryFn: async () => (await assetGroupService.getAllAssetGroups()).data.content ?? [],
+    }),
+
+  /**
+   * Who has each of these tools. The list endpoint doesn't say, so each tool's history is read,
+   * a few at a time.
+   */
+  assetHolders: (assetIds: number[]) =>
+    queryOptions({
+      queryKey: ['company', 'assets', 'holders', assetIds],
+      queryFn: async () => {
+        const holders: AssetAssignmentResponse[] = [];
+        for (let start = 0; start < assetIds.length; start += HOLDERS_AT_ONCE) {
+          const some = assetIds.slice(start, start + HOLDERS_AT_ONCE);
+          const histories = await Promise.all(some.map(async (id) => (await assetService.getAssetHistory(id)).data ?? []));
+          holders.push(...histories.flatMap((history) => history.find((assignment) => !assignment.returnedAt) ?? []));
+        }
+        return holders;
+      },
+      staleTime: 0,
+    }),
+
+  asset: (assetId: number) =>
+    queryOptions({
+      queryKey: ['company', 'assets', 'one', assetId],
+      queryFn: async () => (await assetService.getAssetById(assetId)).data,
+      staleTime: 0,
+    }),
+
+  /** Everyone who had a tool, newest first. */
+  assetHistory: (assetId: number) =>
+    queryOptions({
+      queryKey: ['company', 'assets', 'history', assetId],
+      queryFn: async () =>
+        [...((await assetService.getAssetHistory(assetId)).data ?? [])].sort((a, b) => (b.assignedAt ?? '').localeCompare(a.assignedAt ?? '')),
+      staleTime: 0,
+    }),
+
+  /** Every tool a job has now or had before. */
+  jobTools: (jobId: number) =>
+    queryOptions({
+      queryKey: ['company', 'assets', 'job', jobId],
+      queryFn: async () => (await assetService.getJobAssignments(jobId)).data ?? [],
+      staleTime: 0,
+    }),
+
+  archivedAssets: () =>
+    queryOptions({
+      queryKey: ['company', 'assets', 'archived'],
+      queryFn: async () => (await assetService.getAllAssetPages({ archived: true })).data,
+    }),
+
   companyPosts: (size?: number) =>
     queryOptions({
       queryKey: ['company', 'posts', size],
       queryFn: async () => (await companyService.getPosts(undefined, size)).data ?? [],
+    }),
+
+  /** The company's own certificates, licences and insurance. */
+  companyDocuments: () =>
+    queryOptions({
+      queryKey: ['company', 'documents'],
+      queryFn: async () => (await companyService.getDocuments()).data ?? [],
     }),
 
   financialSummary: () =>
@@ -174,6 +366,50 @@ export const queries = {
         (await jobService.getAllJobs({ status: 'IN_PROGRESS' }, { page: 0, size, sort: ['createdAt,desc'] })).data,
     }),
 
+  /** Everything under one tab of the jobs list, newest first. The API can't filter or search archived jobs. */
+  jobList: (tab: 'active' | 'completed' | 'cancelled' | 'archived', filters: JobFilters) =>
+    queryOptions({
+      queryKey: ['jobs', 'all', tab, filters],
+      queryFn: async (): Promise<JobResponse[]> => {
+        if (tab === 'archived') return (await jobService.getArchivedJobs()).data ?? [];
+        const status = tab === 'completed' ? 'COMPLETED' : tab === 'cancelled' ? 'CANCELLED' : filters.status;
+        return (await jobService.getAllJobs({ ...filters, status })).data;
+      },
+      staleTime: 0,
+    }),
+
+  /** One job for the page that changes it. Like workflowToEdit, it starts from the newest and then stays put. */
+  jobToEdit: (jobId: number) =>
+    queryOptions({
+      queryKey: ['jobs', 'edit', jobId],
+      queryFn: async () => (await jobService.getJobById(jobId)).data,
+      staleTime: Infinity,
+      gcTime: 0,
+    }),
+
+  /** The newest job of one customer, for "same as last time". Names can be alike, so the id is checked too. */
+  customerLastJob: (customerId: number, name: string) =>
+    queryOptions({
+      queryKey: ['jobs', 'last-of-customer', customerId],
+      queryFn: async () => {
+        const { data } = await jobService.getAllJobs({ customerName: name }, { page: 0, size: 20, sort: ['createdAt,desc'] });
+        return data.find((job) => job.customerId === customerId) ?? null;
+      },
+    }),
+
+  /** The company's job forms. The API calls them job templates. */
+  jobTemplates: () =>
+    queryOptions({
+      queryKey: ['job-templates', 'list'],
+      queryFn: async () => (await jobTemplateService.getAllTemplates()).data ?? [],
+    }),
+
+  jobTemplateFields: (templateId: number) =>
+    queryOptions({
+      queryKey: ['job-templates', templateId, 'fields'],
+      queryFn: async () => (await jobTemplateService.getTemplateFields(templateId)).data ?? [],
+    }),
+
   workflows: () =>
     queryOptions({
       queryKey: ['workflows', 'list'],
@@ -181,6 +417,25 @@ export const queries = {
         const res = await workflowService.getAllWorkflows();
         return Array.isArray(res.data) ? res.data : [];
       },
+    }),
+
+  /** The steps of every workflow in one request */
+  workflowSteps: () =>
+    queryOptions({
+      queryKey: ['workflows', 'steps'],
+      queryFn: async () => (await workflowService.getAllSteps()).data ?? [],
+    }),
+
+  /**
+   * One workflow with its steps, for the page that edits it. That page keeps its own copy while
+   * someone works on it, so it must start from the newest and never from an old cached one.
+   */
+  workflowToEdit: (id: number) =>
+    queryOptions({
+      queryKey: ['workflows', 'edit', id],
+      queryFn: async () => (await workflowService.getWorkflowWithSteps(id)).data,
+      staleTime: Infinity,
+      gcTime: 0,
     }),
 
   /** Whether AI features are on. Changes only when the backend is redeployed, so it's cached for the session. */

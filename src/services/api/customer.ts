@@ -7,7 +7,7 @@ import type {
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
-export type { CustomerResponse, CustomerCreateRequest, CustomerUpdateRequest };
+export type { CustomerResponse, CustomerCreateRequest };
 
 function getCustomerApi(): CustomersApi {
   const config = new Configuration({

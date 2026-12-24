@@ -17,7 +17,6 @@ import WorkIcon from '@mui/icons-material/Work';
 import DescriptionIcon from '@mui/icons-material/Description';
 import BusinessIcon from '@mui/icons-material/Business';
 import BuildIcon from '@mui/icons-material/Build';
-import CategoryIcon from '@mui/icons-material/Category';
 import PersonIcon from '@mui/icons-material/Person';
 import LogoutIcon from '@mui/icons-material/Logout';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
@@ -258,7 +257,7 @@ const NotificationBell = () => {
             padding: 0,
             fontSize: '0.8125rem',
             fontWeight: 600,
-            fontFamily: 'Manrope, sans-serif',
+            fontFamily: 'Inter, sans-serif',
             color: 'primary.main',
             cursor: 'pointer',
             '&:hover': { textDecoration: 'underline' },
@@ -483,22 +482,7 @@ export const Layout: React.FC = () => {
       label: plain('Equipment', 'Assets'),
       altLabel: 'Assets',
       icon: <BuildIcon />,
-      children: [
-        {
-          id: 'assets-list',
-          label: plain('All equipment', 'All Assets'),
-          altLabel: 'All Assets',
-          icon: <BuildIcon />,
-          href: '/company/assets',
-        },
-        {
-          id: 'asset-groups',
-          label: plain('Equipment groups', 'Asset Groups'),
-          altLabel: 'Asset Groups',
-          icon: <CategoryIcon />,
-          href: '/company/assets/groups',
-        },
-      ],
+      href: '/company/assets',
     },
     {
       id: 'line-items',

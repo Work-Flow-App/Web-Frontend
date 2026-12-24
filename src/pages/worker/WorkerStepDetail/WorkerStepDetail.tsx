@@ -21,6 +21,8 @@ import { WorkerStepComments } from './WorkerStepComments';
 import { WorkerStepAttachments } from './WorkerStepAttachments';
 import { WorkerStepWorkLogs } from './WorkerStepWorkLogs';
 import { WorkerStepDiscussion } from './WorkerStepDiscussion';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
+import { isMissingRecordError } from '../../../utils/httpStatus';
 
 type SectionKey = 'task' | 'location' | 'customer' | 'assets';
 type ActivityTab = 'discussion' | 'comments' | 'attachments';
@@ -128,6 +130,7 @@ export const WorkerStepDetail: React.FC = () => {
   const [step, setStep] = useState<JobWorkflowStepResponse | null>(null);
   const [context, setContext] = useState<WorkerAssignedStepResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({
     task: true,
@@ -142,6 +145,7 @@ export const WorkerStepDetail: React.FC = () => {
     if (!stepId) return;
     try {
       setLoading(true);
+      setFailed(false);
       const numericId = Number(stepId);
       const [stepRes, assignedRes] = await Promise.all([
         workerJobWorkflowService.getStep(numericId),
@@ -152,6 +156,7 @@ export const WorkerStepDetail: React.FC = () => {
       setContext(match);
     } catch (error) {
       console.error('Error fetching step:', error);
+      setFailed(!isMissingRecordError(error));
       showError('Failed to load step');
     } finally {
       setLoading(false);
@@ -235,7 +240,11 @@ export const WorkerStepDetail: React.FC = () => {
           </M.BackIconButton>
           <h1>Step</h1>
         </M.WorkerHeader>
-        <M.EmptyState>Step not found</M.EmptyState>
+        {failed ? (
+          <LoadFailed what="this step" onRetry={fetchStep} />
+        ) : (
+          <M.EmptyState>You can’t open this step. It may be gone, or you may not be on it.</M.EmptyState>
+        )}
       </M.WorkerShell>
     );
   }

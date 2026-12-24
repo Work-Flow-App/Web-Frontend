@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { LoadFailedProps } from '../LoadFailed';
 
 export interface ITableAction<T = ITableRow> {
   /** Unique identifier for the action */
@@ -75,8 +76,12 @@ export interface ITable<T = ITableRow> {
   renderActions?: (row: T) => ReactNode;
   /** Callback when row action menu is clicked (deprecated - use actions prop instead) */
   onActionClick?: (row: T, event: React.MouseEvent) => void;
+  /** Only rows holding this text are shown */
+  search?: string;
   /** Loading state */
   loading?: boolean;
+  /** Set when the rows couldn't be loaded, so the table doesn't claim there are none */
+  failed?: LoadFailedProps | false;
   /** Empty state message */
   emptyMessage?: string;
   /** Table container width (default: '100%' for full responsive width) */

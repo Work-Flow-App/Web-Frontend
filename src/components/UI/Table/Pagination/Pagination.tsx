@@ -27,7 +27,6 @@ const Pagination: React.FC<IPagination> = ({
   onPageChange,
   maxPageButtons = 5,
   showPrevNext = true,
-  showFirstLast = false,
   className,
   disabled = false,
 }) => {
@@ -45,7 +44,7 @@ const Pagination: React.FC<IPagination> = ({
 
       // Calculate start and end of middle range
       let start = Math.max(2, currentPage - Math.floor((maxPageButtons - 2) / 2));
-      let end = Math.min(totalPages - 1, start + maxPageButtons - 3);
+      const end = Math.min(totalPages - 1, start + maxPageButtons - 3);
 
       // Adjust start if we're near the end
       if (end === totalPages - 1) {

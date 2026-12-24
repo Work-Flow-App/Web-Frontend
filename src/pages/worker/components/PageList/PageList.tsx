@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useEffect, useRef } from 'react';
+import React, { useCallback, useMemo, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { PageWrapper } from '../../../../components/UI/PageWrapper';
 import Table from '../../../../components/UI/Table/Table';
@@ -15,13 +15,14 @@ import { useFetch } from '../../../../hooks';
 import { columns, type WorkerTableRow } from './DataColumn';
 
 export const PageList: React.FC = () => {
+  const [search, setSearch] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
   const hasAutoOpened = useRef(false);
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
 
-  const { data: rawWorkers, loading, refetch: fetchWorkers } = useFetch(
+  const { data: rawWorkers, loading, error, refetch: fetchWorkers } = useFetch(
     () => workerService.getAllWorkers(),
     [],
     { onError: (err) => showError(extractErrorMessage(err, 'Failed to load workers')) }
@@ -222,6 +223,7 @@ export const PageList: React.FC = () => {
         },
       ]}
       showSearch
+      onSearchChange={setSearch}
       searchPlaceholder="Search workers"
     >
       <Table<WorkerTableRow>
@@ -232,7 +234,9 @@ export const PageList: React.FC = () => {
         showActions
         actions={tableActions}
         onRowClick={handleViewProfile}
+        search={search}
         loading={loading}
+        failed={!!error && { what: 'your workers', onRetry: fetchWorkers }}
         emptyMessage="No workers found. Add your first worker to get started."
         rowsPerPage={10}
         showPagination={true}

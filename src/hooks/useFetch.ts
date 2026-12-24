@@ -41,12 +41,19 @@ export function useFetch<T>(
   const onErrorRef = useRef(options?.onError);
   onErrorRef.current = options?.onError;
 
+  const latest = useRef(0);
+
   const execute = useCallback(() => {
     if (options?.skip) return;
+    // A slow answer to an earlier question must not replace the answer to this one
+    const mine = ++latest.current;
     setState(prev => ({ ...prev, loading: true, error: null }));
     fnRef.current()
-      .then(res => setState({ data: res.data, loading: false, error: null }))
+      .then(res => {
+        if (mine === latest.current) setState({ data: res.data, loading: false, error: null });
+      })
       .catch(err => {
+        if (mine !== latest.current) return;
         setState(prev => ({ ...prev, loading: false, error: err }));
         onErrorRef.current?.(err);
       });

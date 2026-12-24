@@ -64,7 +64,7 @@ export const BottomTab: React.FC<SidebarProps> = ({
 
   // Remaining items to show under the arrow button
   const arrowItemIds = ['clients', 'assets', 'maps', 'customers'];
-  // Parents with children (e.g. Assets → All Assets / Asset Groups) have no href of their
+  // Parents with children (e.g. Team) have no href of their
   // own, so list their children in the popup instead.
   const arrowItems = items
     .filter((item) => arrowItemIds.includes(item.id))

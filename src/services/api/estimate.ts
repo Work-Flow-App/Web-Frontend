@@ -1,11 +1,9 @@
 import {
   EstimatesApi, InvoicesApi, EstimateDocumentsApi, Configuration,
-  EstimateLineItemResponseStatusEnum,
   LineItemStatusUpdateRequestStatusEnum,
 } from '../../../workflow-api';
 import type {
   EstimateResponse,
-  EstimateUpdateRequest,
   EstimateLineItemResponse,
   LineItemCreateRequest,
   LineItemUpdateRequest,
@@ -14,25 +12,19 @@ import type {
   InvoiceResponse,
   EstimateDocumentCreateRequest,
   EstimateDocumentResponse,
-  EstimateDocumentLineItemSnapshotResponse,
 } from '../../../workflow-api';
 
-export { EstimateLineItemResponseStatusEnum, LineItemStatusUpdateRequestStatusEnum };
-export type { LineItemStatusUpdateRequest };
+export { LineItemStatusUpdateRequestStatusEnum };
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
 export type {
   EstimateResponse,
-  EstimateUpdateRequest,
   EstimateLineItemResponse,
   LineItemCreateRequest,
   LineItemUpdateRequest,
-  InvoiceCreateRequest,
   InvoiceResponse,
-  EstimateDocumentCreateRequest,
-  EstimateDocumentResponse,
-  EstimateDocumentLineItemSnapshotResponse,
+  EstimateDocumentResponse
 };
 
 function getEstimatesApi(): EstimatesApi {
@@ -53,10 +45,6 @@ function getEstimateDocumentsApi(): EstimateDocumentsApi {
 export const estimateService = {
   getByJobId(jobId: number) {
     return getEstimatesApi().estimateGetByJob(jobId);
-  },
-
-  updateNotes(estimateId: number, data: EstimateUpdateRequest) {
-    return getEstimatesApi().estimateUpdate(estimateId, data);
   },
 
   createAndLinkLineItem(estimateId: number, data: LineItemCreateRequest) {

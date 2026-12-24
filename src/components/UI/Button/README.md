@@ -9,7 +9,7 @@ A reusable button component based on the Floow design system, matching Figma spe
 - ✅ Icon support (start/end icons)
 - ✅ Full width option
 - ✅ Disabled state
-- ✅ Manrope font (700 weight)
+- ✅ Inter font (700 weight)
 - ✅ rem-based sizing
 - ✅ Exact Figma specifications
 

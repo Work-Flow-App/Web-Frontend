@@ -5,19 +5,12 @@ import type { JobStatusData } from '../types';
 import * as S from './JobStatusOverviewWidget.styles';
 
 interface JobStatusOverviewWidgetProps {
-  data?: JobStatusData[];
+  data: JobStatusData[];
   loading?: boolean;
 }
 
-const mockStatusData: JobStatusData[] = [
-  { name: 'Completed', value: 24, color: '#10B981', percentage: 40 },
-  { name: 'In Progress', value: 18, color: '#F97316', percentage: 30 },
-  { name: 'Pending', value: 12, color: '#F59E0B', percentage: 20 },
-  { name: 'On Hold', value: 6, color: '#EF4444', percentage: 10 },
-];
-
 export const JobStatusOverviewWidget: React.FC<JobStatusOverviewWidgetProps> = ({
-  data = mockStatusData,
+  data,
   loading = false,
 }) => {
   const theme = useTheme();

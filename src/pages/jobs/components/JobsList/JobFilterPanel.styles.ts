@@ -4,7 +4,6 @@ import {
   Popover,
   Typography,
 } from '@mui/material';
-import { TuneRounded } from '@mui/icons-material';
 import { rem } from '../../../../components/UI/Typography/utility';
 
 // ─── Filter panel ────────────────────────────────────────────────────────────
@@ -70,35 +69,4 @@ export const FilterLabel = styled(Typography)({
 
 // ─── JobsList header controls ─────────────────────────────────────────────────
 
-export const HeaderControls = styled(Box)({
-  display: 'flex',
-  gap: rem(8),
-  alignItems: 'center',
-});
-
-export const FilterButtonWrapper = styled(Box)({
-  position: 'relative',
-  display: 'inline-flex',
-});
-
-export const FilterCountBadge = styled(Box)({
-  position: 'absolute',
-  top: rem(-8),
-  right: rem(-8),
-  zIndex: 1,
-  pointerEvents: 'none',
-});
-
-export const FilterTuneIcon = styled(TuneRounded)({
-  fontSize: rem(18),
-});
-
 // ─── Active filter chips row ──────────────────────────────────────────────────
-
-export const ChipsRow = styled(Box)({
-  display: 'flex',
-  flexWrap: 'wrap' as const,
-  gap: rem(6),
-  marginBottom: rem(16),
-  alignItems: 'center',
-});

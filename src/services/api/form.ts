@@ -7,7 +7,6 @@ import type {
   FormFieldValueResponse,
   FormSubmissionCreateRequest,
   FormSubmissionResponse,
-  FormAttachmentResponse,
 } from '../../../workflow-api';
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
@@ -18,9 +17,7 @@ export type {
   FormFieldDto,
   FormFieldValueDto,
   FormFieldValueResponse,
-  FormSubmissionCreateRequest,
-  FormSubmissionResponse,
-  FormAttachmentResponse,
+  FormSubmissionResponse
 };
 
 export const FORM_FIELD_TYPE_OPTIONS: { value: FormFieldDtoTypeEnum; label: string }[] = [
@@ -35,17 +32,7 @@ export const FORM_FIELD_TYPE_OPTIONS: { value: FormFieldDtoTypeEnum; label: stri
   { value: FormFieldDtoTypeEnum.File, label: 'File Upload' },
 ];
 
-export const FORM_FIELD_ROLE_TARGET_OPTIONS: { value: FormFieldDtoRoleTargetEnum; label: string }[] = [
-  { value: FormFieldDtoRoleTargetEnum.Company, label: 'Filled by Company' },
-  { value: FormFieldDtoRoleTargetEnum.Worker, label: 'Filled by Worker' },
-  { value: FormFieldDtoRoleTargetEnum.Both, label: 'Filled by Either' },
-];
-
 // Field types whose options are a comma-separated list of choices
-export const FORM_FIELD_TYPES_WITH_OPTIONS: FormFieldDtoTypeEnum[] = [
-  FormFieldDtoTypeEnum.Dropdown,
-  FormFieldDtoTypeEnum.MultiSelect,
-];
 
 function getCompanyFormApi(): CompanyFormsApi {
   const config = new Configuration({ basePath: env.apiBaseUrl });
@@ -120,10 +107,6 @@ export const formService = {
     return await getCompanyFormApi().companyFormDeleteSubmission(id);
   },
 
-  async getAttachments(id: number): Promise<AxiosResponse<FormAttachmentResponse[]>> {
-    return await getCompanyFormApi().companyFormGetAttachments(id);
-  },
-
   async downloadPdf(id: number, fileName = `form-${id}.pdf`) {
     const response = await getCompanyFormApi().companyFormDownloadPdf(id, { responseType: 'blob' });
     triggerBlobDownload(response.data as unknown as Blob, fileName);
@@ -146,10 +129,6 @@ export const formService = {
 
   async uploadMyFile(id: number, fieldId: number, file: File) {
     return await getWorkerFormApi().workerFormUploadFile(id, fieldId, file);
-  },
-
-  async getMyAttachments(id: number): Promise<AxiosResponse<FormAttachmentResponse[]>> {
-    return await getWorkerFormApi().workerFormGetAttachments(id);
   },
 
   async downloadMyPdf(id: number, fileName = `form-${id}.pdf`) {

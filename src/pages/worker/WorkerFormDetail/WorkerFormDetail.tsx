@@ -15,6 +15,7 @@ import { buildFieldDefaultValues, buildFieldValueDtos, getMissingRequiredFieldLa
 import { FormFieldRow } from '../../forms/components/FormFieldRow';
 import * as M from '../styles/WorkerMobile.styles';
 import * as S from './WorkerFormDetail.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 const FINAL_STATUSES = ['SUBMITTED', 'COMPLETED'];
 
@@ -27,6 +28,7 @@ export const WorkerFormDetail: React.FC = () => {
 
   const [submission, setSubmission] = useState<FormSubmissionResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [uploadingFieldId, setUploadingFieldId] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -36,6 +38,7 @@ export const WorkerFormDetail: React.FC = () => {
     if (!formId) return;
     try {
       setLoading(true);
+      setFailed(false);
       const response = await formService.getMyForms();
       const found = (Array.isArray(response.data) ? response.data : []).find((s) => String(s.id) === formId);
       if (!found) {
@@ -45,6 +48,7 @@ export const WorkerFormDetail: React.FC = () => {
       setSubmission(found);
       methods.reset(buildFieldDefaultValues(found.values || []));
     } catch (error) {
+      setFailed(true);
       showError(extractErrorMessage(error, 'Failed to load form'));
     } finally {
       setLoading(false);
@@ -182,7 +186,7 @@ export const WorkerFormDetail: React.FC = () => {
           </M.BackIconButton>
           <h1>Form</h1>
         </M.WorkerHeader>
-        <M.EmptyState>Form not found</M.EmptyState>
+        {failed ? <LoadFailed what="this form" onRetry={loadForm} /> : <M.EmptyState>Form not found</M.EmptyState>}
       </M.WorkerShell>
     );
   }

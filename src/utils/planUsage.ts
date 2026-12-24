@@ -2,6 +2,9 @@ import type { UsageSummaryResponse } from '../../workflow-api';
 import { formatStorageSize } from './formatStorageSize';
 
 const BYTES_PER_GB = 1_000_000_000;
+const BYTES_PER_MB = 1_000_000;
+
+export type StorageUnit = 'GB' | 'MB';
 
 /** Sent by the backend but missing from the generated client. Drop once the client is regenerated. */
 export interface PlanUsageSummary extends UsageSummaryResponse {
@@ -28,9 +31,11 @@ export interface PlanMeter {
   note: string;
   /** e.g. "Resets on January 1". Only for limits that start again each month. */
   resets?: string;
-  /** The same amounts as plain numbers (storage in GB), for drawing them. */
+  /** The same amounts as plain numbers (storage in `drawnIn`), for drawing them. */
   usedCount: number;
   limitCount: number;
+  /** Storage only: GB, or MB when the limit is under 1 GB. */
+  drawnIn?: StorageUnit;
   level: MeterLevel;
 }
 
@@ -42,8 +47,8 @@ interface CountMeter {
   warning?: boolean;
   monthly?: boolean;
   format?: (value: number) => string;
-  /** What one drawn mark stands for. Default 1. */
-  unit?: number;
+  /** Storage only: the unit it is drawn in. */
+  drawnIn?: StorageUnit;
 }
 
 /**
@@ -57,7 +62,8 @@ const nextMonthlyReset = (now: Date): string =>
     timeZone: 'UTC',
   });
 
-const toMeter = ({ kind, label, used, limit, warning, monthly, format = String, unit = 1 }: CountMeter, now: Date): PlanMeter => {
+const toMeter = ({ kind, label, used, limit, warning, monthly, format = String, drawnIn }: CountMeter, now: Date): PlanMeter => {
+  const unit = drawnIn === 'GB' ? BYTES_PER_GB : drawnIn === 'MB' ? BYTES_PER_MB : 1;
   const left = limit - used;
   const level: MeterLevel = left <= 0 ? 'full' : warning ? 'near' : 'ok';
   const note =
@@ -70,6 +76,7 @@ const toMeter = ({ kind, label, used, limit, warning, monthly, format = String, 
     note,
     usedCount: used / unit,
     limitCount: limit / unit,
+    drawnIn,
     level,
     resets: monthly ? `Resets on ${nextMonthlyReset(now)}` : undefined,
   };
@@ -101,7 +108,7 @@ export const buildPlanMeters = (usage: PlanUsageSummary | null | undefined, now 
       limit: usage.storageLimitBytes ?? 0,
       warning: usage.storageWarningThresholdReached,
       format: formatStorageSize,
-      unit: BYTES_PER_GB,
+      drawnIn: (usage.storageLimitBytes ?? 0) < BYTES_PER_GB ? 'MB' : 'GB',
     },
     {
       kind: 'documents',

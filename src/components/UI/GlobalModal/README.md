@@ -287,7 +287,7 @@ function MyComponent() {
 
 The modal uses the application's theme and design system:
 
-- Font: Manrope
+- Font: Inter
 - Border radius: 16px
 - Shadow: 0px 5px 55px rgba(0, 0, 0, 0.05)
 - Max height: 60vh

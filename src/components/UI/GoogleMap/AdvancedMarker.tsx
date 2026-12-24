@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { useGoogleMap } from '@react-google-maps/api';
+import { useEffect } from 'react';
 import type { MarkerPin } from './GoogleMapConst';
 import { createPinElement } from './markerPin';
+import { useAdvancedMarker } from './useAdvancedMarker';
 
 export interface AdvancedMarkerProps {
   position: google.maps.LatLngLiteral;
@@ -19,26 +19,7 @@ export interface AdvancedMarkerProps {
  * <GoogleMap>, which has no component for it. The map needs a Map ID.
  */
 export const AdvancedMarker: React.FC<AdvancedMarkerProps> = ({ position, pin, label, title, onClick }) => {
-  const map = useGoogleMap();
-  const [marker, setMarker] = useState<google.maps.marker.AdvancedMarkerElement | null>(null);
-  const onClickRef = useRef(onClick);
-  onClickRef.current = onClick;
-  const clickable = Boolean(onClick);
-
-  useEffect(() => {
-    if (!map) return;
-    const created = new google.maps.marker.AdvancedMarkerElement({ map });
-    setMarker(created);
-    return () => {
-      created.map = null;
-      setMarker(null);
-    };
-  }, [map]);
-
-  const { lat, lng } = position;
-  useEffect(() => {
-    if (marker) marker.position = { lat, lng };
-  }, [marker, lat, lng]);
+  const marker = useAdvancedMarker({ position, title, onClick });
 
   const color = pin?.color;
   const scale = pin?.scale;
@@ -46,22 +27,6 @@ export const AdvancedMarker: React.FC<AdvancedMarkerProps> = ({ position, pin, l
     if (!marker) return;
     marker.content = color && scale ? createPinElement({ color, scale }, label) : null;
   }, [marker, color, scale, label]);
-
-  useEffect(() => {
-    if (marker) marker.title = title ?? '';
-  }, [marker, title]);
-
-  useEffect(() => {
-    if (!marker || !clickable) return;
-    // Google asks for DOM 'gmp-click' events; addListener('click') logs a warning.
-    const handleClick = () => onClickRef.current?.();
-    marker.gmpClickable = true;
-    marker.addEventListener('gmp-click', handleClick);
-    return () => {
-      marker.removeEventListener('gmp-click', handleClick);
-      marker.gmpClickable = false;
-    };
-  }, [marker, clickable]);
 
   return null;
 };

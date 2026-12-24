@@ -23,6 +23,7 @@ import { extractErrorMessage } from '../../../utils/errorHandler';
 import { useFetch } from '../../../hooks';
 import { createLeaveColumns, mapLeaveToRow, type LeaveTableRow } from './WorkerProfile.columns';
 import * as S from './WorkerProfile.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 export const WorkerProfile: React.FC = () => {
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
@@ -51,6 +52,7 @@ export const WorkerProfile: React.FC = () => {
   const {
     data: rawCertificates,
     loading: loadingCertificates,
+    error: certificatesError,
     refetch: refetchCertificates,
   } = useFetch(() => certificateService.getMyCertificates(), [], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load certificates')),
@@ -59,6 +61,7 @@ export const WorkerProfile: React.FC = () => {
   const {
     data: rawLeaveRequests,
     loading: loadingLeaveRequests,
+    error: leaveError,
     refetch: refetchLeaveRequests,
   } = useFetch(() => leaveService.getMyLeaveRequests(), [], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load leave requests')),
@@ -243,7 +246,7 @@ export const WorkerProfile: React.FC = () => {
   const certificateColumns = useMemo(() => createCertificateColumns(), []);
   const leaveColumns = useMemo(() => createLeaveColumns(), []);
 
-  if (loadingProfile) {
+  if (loadingProfile && !profile) {
     return (
       <S.PageContent>
         <S.LoadingContainer>
@@ -253,27 +256,35 @@ export const WorkerProfile: React.FC = () => {
     );
   }
 
+  if (!profile) {
+    return (
+      <S.PageContent>
+        <LoadFailed what="your profile" onRetry={refetchProfile} />
+      </S.PageContent>
+    );
+  }
+
   return (
     <S.PageContent>
       <S.ProfileHeaderCard>
         <S.HeaderRow>
-          <AvatarUpload photoUrl={profile?.photoUrl} name={profile?.name} editable onUpload={handlePhotoUpload} />
+          <AvatarUpload photoUrl={profile.photoUrl} name={profile.name} editable onUpload={handlePhotoUpload} />
 
           <S.HeaderTop>
             <S.IdBlock>
-              <S.HeaderTitle>{profile?.name || 'Worker'}</S.HeaderTitle>
+              <S.HeaderTitle>{profile.name || 'Worker'}</S.HeaderTitle>
               <S.HeaderMetaRow>
-                {profile?.username && <span>@{profile.username}</span>}
-                {profile?.email && (
+                {profile.username && <span>@{profile.username}</span>}
+                {profile.email && (
                   <>
                     <S.HeaderMetaDot>&bull;</S.HeaderMetaDot>
                     <a href={`mailto:${profile.email}`}>{profile.email}</a>
                   </>
                 )}
-                {(profile?.telephone || profile?.mobile) && (
+                {(profile.telephone || profile.mobile) && (
                   <>
                     <S.HeaderMetaDot>&bull;</S.HeaderMetaDot>
-                    <span>{profile?.telephone || profile?.mobile}</span>
+                    <span>{profile.telephone || profile.mobile}</span>
                   </>
                 )}
               </S.HeaderMetaRow>
@@ -316,6 +327,7 @@ export const WorkerProfile: React.FC = () => {
           showActions
           actions={certificateActions}
           loading={loadingCertificates}
+          failed={!!certificatesError && { what: 'your certificates', onRetry: refetchCertificates }}
           emptyMessage="No certificates uploaded yet."
           rowsPerPage={10}
           showPagination
@@ -329,6 +341,7 @@ export const WorkerProfile: React.FC = () => {
           showActions
           actions={leaveActions}
           loading={loadingLeaveRequests}
+          failed={!!leaveError && { what: 'your time off', onRetry: refetchLeaveRequests }}
           emptyMessage="No leave requests submitted yet."
           rowsPerPage={10}
           showPagination

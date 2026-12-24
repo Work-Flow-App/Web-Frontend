@@ -11,15 +11,18 @@ import { createInvitationColumns, type InvitationTableRow } from './InvitationsP
 import { copyToClipboard } from '../../utils/clipboard';
 
 export const InvitationsPage: React.FC = () => {
+  const [search, setSearch] = useState('');
   const theme = useTheme();
   const [invitations, setInvitations] = useState<InvitationTableRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string | number>('ALL');
   const { showError, showSuccess } = useSnackbar();
 
   const fetchInvitations = useCallback(async () => {
     try {
       setLoading(true);
+      setFailed(false);
       const response = await workerService.getWorkerInvitations();
 
       const transformedData: InvitationTableRow[] = response?.map((invitation: WorkerInvitationStatus) => ({
@@ -35,6 +38,7 @@ export const InvitationsPage: React.FC = () => {
 
       setInvitations(transformedData);
     } catch (error) {
+      setFailed(true);
       console.error('Error fetching invitations:', error);
       showError(extractErrorMessage(error, 'Failed to load invitations'));
     } finally {
@@ -96,6 +100,7 @@ export const InvitationsPage: React.FC = () => {
         title="Worker Invitations"
         description="View and manage all worker invitations sent from your company."
         showSearch
+        onSearchChange={setSearch}
         searchPlaceholder="Search invitations by email"
         dropdownOptions={statusFilterOptions}
         dropdownValue={statusFilter}
@@ -112,7 +117,9 @@ export const InvitationsPage: React.FC = () => {
         <Table<InvitationTableRow>
           columns={columns}
           data={filteredInvitations}
+          search={search}
           loading={loading}
+          failed={failed && { what: 'your invitations', onRetry: fetchInvitations }}
           emptyMessage="No invitations found. Send your first worker invitation to get started."
           rowsPerPage={10}
           showPagination={true}

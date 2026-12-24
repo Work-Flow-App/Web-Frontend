@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { CircularProgress, Box, Chip, Collapse } from '@mui/material';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Chip, Collapse } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import CloseIcon from '@mui/icons-material/Close';
@@ -91,20 +91,25 @@ export const WorkerWorkflowStages: React.FC<WorkerWorkflowStagesProps> = ({ jobW
   const [expandedStepId, setExpandedStepId] = useState<number | null>(null);
   const [updatingStep, setUpdatingStep] = useState<number | null>(null);
 
-  const sortedSteps: JobWorkflowStepResponse[] = jobWorkflow.steps
-    ? [...jobWorkflow.steps].sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0))
-    : [];
+  const sortedSteps = useMemo<JobWorkflowStepResponse[]>(
+    () => [...(jobWorkflow.steps ?? [])].sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)),
+    [jobWorkflow.steps]
+  );
+  // The step to do opens by itself once. After that the worker decides what is open.
+  const openedFirst = useRef(false);
 
   useEffect(() => {
+    if (openedFirst.current) return;
     const activeStep = sortedSteps.find(
       (step) =>
         step.status !== JobWorkflowStepResponseStatusEnum.Completed &&
         step.status !== JobWorkflowStepResponseStatusEnum.Skipped,
     );
-    if (activeStep?.id && expandedStepId === null) {
+    if (activeStep?.id) {
+      openedFirst.current = true;
       setExpandedStepId(activeStep.id);
     }
-  }, [sortedSteps, expandedStepId]);
+  }, [sortedSteps]);
 
   const toggleStep = (stepId: number) => {
     setExpandedStepId(expandedStepId === stepId ? null : stepId);
@@ -357,14 +362,3 @@ export const WorkerWorkflowStages: React.FC<WorkerWorkflowStagesProps> = ({ jobW
     </S.WorkflowSidebar>
   );
 };
-
-export const WorkerWorkflowStagesLoader: React.FC = () => (
-  <S.WorkflowSidebar>
-    <S.WorkflowSidebarHeader>
-      <S.WorkflowSidebarTitle>Workflow</S.WorkflowSidebarTitle>
-    </S.WorkflowSidebarHeader>
-    <Box display="flex" justifyContent="center" alignItems="center" py={4}>
-      <CircularProgress size={32} />
-    </Box>
-  </S.WorkflowSidebar>
-);

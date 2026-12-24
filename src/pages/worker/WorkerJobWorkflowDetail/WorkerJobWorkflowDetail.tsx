@@ -7,6 +7,8 @@ import type { JobWorkflowResponse, WorkerAssignedStepResponse } from '../../../s
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import * as M from '../styles/WorkerMobile.styles';
 import { WorkerWorkflowStages } from './WorkerWorkflowStages';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
+import { isMissingRecordError } from '../../../utils/httpStatus';
 
 const formatStatusLabel = (status?: string): string => {
   if (!status) return 'Not Started';
@@ -25,12 +27,14 @@ export const WorkerJobWorkflowDetail: React.FC = () => {
   const [jobWorkflow, setJobWorkflow] = useState<JobWorkflowResponse | null>(null);
   const [context, setContext] = useState<WorkerAssignedStepResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const fetchJobWorkflow = useCallback(async () => {
     if (!jobWorkflowId) return;
 
     try {
       setLoading(true);
+      setFailed(false);
       const [workflowRes, assignedRes] = await Promise.all([
         workerJobWorkflowService.getJobWorkflow(Number(jobWorkflowId)),
         workerJobWorkflowService.getMyAssignedSteps(),
@@ -43,6 +47,7 @@ export const WorkerJobWorkflowDetail: React.FC = () => {
       setContext(match);
     } catch (error) {
       console.error('Error fetching job workflow:', error);
+      setFailed(!isMissingRecordError(error));
       showError('Failed to load workflow');
     } finally {
       setLoading(false);
@@ -74,7 +79,7 @@ export const WorkerJobWorkflowDetail: React.FC = () => {
           </M.BackIconButton>
           <h1>Workflow</h1>
         </M.WorkerHeader>
-        <M.EmptyState>Workflow not found</M.EmptyState>
+        {failed ? <LoadFailed what="this job" onRetry={fetchJobWorkflow} /> : <M.EmptyState>Workflow not found</M.EmptyState>}
       </M.WorkerShell>
     );
   }
@@ -120,7 +125,7 @@ export const WorkerJobWorkflowDetail: React.FC = () => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            fontFamily: 'Manrope, sans-serif',
+            fontFamily: 'Inter, sans-serif',
             fontSize: 13,
             fontWeight: 600,
             color: '#71717A',

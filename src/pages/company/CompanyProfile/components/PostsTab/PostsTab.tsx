@@ -31,6 +31,7 @@ import {
   GroupFilterChip,
   ManageGroupsButton,
 } from './PostsTab.styles';
+import { LoadFailed } from '../../../../../components/UI/LoadFailed';
 
 interface PostsTabProps {
   companyId?: number;
@@ -45,7 +46,7 @@ export const PostsTab: React.FC<PostsTabProps> = ({ companyId, companyName }) =>
   const [selectedGroupId, setSelectedGroupId] = useState<number | undefined>(undefined);
 
   const fetchPosts = useCallback(() => companyService.getPosts(selectedGroupId), [selectedGroupId]);
-  const { data, loading, refetch } = useFetch<CompanyPostResponse[]>(fetchPosts, [selectedGroupId], {
+  const { data, loading, error, refetch } = useFetch<CompanyPostResponse[]>(fetchPosts, [selectedGroupId], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load posts.')),
   });
 
@@ -143,15 +144,15 @@ export const PostsTab: React.FC<PostsTabProps> = ({ companyId, companyName }) =>
     <>
       <TabHeader>
         <TabHeaderText>
-          <TabTitle>Company Posts</TabTitle>
-          <TabDescription>Share updates and announcements — mark a post public to let anyone view it without logging in.</TabDescription>
+          <TabTitle>Case studies</TabTitle>
+          <TabDescription>Show jobs you finished, with photos. Set one to Anyone and it goes on your public page.</TabDescription>
         </TabHeaderText>
       </TabHeader>
 
       {canEdit && (
         <ComposeBox type="button" onClick={() => openPostForm()}>
           <ComposeAvatar>{getInitials(companyName)}</ComposeAvatar>
-          <span>Share an update...</span>
+          <span>Tell about a job you finished</span>
           <AttachFileIcon fontSize="small" />
         </ComposeBox>
       )}
@@ -192,8 +193,10 @@ export const PostsTab: React.FC<PostsTabProps> = ({ companyId, companyName }) =>
         <LoadingContainer>
           <CircularProgress size={32} />
         </LoadingContainer>
+      ) : posts.length === 0 && error ? (
+        <LoadFailed what="your case studies" onRetry={refetch} />
       ) : posts.length === 0 ? (
-        <EmptyState>{selectedGroupId !== undefined ? 'No posts in this group yet.' : 'No posts yet.'}</EmptyState>
+        <EmptyState>{selectedGroupId !== undefined ? 'Nothing in this group yet.' : 'No case studies yet.'}</EmptyState>
       ) : (
         <FeedList>
           {posts.map((post) => (

@@ -43,10 +43,11 @@ export const PageHeader = styled(Box)(({ theme }) => ({
   [theme.breakpoints.down('sm')]: {
     padding: theme.spacing(1.5),
     gap: theme.spacing(1),
-    position: 'fixed',
+    // Starts below any plan banner, then stays under the top bar as the page scrolls
+    position: 'sticky',
     top: rem(48),
-    left: 0,
-    right: 0,
+    width: `calc(100% + ${theme.spacing(1)})`,
+    margin: theme.spacing(-0.5, -0.5, 0),
     zIndex: 900,
     borderRadius: 0,
     borderBottom: `1px solid ${theme.palette.colors?.grey_100 || theme.palette.divider}`,
@@ -114,7 +115,7 @@ export const HeaderRight = styled(Box)(({ theme }) => ({
 
 export const Title = styled('h1')(({ theme }) => ({
   margin: `${rem(-2)} 0`,
-  fontFamily: 'Manrope',
+  fontFamily: 'Inter',
   fontStyle: 'normal',
   fontWeight: 700,
   fontSize: rem(24),
@@ -139,7 +140,7 @@ export const Title = styled('h1')(({ theme }) => ({
 
 export const Description = styled('p')(({ theme }) => ({
   margin: 0,
-  fontFamily: 'Manrope',
+  fontFamily: 'Inter',
   fontStyle: 'normal',
   fontWeight: 500,
   fontSize: rem(16),
@@ -190,28 +191,26 @@ export const FilterButton = styled(Box)(({ theme }) => ({
   },
 }));
 
-export const PageContent = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'headerHeight',
-})<{ headerHeight?: number }>(({ theme, headerHeight }) => ({
+export const PageContent = styled(Box, { shouldForwardProp: (prop) => prop !== '$alone' })<{ $alone: boolean }>(({ theme, $alone }) => ({
   display: 'flex',
   flexDirection: 'column',
   width: '100%',
   background: theme.palette.colors?.white || theme.palette.background.paper,
-  borderRadius: '0px 0px 8px 8px',
+  borderRadius: $alone ? rem(8) : '0px 0px 8px 8px',
   minHeight: rem(200),
-  padding: `0 ${theme.spacing(2.5)}`,
+  padding: `${$alone ? theme.spacing(2.5) : 0} ${theme.spacing(2.5)}`,
   paddingBottom: theme.spacing(2.5),
   boxSizing: 'border-box',
 
   [theme.breakpoints.down('md')]: {
-    padding: `0 ${theme.spacing(2)}`,
+    padding: `${$alone ? theme.spacing(2) : 0} ${theme.spacing(2)}`,
     paddingBottom: theme.spacing(2),
   },
 
   [theme.breakpoints.down('sm')]: {
     padding: `0 ${theme.spacing(1.5)}`,
+    paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(1.5),
-    paddingTop: headerHeight ? `${headerHeight}px` : 0,
   },
 }));
 

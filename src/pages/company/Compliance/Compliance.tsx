@@ -39,14 +39,17 @@ export const Compliance: React.FC = () => {
   const [rows, setRows] = useState<CompanyCertificateTableRow[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loadingAll, setLoadingAll] = useState(true);
+  const [allFailed, setAllFailed] = useState(false);
 
   const fetchAllCertificates = useCallback(async () => {
     try {
       setLoadingAll(true);
+      setAllFailed(false);
       const { data } = await certificateService.getAllCertificates(page, PAGE_SIZE);
       setRows((data.content || []).map(mapCompanyCertificateToRow));
       setTotalPages(Math.max(1, data.page?.totalPages || 1));
     } catch (error) {
+      setAllFailed(true);
       showError(extractErrorMessage(error, 'Failed to load certificates'));
     } finally {
       setLoadingAll(false);
@@ -61,13 +64,16 @@ export const Compliance: React.FC = () => {
   const [days, setDays] = useState(30);
   const [expiringCertificates, setExpiringCertificates] = useState<ExpiringCertificateResponse[]>([]);
   const [loadingExpiring, setLoadingExpiring] = useState(false);
+  const [expiringFailed, setExpiringFailed] = useState(false);
 
   const fetchExpiring = useCallback(async () => {
     try {
       setLoadingExpiring(true);
+      setExpiringFailed(false);
       const { data } = await certificateService.getExpiringCertificates(days);
       setExpiringCertificates(Array.isArray(data) ? data : []);
     } catch (error) {
+      setExpiringFailed(true);
       showError(extractErrorMessage(error, 'Failed to load expiring certificates'));
     } finally {
       setLoadingExpiring(false);
@@ -169,6 +175,7 @@ export const Compliance: React.FC = () => {
             showActions={canManageWorkers}
             actions={actions}
             loading={loadingAll}
+            failed={allFailed && { what: 'the certificates', onRetry: fetchAllCertificates }}
             emptyMessage="No certificates found."
             view={false}
           />
@@ -187,6 +194,7 @@ export const Compliance: React.FC = () => {
           showActions={canManageWorkers}
           actions={actions}
           loading={loadingExpiring}
+          failed={expiringFailed && { what: 'the certificates', onRetry: fetchExpiring }}
           emptyMessage={`No certificates expiring in the next ${days} days.`}
           view={false}
         />

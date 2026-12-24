@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import * as S from './SubscriptionCancelPage.styles';
+import * as S from './SubscriptionResult.styles';
 
 const REDIRECT_DELAY_MS = 5000;
 

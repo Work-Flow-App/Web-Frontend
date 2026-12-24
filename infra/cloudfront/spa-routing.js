@@ -38,6 +38,8 @@ var ROUTES = [
   '/company/settings',
   '/company/jobs',
   '/company/jobs/:jobId/details',
+  '/company/jobs/:jobId/edit',
+  '/company/jobs/new',
   '/company/jobs/templates',
   '/company/jobs/templates/:templateId/fields',
   '/company/workflows',

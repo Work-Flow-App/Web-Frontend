@@ -56,8 +56,8 @@ export const InProgressJobsWidget: React.FC<InProgressJobsWidgetProps> = ({
         ) : (
           jobs.map((job) => {
             const parts = job.createdDate.split(' ');
-            const month = parts[0] || 'MAY';
-            const day = parts[1] || '00';
+            const month = parts[0] || '–';
+            const day = parts[1] || '';
             const jobId = job.jobId || job.id;
 
             return (

@@ -63,6 +63,8 @@ const WorkerFormDetail = lazy(() => import('./pages/worker').then((m) => ({ defa
 const InvitationsPage = lazy(() => import('./pages/invitations').then((m) => ({ default: m.InvitationsPage })));
 const ClientPage = lazy(() => import('./pages/client/ClientPage').then((m) => ({ default: m.ClientPage })));
 const JobsPage = lazy(() => import('./pages/jobs/JobsPage').then((m) => ({ default: m.JobsPage })));
+const NewJobPage = lazy(() => import('./pages/jobs/NewJobPage').then((m) => ({ default: m.NewJobPage })));
+const EditJobPage = lazy(() => import('./pages/jobs/EditJobPage').then((m) => ({ default: m.EditJobPage })));
 const JobDetailsPage = lazy(() => import('./pages/jobs/JobDetailsPage').then((m) => ({ default: m.JobDetailsPage })));
 const TemplatesPage = lazy(() => import('./pages/templates/TemplatesPage').then((m) => ({ default: m.TemplatesPage })));
 const TemplateFieldsPage = lazy(() => import('./pages/templates/TemplateFieldsPage').then((m) => ({ default: m.TemplateFieldsPage })));
@@ -72,8 +74,7 @@ const CustomersPage = lazy(() => import('./pages/customers/CustomersPage').then(
 const SettingsPage = lazy(() => import('./pages/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const MapsPage = lazy(() => import('./pages/assets').then((m) => ({ default: m.MapsPage })));
 const AssetsPage = lazy(() => import('./pages/assets').then((m) => ({ default: m.AssetsPage })));
-const AssetHistory = lazy(() => import('./pages/assets').then((m) => ({ default: m.AssetHistory })));
-const AssetGroupsPage = lazy(() => import('./pages/assetGroups').then((m) => ({ default: m.AssetGroupsPage })));
+const EquipmentDetails = lazy(() => import('./pages/assets').then((m) => ({ default: m.EquipmentDetails })));
 const FormsPage = lazy(() => import('./pages/forms').then((m) => ({ default: m.FormsPage })));
 const FormTemplateBuilderPage = lazy(() => import('./pages/forms').then((m) => ({ default: m.FormTemplateBuilderPage })));
 const FormSubmissionDetailPage = lazy(() => import('./pages/forms').then((m) => ({ default: m.FormSubmissionDetailPage })));
@@ -144,14 +145,16 @@ function App() {
                           <Route path="/company/customers" element={<CustomersPage />} />
                           <Route path="/company/settings" element={<SettingsPage />} />
                           <Route path="/company/jobs" element={<JobsPage />} />
+                          <Route path="/company/jobs/new" element={<NewJobPage />} />
                           <Route path="/company/jobs/:jobId/details" element={<JobDetailsPage />} />
+                          <Route path="/company/jobs/:jobId/edit" element={<EditJobPage />} />
                           <Route path="/company/jobs/templates" element={<TemplatesPage />} />
                           <Route path="/company/jobs/templates/:templateId/fields" element={<TemplateFieldsPage />} />
                           <Route path="/company/workflows" element={<WorkflowsPage />} />
                           <Route path="/company/workflows/:workflowId/builder" element={<WorkflowBuilderPage />} />
                           <Route path="/company/assets" element={<AssetsPage />} />
-                          <Route path="/company/assets/groups" element={<AssetGroupsPage />} />
-                          <Route path="/company/assets/:assetId/history" element={<AssetHistory />} />
+                          <Route path="/company/assets/groups" element={<Navigate to="/company/assets" replace />} />
+                          <Route path="/company/assets/:assetId/history" element={<EquipmentDetails />} />
                           <Route path="/company/maps" element={<MapsPage />} />
                           {/* Old Maps URL, kept so existing links and bookmarks still work. */}
                           <Route path="/company/assets/maps" element={<Navigate to="/company/maps" replace />} />

@@ -29,6 +29,13 @@ const DataColumnContext = createContext<IDataColumnContext | undefined>(undefine
 // Combined Provider
 // ============================================
 
+/** True when any text of the row holds what was typed. Ids and picture links aren't something people search for. */
+const rowSays = (row: ITableRow, wanted: string) =>
+  Object.entries(row).some(
+    ([key, value]) =>
+      key !== 'id' && !/url$/i.test(key) && (typeof value === 'string' || typeof value === 'number') && String(value).toLowerCase().includes(wanted)
+  );
+
 export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
   children,
   initialData = [],
@@ -36,9 +43,10 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
   initialRowsPerPage = 10,
   onSelectionChange,
   selectedRows: controlledSelectedRows,
+  search = '',
 }: IDataTableContextProviderProps<T>) => {
   // Pagination State
-  const [currentPage, setCurrentPage] = useState(1);
+  const [chosenPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(initialRowsPerPage);
   const [totalRows, setTotalRows] = useState(initialData.length);
 
@@ -46,7 +54,6 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
   const [rows, setRows] = useState<T[]>(initialData);
   const [selectedRows, setSelectedRows] = useState<(string | number)[]>(controlledSelectedRows || []);
   const [sortConfig, setSortConfig] = useState<ISortConfig | null>(null);
-  const [globalSearchQuery, setGlobalSearchQuery] = useState('');
 
   // Sync rows when initialData changes
   React.useEffect(() => {
@@ -74,11 +81,6 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
     setColumns(initialColumns);
   }, [initialColumns]);
 
-  // Debug: Log when columns change
-  // React.useEffect(() => {
-  //   console.log('Context columns updated:', columns.map((c: any) => ({ id: c.id, label: c.label })));
-  // }, [columns]);
-
   // ============================================
   // Pagination Logic
   // ============================================
@@ -86,6 +88,9 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
   const totalPages = useMemo(() => {
     return Math.ceil(totalRows / rowsPerPage);
   }, [totalRows, rowsPerPage]);
+
+  // A search or a delete can leave fewer pages than the one being looked at
+  const currentPage = Math.min(chosenPage, Math.max(totalPages, 1));
 
   const goToPage = useCallback(
     (page: number) => {
@@ -112,16 +117,8 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
   const filteredRows = useMemo(() => {
     let filtered = [...rows];
 
-    // Apply global search
-    if (globalSearchQuery) {
-      const query = globalSearchQuery.toLowerCase();
-      filtered = filtered.filter((row) => {
-        return Object.values(row).some((value) => {
-          if (value === null || value === undefined) return false;
-          return String(value).toLowerCase().includes(query);
-        });
-      });
-    }
+    const wanted = search.trim().toLowerCase();
+    if (wanted) filtered = filtered.filter((row) => rowSays(row, wanted));
 
     // Apply column-specific searches
     Object.entries(columnSearchQueries).forEach(([columnId, query]) => {
@@ -159,7 +156,7 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
     }
 
     return filtered;
-  }, [rows, globalSearchQuery, columnSearchQueries, sortConfig, columns]);
+  }, [rows, search, columnSearchQueries, sortConfig, columns]);
 
   // Update totalRows when filteredRows changes
   React.useEffect(() => {
@@ -244,11 +241,9 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
       filteredRows,
       selectedRows,
       sortConfig,
-      globalSearchQuery,
       setRows,
       setSelectedRows,
       setSortConfig,
-      setGlobalSearchQuery,
       toggleRowSelection,
       toggleAllRows,
       clearSelection,
@@ -260,7 +255,6 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
       filteredRows,
       selectedRows,
       sortConfig,
-      globalSearchQuery,
       toggleRowSelection,
       toggleAllRows,
       clearSelection,

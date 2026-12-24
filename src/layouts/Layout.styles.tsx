@@ -25,7 +25,10 @@ export const PageRightSection = styled(Box)(({ theme }) => ({
   height: '100vh',
   overflow: 'hidden',
 
+  // On a phone the whole page scrolls, so nothing here may clip the sticky page header
   [theme.breakpoints.down('sm')]: {
+    height: 'auto',
+    overflow: 'visible',
     paddingTop: rem(48),
   },
 }));
@@ -39,6 +42,7 @@ export const MainContent = styled(Box)(({ theme }) => ({
   background: theme.palette.colors.grey_50,
 
   [theme.breakpoints.down('sm')]: {
+    overflow: 'visible',
     paddingBottom: rem(80),
   },
 }));
@@ -78,17 +82,6 @@ export const ActionButton = styled(Box)(({ theme }) => ({
   [theme.breakpoints.down('sm')]: {
     fontSize: rem(18),
   },
-}));
-
-/**
- * Divider between action buttons
- */
-export const ActionDivider = styled(Box)(({ theme }) => ({
-  width: rem(1),
-  height: rem(24),
-  backgroundColor: theme.palette.mode === 'dark'
-    ? theme.palette.text.disabled
-    : theme.palette.divider,
 }));
 
 /**
@@ -180,22 +173,3 @@ export const TrialBadgeText = styled(Typography)(({ theme }) => ({
   color: theme.palette.mode === 'dark' ? '#FBBF24' : '#B45309',
   whiteSpace: 'nowrap',
 }));
-
-/**
- * Search container wrapper
- */
-// eslint-disable-next-line react-refresh/only-export-components
-export const searchContainerSx: SxProps<Theme> = {
-  display: { xs: 'none', md: 'flex' },
-};
-
-/**
- * Search input styles
- */
-// eslint-disable-next-line react-refresh/only-export-components
-export const searchStyles = {
-  input: {
-    height: rem(36),
-    padding: `${rem(8)} ${rem(12)}`,
-  },
-};

@@ -193,44 +193,6 @@ export const SidebarBackdrop = styled(Box, {
 }));
 
 /**
- * Logo section at top of sidebar
- */
-export const SidebarLogoSection = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: rem(12),
-  paddingBottom: rem(16),
-  borderBottom: `${rem(1)} solid ${theme.palette.colors?.grey_200 || theme.palette.divider}`,
-  boxSizing: 'border-box',
-  width: '100%',
-
-  '& img': {
-    height: rem(28),
-    width: 'auto',
-    maxWidth: '100%',
-  },
-
-  [theme.breakpoints.down('lg')]: {
-    gap: rem(10),
-    paddingBottom: rem(14),
-    '& img': { height: rem(26) },
-  },
-
-  [theme.breakpoints.down('md')]: {
-    gap: rem(8),
-    paddingBottom: rem(12),
-    '& img': { height: rem(24) },
-  },
-
-  [theme.breakpoints.down('sm')]: {
-    gap: rem(6),
-    paddingBottom: rem(10),
-    '& img': { height: rem(22) },
-  },
-}));
-
-/**
  * Desktop-only logo row — hidden on xs, flex from sm up
  */
 export const SidebarDesktopLogoRow = styled(Box)(() => ({
@@ -287,38 +249,6 @@ export const SidebarMobileBrand = styled(Box)(() => ({
     width: 'auto',
     objectFit: 'contain',
   },
-}));
-
-/**
- * Brand text stack (name + optional subtitle)
- */
-export const SidebarBrandTextStack = styled(Box)(() => ({
-  display: 'flex',
-  flexDirection: 'column',
-  lineHeight: 1.1,
-}));
-
-/**
- * Brand name label
- */
-export const SidebarBrandName = styled(Box)(({ theme }) => ({
-  fontFamily: 'Manrope, sans-serif',
-  fontSize: rem(15),
-  fontWeight: 800,
-  color: theme.palette.colors?.text_heading || theme.palette.text.primary,
-  letterSpacing: '-0.01em',
-}));
-
-/**
- * Brand subtitle label (e.g. workspace tag)
- */
-export const SidebarBrandSubtitle = styled(Box)(() => ({
-  fontFamily: 'Manrope, sans-serif',
-  fontSize: rem(10),
-  fontWeight: 700,
-  color: '#6366F1',
-  textTransform: 'uppercase',
-  letterSpacing: '0.08em',
 }));
 
 /**

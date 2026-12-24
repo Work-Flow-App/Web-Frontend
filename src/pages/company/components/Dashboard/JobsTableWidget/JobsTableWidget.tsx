@@ -125,14 +125,14 @@ export const JobsTableWidget: React.FC<JobsTableWidgetProps> = ({ counts, onJobC
               label={
                 <S.TabLabel>
                   {t.label}
-                  <S.TabCount>{counts[t.value] ?? 0}</S.TabCount>
+                  <S.TabCount>{counts[t.value] ?? '–'}</S.TabCount>
                 </S.TabLabel>
               }
             />
           ))}
         </S.StatusTabs>
         <Button size="small" variant="text" color="tertiary" onClick={onViewArchived}>
-          Archived {counts.ARCHIVED ?? 0}
+          Archived {counts.ARCHIVED ?? '–'}
         </Button>
       </S.TabBar>
 

@@ -71,7 +71,7 @@ The FloowLogo component consists of:
   - **Light variant**: Black text (#000000) - for light backgrounds (default)
   - **White variant**: White-to-gray gradient text (#FFFFFF to #999999) - for dark backgrounds
 - Both elements are horizontally aligned with consistent spacing
-- Font: Safiro (with Manrope and Arial fallbacks)
+- Font: Safiro (with Inter and Arial fallbacks)
 - Font size: 60px
 - Font weight: 500
 - Line height: 72px

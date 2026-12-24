@@ -1,7 +1,6 @@
 import { JobWorkflowsApi, Configuration } from '../../../workflow-api';
 import type {
   JobWorkflowResponse,
-  JobWorkflowUpdateRequest,
   JobWorkflowStepResponse,
   JobWorkflowStepUpdateRequest,
   JobWorkflowStepCreateRequest,
@@ -11,7 +10,6 @@ import { axiosInstance } from './axiosConfig';
 
 export type {
   JobWorkflowResponse,
-  JobWorkflowUpdateRequest,
   JobWorkflowStepResponse,
   JobWorkflowStepUpdateRequest,
   JobWorkflowStepCreateRequest,
@@ -31,18 +29,6 @@ export const jobWorkflowService = {
     return await getJobWorkflowApi().jobWorkflowGetJobWorkflow(jobId);
   },
 
-  async getJobWorkflowById(jobWorkflowId: number) {
-    return await getJobWorkflowApi().jobWorkflowGetJobWorkflowById(jobWorkflowId);
-  },
-
-  async startWorkflow(jobId: number, workflowId: number) {
-    return await getJobWorkflowApi().jobWorkflowStartWorkflow(jobId, workflowId);
-  },
-
-  async updateJobWorkflow(jobWorkflowId: number, data: JobWorkflowUpdateRequest) {
-    return await getJobWorkflowApi().jobWorkflowUpdateJobWorkflow(jobWorkflowId, data);
-  },
-
   async addStep(jobWorkflowId: number, data: JobWorkflowStepCreateRequest) {
     return await getJobWorkflowApi().jobWorkflowAddStep(jobWorkflowId, data);
   },
@@ -53,11 +39,7 @@ export const jobWorkflowService = {
 
   async assignWorkerToAllSteps(jobWorkflowId: number, workerId: number) {
     return await getJobWorkflowApi().jobWorkflowAssignWorkerToAllSteps(jobWorkflowId, workerId);
-  },
-
-  async deleteJobWorkflow(jobId: number) {
-    return await getJobWorkflowApi().jobWorkflowDeleteByJobId(jobId);
-  },
+  }
 };
 
 export default jobWorkflowService;

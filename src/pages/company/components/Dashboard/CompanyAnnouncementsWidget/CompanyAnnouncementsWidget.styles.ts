@@ -152,7 +152,7 @@ export const RichContent = styled('div')(({ theme }) => ({
     margin: 0,
     '& + p': { marginTop: rem(4) },
   },
-  '& em, & i': { fontStyle: 'italic !important' },
+  '& em, & i': { fontStyle: 'italic' },
   '& u': { textDecoration: 'underline' },
   '& strong, & b': { fontWeight: 700 },
   '& h1': { fontSize: rem(17), fontWeight: 700, margin: `${rem(8)} 0 ${rem(4)} 0` },

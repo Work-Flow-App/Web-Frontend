@@ -133,7 +133,7 @@ describe('toJobLocationMarkers', () => {
 
     expect(marker.location).toEqual({ lat: 51.5, lng: -0.1 });
     expect(marker.name).toBe('Job #3');
-    expect(marker.jobLocationData).toMatchObject({ jobId: 3, status: 'IN_PROGRESS', workerName: 'Ana, Bo' });
+    expect(marker.jobLocationData).toMatchObject({ jobId: 12, jobRef: 3, status: 'IN_PROGRESS', workerName: 'Ana, Bo' });
   });
 
   it('accepts a coordinate of exactly zero', () => {

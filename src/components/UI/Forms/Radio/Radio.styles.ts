@@ -24,7 +24,7 @@ export const RadioGroupLabel = styled(Typography)(() => ({
   color: '#525252',
   lineHeight: rem(20),
   letterSpacing: '0.005em',
-  fontFamily: 'Manrope',
+  fontFamily: 'Inter',
   fontStyle: 'normal',
   '@media (min-width: 1921px)': {
     fontSize: rem(16),

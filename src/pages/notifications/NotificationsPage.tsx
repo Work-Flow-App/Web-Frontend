@@ -17,6 +17,7 @@ import { isWorkerRole } from '../../utils/roles';
 import { Button } from '../../components/UI/Button';
 import { mergePushedNotifications } from './mergePushedNotifications';
 import { buildGroupFilters } from './buildGroupFilters';
+import { LoadFailed } from '../../components/UI/LoadFailed';
 
 const PAGE_SIZE = 20;
 
@@ -40,6 +41,7 @@ export const NotificationsPage: React.FC = () => {
   const [cursor, setCursor] = useState<number | undefined>(undefined);
   const [hasNext, setHasNext] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [countsByType, setCountsByType] = useState<Record<string, number>>({});
 
   const loadCounts = useCallback(async () => {
@@ -54,12 +56,14 @@ export const NotificationsPage: React.FC = () => {
   const loadFirstPage = useCallback(
     async (unreadOnly: boolean) => {
       setLoading(true);
+      setFailed(false);
       try {
         const { data } = await notificationService.list({ unreadOnly, size: PAGE_SIZE });
         setItems(data.data ?? []);
         setCursor(data.nextCursor);
         setHasNext(!!data.hasNext);
       } catch (error) {
+        setFailed(true);
         showError(extractErrorMessage(error, 'Failed to load notifications'));
       } finally {
         setLoading(false);
@@ -168,17 +172,21 @@ export const NotificationsPage: React.FC = () => {
       }
       actions={[{ label: 'Mark all as read', onClick: handleMarkAllAsRead, variant: 'outlined' }]}
     >
-      <NotificationList
-        variant="page"
-        notifications={visibleItems.map(mapNotificationToItem)}
-        showMarkAllRead={false}
-        loading={loading}
-        filters={groupFilters}
-        activeFilterId={groupFilter}
-        onFilterChange={setGroupFilter}
-        onViewClick={handleItemAction}
-        onMarkAsRead={handleMarkAsRead}
-      />
+      {failed && items.length === 0 ? (
+        <LoadFailed what="your notifications" onRetry={() => loadFirstPage(readFilter === 'unread')} />
+      ) : (
+        <NotificationList
+          variant="page"
+          notifications={visibleItems.map(mapNotificationToItem)}
+          showMarkAllRead={false}
+          loading={loading}
+          filters={groupFilters}
+          activeFilterId={groupFilter}
+          onFilterChange={setGroupFilter}
+          onViewClick={handleItemAction}
+          onMarkAsRead={handleMarkAsRead}
+        />
+      )}
       {hasNext && (
         <Box display="flex" justifyContent="center" my={2}>
           <Button variant="outlined" color="primary" onClick={loadMore} disabled={loading}>
