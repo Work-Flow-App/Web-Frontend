@@ -103,8 +103,6 @@ export type {
   StepVisitLogResponse
 } from './visitLog';
 
-export type { User } from '../../types/auth';
-
 export { certificateService, CertificateType, CERTIFICATE_TYPE_OPTIONS } from './certificate';
 export type {
   CertificateResponse,

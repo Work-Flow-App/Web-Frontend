@@ -9,13 +9,6 @@ export const HeaderActionsContainer = styled(Box)(({ theme }) => ({
   alignItems: 'center',
 }));
 
-export const IndependentActionsContainer = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  justifyContent: 'flex-end',
-  width: '100%',
-  marginBottom: theme.spacing(1.5),
-}));
-
 export const TableWrapper = styled(Box)<IStyledTableProps>(({ width }) => ({
   display: 'flex',
   flexDirection: 'column',

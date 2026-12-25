@@ -33,13 +33,6 @@ export const FieldValue = styled(Typography, {
   },
 }));
 
-export const LoadingContainer = styled(Box)(() => ({
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  minHeight: rem(300),
-}));
-
 
 /* ── Tabs ───────────────────────────────────────────────────────────── */
 

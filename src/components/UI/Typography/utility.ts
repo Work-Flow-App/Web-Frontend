@@ -1,4 +1,3 @@
-
 /**
  * Converts pixel to rem
  *
@@ -32,13 +31,4 @@ export const Bold = {
   _800: 800,
   _900: 900,
   _1000: 1000,
-};
-
-/**
- * The Border Values
- * @returns the bold value
- * @example Bold.400, Bold.600
- */
-export const border = (width: number, style: string, color: string) => {
-  return `${rem(width)} ${style} ${color}`;
 };

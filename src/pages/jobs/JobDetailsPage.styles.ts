@@ -146,19 +146,6 @@ export const EventNoteContent = styled('p')(({ theme }) => ({
   whiteSpace: 'pre-wrap',
 }));
 
-
-// Comment Dialog Styles
-
-// Detail Field Styles for new layout
-
-// Header with back navigation
-export const JobHeader = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  marginBottom: theme.spacing(3),
-}));
-
 // Attachment & Comment Section Styles
 export const AttachmentList = styled(Box)(({ theme }) => ({
   display: 'flex',

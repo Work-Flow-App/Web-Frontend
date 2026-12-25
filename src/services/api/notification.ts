@@ -9,10 +9,6 @@ export type {
   NotificationPreferenceResponse,
   NotificationPreferencesUpdateRequest,
 } from '../../../workflow-api';
-export {
-  NotificationResponseTypeEnum
-} from '../../../workflow-api';
-
 export interface NotificationListParams {
   unreadOnly?: boolean;
   cursor?: number;

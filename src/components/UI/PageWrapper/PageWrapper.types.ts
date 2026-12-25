@@ -29,14 +29,3 @@ export interface PageWrapperProps {
   headerExtra?: ReactNode;
   maxWidth?: string | number;
 }
-
-export interface PageWrapperContextValue {
-  title: string;
-  description?: string;
-  setTitle: (title: string) => void;
-  setDescription: (description: string) => void;
-  addAction: (action: PageAction) => void;
-  removeAction: (label: string) => void;
-  clearActions: () => void;
-  setHeaderExtra: (extra: ReactNode) => void;
-}

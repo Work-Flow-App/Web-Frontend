@@ -72,12 +72,6 @@ export interface GoogleMapProps {
   autoFocusSearch?: boolean;
 }
 
-export interface PlacesAutocompleteProps {
-  onPlaceSelect: (place: PlaceDetails) => void;
-  placeholder?: string;
-  defaultValue?: string;
-}
-
 export interface AddressReviewDialogProps {
   open: boolean;
   initialValue: PlaceDetails | null;

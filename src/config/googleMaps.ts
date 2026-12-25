@@ -1,14 +1,3 @@
-/**
- * Map Configuration
- *
- * Supports multiple map providers:
- * - OpenStreetMap with Leaflet (FREE - No API key required)
- * - Google Maps (Requires API key from https://console.cloud.google.com/)
- */
-
-// Map Provider Selection
-export type MapProvider = 'leaflet' | 'google';
-
 // Must be defined outside the config object so the reference is stable across renders.
 // 'marker' provides AdvancedMarkerElement (google.maps.Marker is deprecated).
 export const GOOGLE_MAPS_LIBRARIES: ('places' | 'marker')[] = ['places', 'marker'];
