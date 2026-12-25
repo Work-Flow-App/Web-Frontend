@@ -138,8 +138,10 @@ export function teamToday(
       const bars: Bar[] = [
         ...doing.slice(0, 1).map((job): Bar => {
           const start = job.currentStepStartedAt ? new Date(job.currentStepStartedAt) : now;
-          const from = dayjs(start).isSame(now, 'day') ? inDay(hourOf(start)) : DAY_START;
-          return { kind: job.currentStepSlaBreached ? 'late' : 'now', from: Math.min(from, hour - 0.4), to: hour, name: nameOfJob(job), jobId: job.jobId };
+          const begun = dayjs(start).isSame(now, 'day') ? inDay(hourOf(start)) : DAY_START;
+          // Always wide enough to see, and never outside the day: before 7 it sits at the very start
+          const from = Math.max(DAY_START, Math.min(begun, hour - 0.4));
+          return { kind: job.currentStepSlaBreached ? 'late' : 'now', from, to: Math.max(hour, from + 0.4), name: nameOfJob(job), jobId: job.jobId };
         }),
         ...booked
           .filter(({ job, date }) => hasTime(job, date) && date > now && hourOf(date) < DAY_END)

@@ -57,6 +57,14 @@ describe('teamToday', () => {
     expect(rows[0].bars[0]).toMatchObject({ kind: 'late', from: 8, to: 9.4 });
     expect(rows[1].bars[0]).toMatchObject({ kind: 'booked', from: 13, to: 14 });
   });
+  it('keeps every bar inside the day, also at night', () => {
+    for (const hour of [1.5, 6.9, 7.1, 12, 17.9, 23]) {
+      const [row] = teamToday([{ id: 1, name: 'Robert' }], [job(1)], stagesOf(events), [], new Date(2026, 11, 25, Math.floor(hour), (hour % 1) * 60));
+      expect(row.bars[0].from).toBeGreaterThanOrEqual(7);
+      expect(row.bars[0].to).toBeLessThanOrEqual(18);
+      expect(row.bars[0].to - row.bars[0].from).toBeGreaterThan(0.39);
+    }
+  });
   it('does not mix up two people with one name', () => {
     const [first, second] = teamToday([{ id: 1, name: 'Robert' }, { id: 8, name: 'Robert' }], [job(1)], stagesOf(events), [], NOW);
     expect([first.worker.id, first.free, second.worker.id, second.free]).toEqual([1, false, 8, true]);
