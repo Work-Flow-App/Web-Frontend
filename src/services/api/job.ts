@@ -32,6 +32,9 @@ const MOST_AT_ONCE = 1000;
 const PAGES_AT_ONCE = 4;
 const OPEN_STATUSES = ['NEW', 'PENDING', 'IN_PROGRESS'];
 
+/** A job added or changed while we read can come back twice, once from each request. */
+const onceEach = (jobs: JobResponse[]) => [...new Map(jobs.map((job) => [job.id, job])).values()];
+
 export const jobService = {
   async getAllJobs(
     filters?: JobFilters,
@@ -59,13 +62,13 @@ export const jobService = {
       const some = Array.from({ length: Math.min(PAGES_AT_ONCE, first.totalPages - page) }, (_, i) => read(page + i));
       jobs.push(...(await Promise.all(some)).flatMap(({ data }) => data));
     }
-    return jobs;
+    return onceEach(jobs);
   },
 
   /** Jobs still to be done. Finished ones aren't downloaded, so this stays quick however old the company is. */
   async getOpenJobs(filters?: Omit<JobFilters, 'status'>): Promise<JobResponse[]> {
     const some = await Promise.all(OPEN_STATUSES.map((status) => jobService.getEveryJob({ ...filters, status })));
-    return some.flat().sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+    return onceEach(some.flat()).sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
   },
   async getArchivedJobs(): Promise<{ data: any[] }> {
     const res = await getJobApi().jobGetArchived();
