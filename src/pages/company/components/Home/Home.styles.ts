@@ -40,8 +40,8 @@ export const Around = styled(Colours)({ containerType: 'inline-size', containerN
 
 // ─── The top ──────────────────────────────────────────────────────────────────
 
-export const Head = styled('header')({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: `${rem(14)} ${rem(16)}`, marginBottom: rem(18) });
-export const Company = styled(ButtonBase)({ flex: `1 1 ${rem(230)}`, minWidth: 0, justifyContent: 'flex-start', gap: rem(14), borderRadius: rem(16), textAlign: 'left', ...focus });
+export const Head = styled('header')({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: `${rem(14)} ${rem(16)}`, marginBottom: rem(18), '@container home (min-width: 1080px)': { flexWrap: 'nowrap' } });
+export const Company = styled(ButtonBase)({ flex: `1 1 ${rem(230)}`, minWidth: 0, '@container home (min-width: 1080px)': { flex: '1 0 auto', maxWidth: '55%' }, justifyContent: 'flex-start', gap: rem(14), borderRadius: rem(16), textAlign: 'left', ...focus });
 export const Logo = styled('span', hide$)<{ $picture: boolean }>(({ $picture }) => ({
   flex: 'none', display: 'grid', placeItems: 'center', width: rem(58), height: rem(58), overflow: 'hidden', borderRadius: rem(15), boxSizing: 'border-box',
   // Always white under a logo, so a dark one can be seen in dark mode too
@@ -53,12 +53,13 @@ export const Names = styled('span')({
   '& h1': { margin: 0, fontSize: rem(30), lineHeight: 1.12, fontWeight: Bold._700, letterSpacing: '-0.05em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', [PHONE]: { fontSize: rem(25) } },
   '& p': { margin: `${rem(2)} 0 0`, fontSize: rem(16), color: 'var(--mut)' },
 });
+/** When there isn't room for them all, the last ones move out of sight and the company name stays whole */
 export const Facts = styled('div')({
-  display: 'none', gap: rem(24), whiteSpace: 'nowrap', fontSize: rem(16), color: 'var(--mut)',
+  display: 'none', flexWrap: 'wrap', justifyContent: 'flex-end', minWidth: 0, height: rem(30), overflow: 'hidden', gap: rem(24), whiteSpace: 'nowrap', fontSize: rem(16), color: 'var(--mut)',
   '& b': { marginRight: rem(7), fontSize: rem(23), letterSpacing: '-0.045em', color: 'var(--ink)' }, '& .late b': { color: 'var(--bad)' },
   '@container home (min-width: 1080px)': { display: 'flex' },
 });
-export const HeadButtons = styled('div')({ display: 'flex', gap: rem(10), [PHONE]: { width: '100%', '& > *': { flex: 1 } } });
+export const HeadButtons = styled('div')({ flex: 'none', display: 'flex', whiteSpace: 'nowrap', gap: rem(10), [PHONE]: { width: '100%', '& > *': { flex: 1 } } });
 
 export const Btn = styled(ButtonBase, hide$)<{ $look?: 'strong' | 'lime' | 'soft' | 'plain' | 'warn'; $size?: number }>(({ $look = 'strong', $size = 46 }) => ({
   minHeight: rem($size), gap: rem(9), padding: `0 ${rem(18)}`, borderRadius: rem(14), fontSize: rem(16), fontWeight: Bold._700, letterSpacing: '-0.02em', textAlign: 'center',
@@ -82,7 +83,7 @@ export const QuickButton = styled(ButtonBase)({
   justifyContent: 'flex-start', gap: rem(11), minWidth: 0, minHeight: rem(60), padding: `${rem(8)} ${rem(6)}`, borderRadius: rem(16), fontSize: rem(15.5), lineHeight: 1.2, fontWeight: 650, letterSpacing: '-0.025em', textAlign: 'left',
   '& > span:first-of-type': { position: 'relative', flex: 'none', display: 'grid', placeItems: 'center', width: rem(44), height: rem(44), borderRadius: rem(14), backgroundColor: 'var(--pick)', transition: 'background-color .2s, color .2s' },
   '&:hover > span:first-of-type': { backgroundColor: LIME, color: INK }, '& svg': { fontSize: rem(23) }, ...focus,
-  '@container home (min-width: 940px) and (max-width: 1099.98px)': { gap: rem(8), fontSize: rem(14.5), '& > span:first-of-type': { width: rem(38), height: rem(38) } },
+  '@container home (min-width: 940px) and (max-width: 1179.98px)': { gap: rem(8), fontSize: rem(14.5), '& > span:first-of-type': { width: rem(38), height: rem(38) } },
   [PHONE]: { flexDirection: 'column', justifyContent: 'flex-start', gap: rem(8), padding: `${rem(4)} 0`, fontSize: rem(14.5), textAlign: 'center' },
 });
 export const Badge = styled('em')({ position: 'absolute', top: rem(-7), right: rem(-9), minWidth: rem(22), height: rem(22), boxSizing: 'border-box', padding: `0 ${rem(5)}`, display: 'grid', placeItems: 'center', borderRadius: rem(11), backgroundColor: 'var(--strong)', color: 'var(--on-strong)', boxShadow: '0 0 0 2px var(--paper)', fontSize: rem(14), fontStyle: 'normal', fontWeight: Bold._700 });
