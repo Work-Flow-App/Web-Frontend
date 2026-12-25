@@ -58,6 +58,10 @@ export interface AssetListFilters {
 }
 
 export const assetService = {
+  getStatistics() {
+    return getAssetApi().assetStats();
+  },
+
   /**
    * Every asset matching the filters, from all pages. The list endpoint has no search,
    * so screens load the whole list and search it in the browser.

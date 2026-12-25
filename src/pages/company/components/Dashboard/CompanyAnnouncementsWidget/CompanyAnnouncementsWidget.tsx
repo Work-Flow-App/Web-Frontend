@@ -24,8 +24,8 @@ export const CompanyAnnouncementsWidget: React.FC<CompanyAnnouncementsWidgetProp
   return (
     <S.Container>
       <S.Header>
-        <S.TitleText variant="h6">Company Announcements</S.TitleText>
-        <S.ActionLink onClick={onViewAllAnnouncements}>View All Announcements</S.ActionLink>
+        <S.TitleText variant="h6">Company news</S.TitleText>
+        <S.ActionLink onClick={onViewAllAnnouncements}>See all</S.ActionLink>
       </S.Header>
       <S.AnnouncementsList>
         {loading ? (
@@ -45,7 +45,7 @@ export const CompanyAnnouncementsWidget: React.FC<CompanyAnnouncementsWidgetProp
           ))
         ) : posts.length === 0 ? (
           <S.AnnouncementItem style={{ justifyContent: 'center', padding: '40px 0' }}>
-            <S.EmptyText>No company announcements posted</S.EmptyText>
+            <S.EmptyText>No company news yet</S.EmptyText>
           </S.AnnouncementItem>
         ) : (
           posts.map((post) => {

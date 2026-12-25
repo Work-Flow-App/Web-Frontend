@@ -4,29 +4,67 @@ import type {
   QuickActionPreference,
   WidgetPreference,
 } from '../../services/api';
-import type { QuickActionConfig, WidgetConfig } from './components/Dashboard/types';
 
-export const DEFAULT_WIDGETS: WidgetConfig[] = [
-  { id: 'workflow_events', label: 'Workfloow Event', visible: true, order: 0 },
-  { id: 'map', label: 'Live Job Locations', visible: true, order: 1 },
-  { id: 'workflow_activity', label: 'Recent Workflow Activity', visible: true, order: 2 },
-  { id: 'activity', label: 'Recent Activity', visible: true, order: 3 },
-  { id: 'announcements', label: 'Company Announcements', visible: true, order: 4 },
-  { id: 'donut', label: 'Job Status Overview', visible: true, order: 5 },
-  // The id predates the widget's rename; it stays so saved preferences still apply
-  { id: 'due_jobs', label: 'In-Progress Jobs', visible: true, order: 6 },
+/** The small boxes on the first screen, then the cards someone can add below it. */
+export type BoxId = 'team' | 'jobs' | 'flow' | 'map' | 'invoiced' | 'quotes' | 'days' | 'happened' | 'tools' | 'forms' | 'certificates' | 'off';
+export type CardId =
+  | 'money_invoiced' | 'money_quotes' | 'money_year' | 'money_week' | 'money_month' | 'money_road'
+  | 'chart_days' | 'chart_jobs' | 'chart_flow' | 'chart_news'
+  | 'work_customers' | 'work_kinds' | 'work_areas' | 'work_average';
+export type WidgetId = `box_${BoxId}` | CardId;
+export interface WidgetConfig {
+  id: WidgetId;
+  label: string;
+  visible: boolean;
+  order: number;
+}
+
+const BOXES: [BoxId, string][] = [
+  ['team', 'Team today'], ['jobs', 'Jobs'], ['flow', 'Workflow'], ['map', 'Map'], ['invoiced', 'Invoiced'], ['quotes', 'Quotes'],
+  ['days', 'Busy days'], ['happened', 'Updates'], ['tools', 'Equipment'], ['forms', 'Forms'], ['certificates', 'Certificates'], ['off', 'Time off'],
+];
+const CARDS: [CardId, string][] = [
+  ['money_road', 'From new job to money'], ['money_invoiced', 'Money invoiced'], ['money_quotes', 'All your quotes'], ['money_year', 'Money through the year'],
+  ['money_week', 'The next 7 days'], ['money_month', 'How this month is going'],
+  ['chart_flow', 'Your workflow'], ['chart_days', 'Your busiest days'], ['chart_jobs', 'Jobs coming in'], ['chart_news', 'Company news'],
+  ['work_customers', 'Best customers'], ['work_kinds', 'Best kind of work'], ['work_areas', 'Where your work is'], ['work_average', 'Average job value'],
 ];
 
+/** The box a saved widget stands for */
+export const boxOf = (id: WidgetId) => id.replace('box_', '') as BoxId;
+export const DARK_CARDS: CardId[] = ['money_quotes'];
+/** These need the whole width of the page */
+export const FULL_CARDS: CardId[] = ['money_road', 'chart_flow'];
+
+/** Every box shows until someone hides it. A card stays off the page until someone adds it. */
+export const DEFAULT_WIDGETS: WidgetConfig[] = [
+  ...BOXES.map(([id, label], order): WidgetConfig => ({ id: `box_${id}`, label, visible: true, order })),
+  ...CARDS.map(([id, label], i): WidgetConfig => ({ id, label, visible: false, order: BOXES.length + i })),
+];
+
+export type QuickActionId =
+  | 'make_quote' | 'make_invoice' | 'choose_worker' | 'write_message' | 'create_submission' | 'hand_out' | 'add_customer' | 'add_worker'
+  | 'add_client' | 'add_asset' | 'create_form' | 'new_workflow' | 'create_template';
+export interface QuickActionConfig {
+  id: QuickActionId;
+  label: string;
+  visible: boolean;
+}
+
 export const DEFAULT_QUICK_ACTIONS: QuickActionConfig[] = [
-  { id: 'new_job', label: 'New Job', visible: true },
-  { id: 'add_worker', label: 'Add Worker', visible: true },
-  { id: 'add_client', label: 'Add Client', visible: true },
-  { id: 'add_asset', label: 'Add Asset', visible: true },
-  { id: 'add_customer', label: 'Add Customer', visible: true },
-  { id: 'create_form', label: 'Create Form', visible: true },
-  { id: 'create_submission', label: 'Create Submission', visible: true },
-  { id: 'new_workflow', label: 'New Workflow', visible: true },
-  { id: 'create_template', label: 'Create Job Template', visible: true },
+  { id: 'make_quote', label: 'Make a quote', visible: true },
+  { id: 'make_invoice', label: 'Make an invoice', visible: true },
+  { id: 'choose_worker', label: 'Choose a worker', visible: true },
+  { id: 'write_message', label: 'Write a message', visible: true },
+  { id: 'create_submission', label: 'Send a form', visible: true },
+  { id: 'hand_out', label: 'Hand out a tool', visible: true },
+  { id: 'add_customer', label: 'Add a customer', visible: true },
+  { id: 'add_worker', label: 'Invite a worker', visible: true },
+  { id: 'add_client', label: 'Add a client', visible: false },
+  { id: 'add_asset', label: 'Add equipment', visible: false },
+  { id: 'create_form', label: 'Make a form', visible: false },
+  { id: 'new_workflow', label: 'New workflow', visible: false },
+  { id: 'create_template', label: 'New job template', visible: false },
 ];
 
 /**
@@ -41,12 +79,21 @@ export function mergeWidgets(saved?: WidgetPreference[]): WidgetConfig[] {
   }).sort((a, b) => a.order - b.order);
 }
 
+/**
+ * The dashboard before this one saved every button as showing, so those choices are only used
+ * for the buttons someone had hidden.
+ */
 export function mergeQuickActions(saved?: QuickActionPreference[]): QuickActionConfig[] {
+  const fromBefore = Boolean(saved?.length) && !saved?.some((item) => item.id === 'make_quote');
   return DEFAULT_QUICK_ACTIONS.map((action) => {
-    const match = saved?.find((item) => item.id === action.id);
-    return { ...action, visible: match?.visible ?? action.visible };
+    const visible = saved?.find((item) => item.id === action.id)?.visible ?? action.visible;
+    return { ...action, visible: fromBefore ? visible && action.visible : visible };
   });
 }
+
+/** What someone saved for things this version doesn't have. Kept, so an older version still finds it. */
+export const keepUnknown = <T extends { id?: string }>(saved: T[] | undefined, known: { id: string }[]): T[] =>
+  (saved ?? []).filter((item) => !known.some(({ id }) => id === item.id));
 
 // ─── One-time move of preferences that used to live in this browser ───────────
 

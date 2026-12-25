@@ -19,6 +19,7 @@ import {
   workflowService,
 } from './api';
 import { assetService } from './api/asset';
+import { certificateService } from './api/certificate';
 import { assetGroupService } from './api/assetGroup';
 import type { JobFilters, JobResponse } from './api';
 import type { AssetAssignmentResponse } from './api/asset';
@@ -77,6 +78,14 @@ export const queries = {
       queryKey: ['estimates', estimateId, 'invoices'],
       queryFn: async () => newestFirst((await estimateService.listInvoicesForEstimate(estimateId)).data),
       staleTime: 0,
+    }),
+
+  /** Every invoice of the company. */
+  invoices: () =>
+    queryOptions({
+      queryKey: ['estimates', 'invoices', 'all'],
+      queryFn: async () => (await estimateService.listInvoices()).data ?? [],
+      staleTime: 60_000,
     }),
 
   /** The company's saved items and prices. */
@@ -269,6 +278,14 @@ export const queries = {
       staleTime: 0,
     }),
 
+  /** How many tools are here and out, and what they are worth. */
+  assetStatistics: () =>
+    queryOptions({
+      queryKey: ['company', 'assets', 'statistics'],
+      queryFn: async () => (await assetService.getStatistics()).data,
+      staleTime: 60_000,
+    }),
+
   archivedAssets: () =>
     queryOptions({
       queryKey: ['company', 'assets', 'archived'],
@@ -312,9 +329,10 @@ export const queries = {
       queryFn: async () => (await dashboardService.getJobLocations()).data ?? [],
     }),
 
-  workflowEvents: (workflowId: number) =>
+  /** The jobs at each stage of a workflow. Without an id the server picks the person's default one. */
+  workflowEvents: (workflowId?: number) =>
     queryOptions({
-      queryKey: ['dashboard', 'workflow-events', workflowId],
+      queryKey: ['dashboard', 'workflow-events', workflowId ?? 'default'],
       queryFn: async () => (await dashboardService.getWorkflowEvents(workflowId)).data,
     }),
 
@@ -330,22 +348,7 @@ export const queries = {
       queryFn: async () => (await notificationService.getPreferences()).data ?? [],
     }),
 
-  recentlyUpdatedJobs: (size: number) =>
-    queryOptions({
-      queryKey: ['jobs', 'recently-updated', size],
-      queryFn: async () =>
-        (await jobService.getAllJobs(undefined, { page: 0, size, sort: ['updatedAt,desc'] })).data,
-    }),
-
-  /** Newest jobs with one status, for the dashboard's jobs table. */
-  jobsByStatus: (status: 'NEW' | 'IN_PROGRESS' | 'COMPLETED', size: number) =>
-    queryOptions({
-      queryKey: ['jobs', 'by-status', status, size],
-      queryFn: async () =>
-        (await jobService.getAllJobs({ status }, { page: 0, size, sort: ['createdAt,desc'] })).data,
-    }),
-
-  /** Newest jobs of any status, used for the sidebar's "Today" card. */
+  /** Newest jobs of any status, used by the dashboard and the sidebar's "Today" card. */
   newestJobs: (size: number) =>
     queryOptions({
       queryKey: ['jobs', 'newest', size],
@@ -362,6 +365,22 @@ export const queries = {
       staleTime: 60_000,
     }),
 
+  /** The newest leave requests, answered or not. */
+  leaveRequests: () =>
+    queryOptions({
+      queryKey: ['leave', 'company', 'newest'],
+      queryFn: async () => (await leaveService.getCompanyLeaveRequests({ size: 100 })).data.content ?? [],
+      staleTime: 60_000,
+    }),
+
+  /** Workers' certificates that end within a month. */
+  expiringCertificates: () =>
+    queryOptions({
+      queryKey: ['certificates', 'expiring'],
+      queryFn: async () => (await certificateService.getExpiringCertificates()).data ?? [],
+      staleTime: 60_000,
+    }),
+
   /** Leave requests waiting for a decision, for the sidebar count. */
   pendingLeaveRequestCount: () =>
     queryOptions({
@@ -369,13 +388,6 @@ export const queries = {
       queryFn: async () =>
         (await leaveService.getCompanyLeaveRequests({ status: 'PENDING', size: 1 })).data.page?.totalElements ?? 0,
       staleTime: 60_000,
-    }),
-
-  newestInProgressJobs: (size: number) =>
-    queryOptions({
-      queryKey: ['jobs', 'newest-in-progress', size],
-      queryFn: async () =>
-        (await jobService.getAllJobs({ status: 'IN_PROGRESS' }, { page: 0, size, sort: ['createdAt,desc'] })).data,
     }),
 
   /** Everything under one tab of the jobs list, newest first. The API can't filter or search archived jobs. */

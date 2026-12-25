@@ -68,16 +68,16 @@ export const AnnouncementsList = styled(Box)(() => ({
 
 export const AnnouncementItem = styled(Box)(({ theme }) => ({
   borderRadius: rem(12),
-  border: `${rem(1)} solid ${theme.palette.grey[200]}`,
+  border: `${rem(1)} solid ${theme.palette.divider}`,
   padding: rem(14),
-  backgroundColor: theme.palette.grey[50],
+  backgroundColor: theme.palette.action.hover,
   display: 'flex',
   flexDirection: 'column',
   gap: rem(8),
   flexShrink: 0,
   transition: 'all 0.15s ease',
   '&:hover': {
-    borderColor: theme.palette.grey[300],
+    borderColor: theme.palette.text.disabled,
     backgroundColor: theme.palette.background.paper,
     boxShadow: '0 4px 10px rgba(0,0,0,0.04)',
   },

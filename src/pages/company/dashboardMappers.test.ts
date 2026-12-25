@@ -4,44 +4,7 @@ import {
   selectUnlocatedJobs,
   toJobLocationMarkers,
   toRecentWorkflowActivity,
-  toStepEventGroups,
 } from './dashboardMappers';
-
-describe('toStepEventGroups', () => {
-  it('keeps the server order, including steps with no jobs', () => {
-    const groups = toStepEventGroups({
-      groups: [
-        { stepName: 'Survey', orderIndex: 0, jobCount: 0, jobs: [] },
-        { stepName: 'Install', orderIndex: 1, jobCount: 2, jobs: [{ jobId: 7 }, { jobId: 8 }] },
-        { stepName: 'Off template', orderIndex: 1, jobCount: 1, jobs: [{ jobId: 9 }] },
-      ],
-    });
-
-    expect(groups.map((g) => [g.stepName, g.count])).toEqual([
-      ['Survey', 0],
-      ['Install', 2],
-      ['Off template', 1],
-    ]);
-    expect(groups[1].jobs).toEqual([{ jobId: 7 }, { jobId: 8 }]);
-  });
-
-  it('assigns colours by position in the array', () => {
-    const groups = toStepEventGroups({ groups: Array.from({ length: 9 }, (_, i) => ({ stepName: `Step ${i}` })) });
-
-    expect(groups[0].color).not.toBe(groups[1].color);
-    expect(groups[8].color).toBe(groups[0].color); // the palette has 8 colours, then repeats
-  });
-
-  it('falls back to the number of jobs when jobCount is missing', () => {
-    const [group] = toStepEventGroups({ groups: [{ stepName: 'Survey', jobs: [{ jobId: 1 }, { jobId: 2 }] }] });
-
-    expect(group.count).toBe(2);
-  });
-
-  it('returns nothing for an empty response', () => {
-    expect(toStepEventGroups({})).toEqual([]);
-  });
-});
 
 describe('selectUnlocatedJobs', () => {
   it('keeps rows with an address and a missing coordinate', () => {
@@ -196,11 +159,7 @@ describe('toRecentWorkflowActivity', () => {
       id: 5,
       jobId: 12,
       jobRef: 3,
-      workflowName: 'Install',
-      stepId: 9,
       stepName: 'Survey',
-      status: 'started',
-      activityType: 'COMMENT_ADDED',
       message: 'On site',
       actorUsername: 'ana',
       updatedAt: '2026-11-01T10:00:00Z',
