@@ -48,6 +48,11 @@ export interface Row {
   job: JobResponse;
 }
 
+const FEW = 20;
+const MOST_EXTRA = 20;
+/** Is it better to read every job's steps in one request than these ones one by one? */
+export const readTogether = (wanted: number, total: number) => wanted > FEW && total <= wanted * MOST_EXTRA;
+
 const isOpen = (job: JobResponse) => job.status !== 'COMPLETED' && job.status !== 'CANCELLED' && !job.archived;
 
 const stepOf = (job: JobResponse, workflow: StepsOf, now: number): Pick<Row, 'step' | 'needs' | 'workerIds'> => {

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary/ErrorBoundary';
 import { Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { Menu, MenuItem, ListItemIcon, ListItemText, Badge, Box, CircularProgress } from '@mui/material';
@@ -37,7 +37,6 @@ import { UsageWarningBanner } from '../components/UI/UsageWarningBanner';
 import { NotificationDropdown, resolveNotificationTargetUrl } from '../components/UI/NotificationList';
 import type { INotification } from '../components/UI/NotificationList';
 import { mapNotificationToItem } from '../components/UI/NotificationList/mapNotification';
-import { companyService } from '../services/api/company';
 import { useSessionRestore } from '../hooks/useSessionRestore';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -310,15 +309,8 @@ export const Layout: React.FC = () => {
 
   // Wait for session restoration before rendering protected content
   const { isRestoring, hasSession } = useSessionRestore();
-  const { status: subscriptionStatus, refresh: refreshSubscription } = useSubscription();
+  const { status: subscriptionStatus } = useSubscription();
   const { userRole, logout } = useAuth();
-
-  // Re-fetch subscription status once session is confirmed — handles post-login race condition
-  useEffect(() => {
-    if (!isRestoring && hasSession) {
-      refreshSubscription();
-    }
-  }, [isRestoring, hasSession, refreshSubscription]);
 
   const trialDaysLeft = useMemo(() => {
     if (subscriptionStatus?.status !== SubscriptionStatusResponseStatusEnum.Trial) return null;
@@ -333,26 +325,10 @@ export const Layout: React.FC = () => {
 
   const isWorker = isWorkerRole(userRole);
 
-  const [userInitials, setUserInitials] = useState(roleInitials);
-
-  // Update initials from company name once profile loads (company users only)
-  useEffect(() => {
-    if (isWorker) return;
-    companyService
-      .getProfile()
-      .then((response) => {
-        const name = response.data.name;
-        if (name) {
-          const words = name.trim().split(/\s+/);
-          const initials =
-            words.length >= 2 ? (words[0][0] + words[1][0]).toUpperCase() : name.substring(0, 2).toUpperCase();
-          setUserInitials(initials);
-        }
-      })
-      .catch(() => {
-        // Keep role-based initials if profile fetch fails
-      });
-  }, [isWorker]);
+  // The company's initials once its name is known. Shares the request every page makes.
+  const { data: company } = useQuery({ ...queries.companyProfile(), enabled: hasSession && !isWorker });
+  const words = (company?.name ?? '').trim().split(/\s+/);
+  const userInitials = (words.length >= 2 ? words[0][0] + words[1][0] : words[0].substring(0, 2)).toUpperCase() || roleInitials;
 
   // Navigate to profile (company has a profile page; worker goes to dashboard)
   const handleViewProfile = () => {

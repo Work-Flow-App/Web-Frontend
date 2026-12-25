@@ -31,6 +31,8 @@ import { revealPin } from '../shared/revealPin';
 import { PANEL_PADDING, useFrameMap } from '../shared/useFrameMap';
 import * as S from './JobsMap.styles';
 
+const MOST_PINS = 250;
+
 export interface JobsMapProps {
   jobs: JobResponse[];
   workers: WorkerResponse[];
@@ -59,6 +61,7 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
   });
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [zoom, setZoom] = useState(12);
+  const [view, setView] = useState<google.maps.LatLngBounds | null>(null);
 
   const [filter, setFilter] = useState<MapFilter>('ALL');
   const [query, setQuery] = useState('');
@@ -119,8 +122,12 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
 
   useEffect(() => {
     if (!map) return;
-    const listener = map.addListener('zoom_changed', () => setZoom(map.getZoom() ?? 12));
-    return () => listener.remove();
+    const zoomed = map.addListener('zoom_changed', () => setZoom(map.getZoom() ?? 12));
+    const rested = map.addListener('idle', () => setView(map.getBounds() ?? null));
+    return () => {
+      zoomed.remove();
+      rested.remove();
+    };
   }, [map]);
 
   const compact = zoom < (isPhone ? COMPACT_BELOW_ZOOM.phone : COMPACT_BELOW_ZOOM.desktop);
@@ -146,9 +153,18 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
     return m;
   }, [workers]);
 
+  // Thousands of pins make the map crawl, so only the ones being looked at are drawn
+  const drawn = useMemo(() => {
+    if (visible.length <= MOST_PINS) return visible;
+    const inView = view ? visible.filter((job) => view.contains(job.location)) : visible;
+    const first = inView.filter((job) => job.id === selected?.id || job.needsWorker || job.status === 'IN_PROGRESS');
+    return inView.length <= MOST_PINS ? inView : [...new Set([...first, ...inView])].slice(0, MOST_PINS);
+  }, [visible, view, selected]);
+  const crowded = visible.length > MOST_PINS && drawn.length === MOST_PINS;
+
   const pins = useMemo(
     () =>
-      visible.map((job) => ({
+      drawn.map((job) => ({
         job,
         element: buildJobPin({
           id: job.number,
@@ -163,7 +179,7 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
           workerPhotoUrl: job.workerName ? photoByName.get(job.workerName) : undefined,
         }),
       })),
-    [visible, selected, compact, photoByName]
+    [drawn, selected, compact, photoByName]
   );
 
   const teamPins = useMemo(
@@ -376,6 +392,11 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
 
         {!panelCoversMap && (
           <S.BottomRight>
+            {crowded && (
+              <S.Floating type="button" onClick={() => map?.setZoom((map.getZoom() ?? 12) + 2)}>
+                Too many jobs to show. Zoom in
+              </S.Floating>
+            )}
             {!isPhone && (
               <S.Floating type="button" aria-pressed={satellite} onClick={() => setSatellite((v) => !v)}>
                 Satellite <S.Switch on={satellite} />

@@ -65,9 +65,10 @@ export const useAllJobs = () => {
     return () => window.clearInterval(timer);
   }, []);
 
-  const everyRow = jobs.map((job): Row => rowOf(tab === 'archived' ? { ...job, archived: true } : job, stepsOf(job), now));
-  const counts = NEEDS.map(({ key, name }) => ({ key, name, count: everyRow.filter((row) => row.needs.includes(key)).length }));
-  const rows = sortRows(need && tab === 'active' ? everyRow.filter((row) => row.needs.includes(need)) : everyRow, sort);
+  // Kept until something in them changes: typing in the search box must not work out thousands of rows
+  const everyRow = useMemo(() => jobs.map((job): Row => rowOf(tab === 'archived' ? { ...job, archived: true } : job, stepsOf(job), now)), [jobs, tab, stepsOf, now]);
+  const counts = useMemo(() => NEEDS.map(({ key, name }) => ({ key, name, count: everyRow.filter((row) => row.needs.includes(key)).length })), [everyRow]);
+  const rows = useMemo(() => sortRows(need && tab === 'active' ? everyRow.filter((row) => row.needs.includes(need)) : everyRow, sort), [everyRow, need, tab, sort]);
 
   return {
     view, need, sort, picked, workers, customers, clients, templates, workflows, boxes, counts,

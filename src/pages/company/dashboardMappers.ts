@@ -7,6 +7,7 @@ import type {
 import type { Location, PlaceDetails } from '../../components/UI/GoogleMap/GoogleMap.types';
 import { floowColors } from '../../theme/colors';
 import type { RecentWorkflowActivityData } from './components/Dashboard';
+import { fewAtATime } from '../../utils/fewAtATime';
 
 // ─── Recent workflow activity ─────────────────────────────────────────────────
 
@@ -90,14 +91,11 @@ export async function geocodeUnlocatedJobs(
   locations: JobLocationResponse[],
   geocode: (address: string) => Promise<Location | null>
 ): Promise<JobLocationResponse[]> {
-  const located: JobLocationResponse[] = [];
-
-  for (const job of selectUnlocatedJobs(locations)) {
+  const located = await fewAtATime(selectUnlocatedJobs(locations), async (job) => {
     const location = await geocode(job.address!.trim());
-    if (location) located.push({ ...job, lat: location.lat, lng: location.lng });
-  }
-
-  return located;
+    return location ? { ...job, lat: location.lat, lng: location.lng } : null;
+  });
+  return located.filter((job) => job !== null);
 }
 
 // ─── Workflow events ──────────────────────────────────────────────────────────

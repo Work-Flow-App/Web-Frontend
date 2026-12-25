@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState, useRef, memo, useCallback } from '
 import { TextField, CircularProgress, FormHelperText, InputLabel } from '@mui/material';
 import type { DropdownProps, DropdownOption, DropdownValue } from './Dropdown.types';
 import * as S from './Dropdown.styles';
+import { firstMatches } from './firstMatches';
 
 // Helper function to add scrollbar classes
 const addScrollbarClasses = (selector: string) => {
@@ -297,6 +298,7 @@ export const StandaloneDropdown = memo((props: DropdownProps) => {
           disablePortal={disablePortal}
           id={id}
           options={options}
+          filterOptions={firstMatches}
           onOpen={fetchOptions}
           onClose={clearOptions}
           className={classNameString}

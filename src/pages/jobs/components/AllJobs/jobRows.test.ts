@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { JobResponse, JobWorkflowResponse } from '../../../../services/api';
 import { boxesFrom } from '../../../templates/components/JobForm/boxes';
-import { factsOf, inTab, jobsOfWorker, nextSort, paramsFrom, rowOf, searchJobs, sortRows, viewFrom, worthOf, NEWEST_FIRST } from './jobRows';
+import { factsOf, inTab, jobsOfWorker, nextSort, paramsFrom, rowOf, searchJobs, sortRows, viewFrom, worthOf, NEWEST_FIRST, readTogether } from './jobRows';
 
 const NOW = new Date('2026-12-24T12:00:00').getTime();
 const job = (more: object = {}) =>
@@ -60,4 +60,10 @@ describe('the list', () => {
     expect(viewFrom(new URLSearchParams('tab=archived&status=NEW&template=X')).filters).toEqual({});
     expect(viewFrom(new URLSearchParams('tab=nonsense')).tab).toBe('active');
   });
+});
+
+describe('readTogether', () => {
+  it('reads a short list job by job', () => expect(readTogether(20, 1000)).toBe(false));
+  it('reads a long list in one request', () => expect(readTogether(300, 1000)).toBe(true));
+  it('does not download years of finished jobs for a few open ones', () => expect(readTogether(30, 9000)).toBe(false));
 });

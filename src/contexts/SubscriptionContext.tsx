@@ -28,12 +28,13 @@ interface SubscriptionProviderProps {
 
 export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) => {
   const { accessToken, userRole } = useAuth();
+  const signedIn = Boolean(accessToken);
   const [status, setStatus] = useState<SubscriptionStatusResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const refresh = useCallback(async (): Promise<void> => {
-    if (!accessToken || (userRole !== 'ROLE_COMPANY' && userRole !== 'COMPANY')) return;
+    if (!signedIn || (userRole !== 'ROLE_COMPANY' && userRole !== 'COMPANY')) return;
     try {
       const { data } = await subscriptionService.getStatus();
       setStatus(data);
@@ -44,7 +45,7 @@ export const SubscriptionProvider = ({ children }: SubscriptionProviderProps) =>
       const code = httpStatusOf(error);
       setFailed(code !== 404 && code !== 402);
     }
-  }, [accessToken, userRole]);
+  }, [signedIn, userRole]);
 
   useEffect(() => {
     setIsLoading(true);

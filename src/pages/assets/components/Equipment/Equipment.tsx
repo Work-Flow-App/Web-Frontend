@@ -30,12 +30,12 @@ export const Equipment: React.FC = () => {
   const phone = useMediaQuery(breakpoints.down('sm'));
   const compact = useMediaQuery(breakpoints.down('lg'));
   const [params, setParams] = useSearchParams();
-  const { assets, holders, here, out, jobs, workers, findingHolders } = useTools();
   const { data: groupList = [] } = useQuery(queries.assetGroups());
   const move = useMoveTool();
 
   const [groupId, setGroupId] = useState<number | null>(null);
   const [text, setText] = useState('');
+  const { assets, holders, here, out, jobs, workers, findingHolders, outCount, unchecked, checkMore } = useTools(text);
   const [side, setSide] = useState<'here' | 'out'>('here');
   const [allHere, setAllHere] = useState(false);
   const [allPlaces, setAllPlaces] = useState(false);
@@ -166,6 +166,11 @@ export const Equipment: React.FC = () => {
           <PlaceCard key={place.key} place={place} worker={workerOf(place.workerId)} compact={compact} busy={move.busy} onTool={(tool) => setOpenId(tool.asset.id!)} onBringBack={(tools) => void move.bringBack(tools)} />
         ))
       )}
+      {unchecked > 0 && places.length <= placeLimit && !findingHolders && (
+        <S.Action disabled={holders.isFetching} onClick={checkMore} sx={{ gridColumn: '1 / -1' }}>
+          {holders.isFetching ? 'Finding who has them…' : `Show more tools that are out (${unchecked} left)`}
+        </S.Action>
+      )}
       {places.length > placeLimit && (
         <S.Action onClick={() => setAllPlaces(true)} sx={{ gridColumn: '1 / -1' }}>
           Show {places.length - placeLimit} more
@@ -198,7 +203,7 @@ export const Equipment: React.FC = () => {
               Here <span>{hereNow.length}</span>
             </S.Side>
             <S.Side $on={side === 'out'} aria-pressed={side === 'out'} onClick={() => setSide('out')}>
-              Out <span>{outNow.length}</span>
+              Out <span>{narrowed ? outNow.length : outCount}</span>
               {someLate && <i role="img" aria-label="Something should be back" />}
             </S.Side>
           </S.Switch>

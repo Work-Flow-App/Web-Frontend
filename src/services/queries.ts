@@ -23,9 +23,12 @@ import { assetGroupService } from './api/assetGroup';
 import type { JobFilters, JobResponse } from './api';
 import type { AssetAssignmentResponse } from './api/asset';
 import { getAiStatus } from './ai/aiApi';
+import { fewAtATime } from '../utils/fewAtATime';
 import { httpStatusOf, isMissingRecordError } from '../utils/httpStatus';
 
 const HOLDERS_AT_ONCE = 8;
+/** Any change made here asks again at once, whatever this says */
+const HOLDER_FRESH = 60_000;
 
 const newestFirst = <T extends { createdAt?: string }>(data: T[] | undefined): T[] =>
   (Array.isArray(data) ? data : [])
@@ -108,6 +111,15 @@ export const queries = {
         }
       },
       staleTime: 0,
+    }),
+
+  /** Every job's steps in one request. For lists: one request per job is too many. */
+  allJobWorkflows: () =>
+    queryOptions({
+      queryKey: ['jobs', 'all-workflows'],
+      queryFn: async () => (await jobWorkflowService.getAllJobWorkflows()).data ?? [],
+      staleTime: 0,
+      gcTime: 60_000,
     }),
 
   /** Files and photos on a step. */
@@ -201,8 +213,8 @@ export const queries = {
     queryOptions({
       queryKey: ['jobs', 'by-id', jobIds],
       queryFn: async () => {
-        const found = await Promise.allSettled(jobIds.map((id) => jobService.getJobById(id)));
-        return found.flatMap((result) => (result.status === 'fulfilled' ? [result.value.data] : []));
+        const found = await fewAtATime(jobIds, (id) => jobService.getJobById(id).then(({ data }) => data, () => null));
+        return found.filter((job) => job !== null);
       },
       staleTime: 60_000,
     }),
@@ -221,11 +233,11 @@ export const queries = {
   assetHolders: (assetIds: number[]) =>
     queryOptions({
       queryKey: ['company', 'assets', 'holders', assetIds],
-      queryFn: async () => {
+      queryFn: async ({ client }) => {
         const holders: AssetAssignmentResponse[] = [];
         for (let start = 0; start < assetIds.length; start += HOLDERS_AT_ONCE) {
           const some = assetIds.slice(start, start + HOLDERS_AT_ONCE);
-          const histories = await Promise.all(some.map(async (id) => (await assetService.getAssetHistory(id)).data ?? []));
+          const histories = await Promise.all(some.map((id) => client.fetchQuery({ ...queries.assetHistory(id), staleTime: HOLDER_FRESH })));
           holders.push(...histories.flatMap((history) => history.find((assignment) => !assignment.returnedAt) ?? []));
         }
         return holders;
@@ -372,8 +384,9 @@ export const queries = {
       queryKey: ['jobs', 'all', tab, filters],
       queryFn: async (): Promise<JobResponse[]> => {
         if (tab === 'archived') return (await jobService.getArchivedJobs()).data ?? [];
+        if (tab === 'active' && !filters.status) return jobService.getOpenJobs(filters);
         const status = tab === 'completed' ? 'COMPLETED' : tab === 'cancelled' ? 'CANCELLED' : filters.status;
-        return (await jobService.getAllJobs({ ...filters, status })).data;
+        return jobService.getEveryJob({ ...filters, status });
       },
       staleTime: 0,
     }),

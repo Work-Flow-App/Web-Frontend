@@ -1,6 +1,7 @@
 import type { AddressResponse, AssetResponse } from '../../workflow-api';
 import type { Location } from '../components/UI/GoogleMap/GoogleMap.types';
 import { tidyAddress } from './dispatchRadar';
+import { fewAtATime } from './fewAtATime';
 
 /** Where the backend says an asset is. It is recorded when the asset is assigned or returned, not tracked live. */
 export type EquipmentPlaceType = 'WAREHOUSE' | 'JOB_SITE' | 'WORKER_LOCATION' | 'CUSTOM';
@@ -43,26 +44,25 @@ export const locateEquipment = async (
   assets: AssetResponse[],
   geocode: (address: string) => Promise<Location | null>
 ): Promise<EquipmentItem[]> =>
-  Promise.all(
-    assets
-      .filter((asset) => asset.id != null && !asset.archived)
-      .map(async (asset) => {
-        const placeType = asset.locationType ?? 'WAREHOUSE';
-        const at = asset.address ?? (placeType === 'WAREHOUSE' ? asset.warehouseAddress : undefined);
-        const address = addressText(at);
-        let location: Location | null = null;
-        if (at?.latitude != null && at?.longitude != null) location = { lat: at.latitude, lng: at.longitude };
-        else if (address) location = await geocode(address).catch(() => null);
-        return {
-          id: asset.id!,
-          name: asset.name || `Asset #${asset.assetRef ?? asset.id}`,
-          tag: asset.assetTag || asset.serialNumber || undefined,
-          available: asset.available ?? false,
-          placeType,
-          address,
-          location,
-        };
-      })
+  fewAtATime(
+    assets.filter((asset) => asset.id != null && !asset.archived),
+    async (asset) => {
+      const placeType = asset.locationType ?? 'WAREHOUSE';
+      const at = asset.address ?? (placeType === 'WAREHOUSE' ? asset.warehouseAddress : undefined);
+      const address = addressText(at);
+      let location: Location | null = null;
+      if (at?.latitude != null && at?.longitude != null) location = { lat: at.latitude, lng: at.longitude };
+      else if (address) location = await geocode(address).catch(() => null);
+      return {
+        id: asset.id!,
+        name: asset.name || `Asset #${asset.assetRef ?? asset.id}`,
+        tag: asset.assetTag || asset.serialNumber || undefined,
+        available: asset.available ?? false,
+        placeType,
+        address,
+        location,
+      };
+    }
   );
 
 export const matchesEquipment = (item: EquipmentItem, filter: EquipmentFilter, query: string): boolean => {

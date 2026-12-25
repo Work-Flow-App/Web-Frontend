@@ -5,8 +5,6 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { CircularProgress } from '@mui/material';
 import { initializePaddle } from '@paddle/paddle-js';
 
-import { Login } from './pages/auth/Login';
-
 import { NotFound } from './pages/NotFound';
 
 import { Layout } from './layouts/Layout';
@@ -37,6 +35,7 @@ import env from './config/env';
 import './App.css';
 
 // Each page is loaded the first time it is opened, which keeps the first download small.
+const Login = lazy(() => import('./pages/auth/Login').then((m) => ({ default: m.Login })));
 const Signup = lazy(() => import('./pages/auth/Signup').then((m) => ({ default: m.Signup })));
 const WorkerSignup = lazy(() => import('./pages/auth/WorkerSignup').then((m) => ({ default: m.WorkerSignup })));
 const CompanyMemberSignup = lazy(() => import('./pages/auth/CompanyMemberSignup').then((m) => ({ default: m.CompanyMemberSignup })));

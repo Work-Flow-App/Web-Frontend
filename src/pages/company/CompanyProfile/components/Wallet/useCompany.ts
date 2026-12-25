@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCurrency } from '../../../../../contexts/CurrencyContext';
 import { useSnackbar } from '../../../../../contexts/SnackbarContext';
 import { companyService } from '../../../../../services/api';
 import { queries } from '../../../../../services/queries';
@@ -11,7 +10,6 @@ import { problemsIn, requestOf, valuesOf, type FieldKey, type Problems, type Val
 export const useCompany = () => {
   const client = useQueryClient();
   const query = useQuery(queries.companyProfile());
-  const { refreshCurrency } = useCurrency();
   const { showSuccess, showError } = useSnackbar();
   const [typed, setTyped] = useState<Partial<Values>>({});
   const [problems, setProblems] = useState<Problems>({});
@@ -51,7 +49,6 @@ export const useCompany = () => {
         const { data } = await companyService.updateProfile(requestOf(values));
         client.setQueryData(queries.companyProfile().queryKey, data);
         setTyped({});
-        refreshCurrency();
         showSuccess('Saved');
         return null;
       } catch (error) {

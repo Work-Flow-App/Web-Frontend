@@ -3,6 +3,7 @@ import { TextField, CircularProgress, FormHelperText, InputLabel, Chip } from '@
 import type { DropdownProps, DropdownOption } from './Dropdown.types';
 import * as S from './Dropdown.styles';
 import { useFormContext, useController, useWatch } from 'react-hook-form';
+import { firstMatches } from './firstMatches';
 
 // Helper function to add scrollbar classes (can be replaced with actual implementation)
 const addScrollbarClasses = (selector: string) => {
@@ -434,6 +435,7 @@ export const BaseDropdown = memo((props: DropdownProps) => {
           disablePortal={disablePortal}
           id={id}
           options={options}
+          filterOptions={firstMatches}
           multiple={multiple}
           open={dropdownOpen}
           onOpen={() => {

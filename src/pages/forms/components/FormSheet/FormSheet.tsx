@@ -122,7 +122,7 @@ export const FormSheet: React.FC<{ form: FormSubmissionResponse }> = ({ form }) 
   const openJob = async () => {
     setWorking('job');
     try {
-      const { data: jobs } = await jobService.getAllJobs();
+      const jobs = await jobService.getEveryJob({ search: String(form.jobRef) });
       const job = jobs.find((j) => j.jobRef === form.jobRef);
       if (job?.id !== undefined) navigate(`/company/jobs/${job.id}/details`);
       else showError(`Job ${form.jobRef} could not be found. It may have been archived or deleted.`);

@@ -59,6 +59,7 @@ axiosInstance.interceptors.response.use(
     // and the AI calls (tidy-up, photo write-up) only return text
     const affectsCachedData =
       !url.includes('/api/v1/notifications') &&
+      !url.includes('/api/v1/auth/') &&
       !url.includes('/api/v1/dashboard/preferences') &&
       !url.includes('/ai/');
     if (isWrite && affectsCachedData) {

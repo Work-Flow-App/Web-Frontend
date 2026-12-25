@@ -1,8 +1,43 @@
 import React from 'react';
-import { Skeleton, useTheme } from '@mui/material';
-import { PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { Skeleton } from '@mui/material';
 import type { JobStatusData } from '../types';
 import * as S from './JobStatusOverviewWidget.styles';
+
+const SIZE = 160;
+const RADIUS = 62.5;
+const AROUND = 2 * Math.PI * RADIUS;
+const GAP = 3;
+
+const Donut: React.FC<{ data: JobStatusData[] }> = ({ data }) => {
+  const parts = data.filter(({ value }) => value > 0);
+  const total = parts.reduce((sum, { value }) => sum + value, 0);
+  let before = 0;
+  return (
+    <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={parts.map(({ name, value }) => `${name} ${value}`).join(', ')}>
+      {parts.map(({ name, value, color }) => {
+        const length = (value / total) * AROUND;
+        const start = before;
+        before += length;
+        return (
+          <circle
+            key={name}
+            cx={SIZE / 2}
+            cy={SIZE / 2}
+            r={RADIUS}
+            fill="none"
+            stroke={color}
+            strokeWidth={25}
+            strokeDasharray={`${Math.max(length - (parts.length > 1 ? GAP : 0), 1)} ${AROUND}`}
+            strokeDashoffset={-start}
+            transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
+          >
+            <title>{`${name}: ${value} jobs`}</title>
+          </circle>
+        );
+      })}
+    </svg>
+  );
+};
 
 interface JobStatusOverviewWidgetProps {
   data: JobStatusData[];
@@ -13,7 +48,6 @@ export const JobStatusOverviewWidget: React.FC<JobStatusOverviewWidgetProps> = (
   data,
   loading = false,
 }) => {
-  const theme = useTheme();
   return (
     <S.Container>
       <S.Header>
@@ -40,32 +74,7 @@ export const JobStatusOverviewWidget: React.FC<JobStatusOverviewWidgetProps> = (
         ) : (
           <>
             <S.ChartContainer>
-              <PieChart width={160} height={160}>
-                <Pie
-                  data={data}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={50}
-                  outerRadius={75}
-                  paddingAngle={3}
-                  dataKey="value"
-                >
-                  {data.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: theme.palette.background.paper,
-                    border: `1px solid ${theme.palette.divider}`,
-                    color: theme.palette.text.primary,
-                    borderRadius: '8px',
-                    fontSize: '12px',
-                    padding: '6px 10px',
-                  }}
-                  formatter={(value: any, name: any) => [`${value} jobs`, name]}
-                />
-              </PieChart>
+              <Donut data={data} />
             </S.ChartContainer>
             <S.LegendContainer>
               {data.map((item, index) => (

@@ -8,7 +8,6 @@ import { workerService } from '../../../../services/api/worker';
 import { companyClientService } from '../../../../services/api/companyClient';
 import { customerService } from '../../../../services/api/customer';
 import { prepareWorkerJobMarkers, prepareJobLocationMarkers } from '../../../../utils/mapDataHelpers';
-import { geocodeAddress } from '../../../../utils/googleGeocoding';
 import type { JobResponse, WorkerResponse, ClientResponse, CustomerResponse } from '../../../../services/api';
 import { Alert, CircularProgress } from '@mui/material';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
@@ -52,13 +51,13 @@ export const MapsList: React.FC = () => {
     const fetchRawData = async () => {
       try {
         const [jobsRes, workersRes, clientsRes, customersRes] = await Promise.all([
-          jobService.getAllJobs(),
+          jobService.getEveryJob(),
           workerService.getAllWorkers(),
           companyClientService.getAllClients(),
           customerService.getAllCustomers(),
         ]);
         setRawData({
-          jobs: jobsRes.data || [],
+          jobs: jobsRes,
           workers: workersRes.data || [],
           clients: clientsRes.data || [],
           customers: customersRes.data || [],
@@ -79,19 +78,22 @@ export const MapsList: React.FC = () => {
   useEffect(() => {
     if (!rawData || !mapsApiLoaded) return;
 
-    const googleGeocode = (address: string) => geocodeAddress(address).then((r) => r?.location ?? null);
-
+    let current = true;
     const buildMarkers = async () => {
       try {
         const { jobs, workers, clients, customers } = rawData;
+        // Jobs with a saved place show at once. The others follow when Google has found them.
+        setJobMarkers(await prepareJobLocationMarkers(jobs, workers, clients, customers, async () => null));
+        if (!current) return;
+        setLoading(false);
         const [jobPins, workerPins] = await Promise.all([
-          prepareJobLocationMarkers(jobs, workers, clients, customers, googleGeocode),
+          prepareJobLocationMarkers(jobs, workers, clients, customers),
           prepareWorkerJobMarkers(jobs, workers, clients),
         ]);
 
+        if (!current) return;
         setJobMarkers(jobPins);
         setWorkerMarkers(workerPins);
-
       } catch (err) {
         console.error('Error building markers:', err);
         setError('Failed to prepare map markers. Please try again.');
@@ -100,13 +102,16 @@ export const MapsList: React.FC = () => {
       }
     };
 
-    buildMarkers();
+    void buildMarkers();
+    return () => {
+      current = false;
+    };
   }, [rawData, mapsApiLoaded]);
 
   // After someone is assigned from Dispatch, reload the jobs so the list and pins catch up.
   const refreshJobs = async () => {
-    const res = await jobService.getAllJobs();
-    setRawData((prev) => (prev ? { ...prev, jobs: res.data || [] } : prev));
+    const jobs = await jobService.getEveryJob();
+    setRawData((prev) => (prev ? { ...prev, jobs } : prev));
   };
 
   if (loading) {

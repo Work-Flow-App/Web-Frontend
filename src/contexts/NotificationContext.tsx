@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { notificationService } from '../services/api/notification';
-import { createNotificationSocket } from '../services/notificationSocket';
+import type { NotificationSocket, NotificationSocketOptions } from '../services/notificationSocket';
 import { apiClient } from '../services/api/client';
 import {
   notificationReducer,
@@ -64,7 +64,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   toastRef.current = { showInfo, showWarning };
   const [state, dispatch] = useReducer(notificationReducer, initialNotificationState);
   const stateRef = useRef<NotificationState>(state);
-  const socketRef = useRef<ReturnType<typeof createNotificationSocket> | null>(null);
+  const socketRef = useRef<NotificationSocket | null>(null);
 
   useEffect(() => {
     stateRef.current = state;
@@ -102,7 +102,9 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
 
     refresh();
 
-    const socket = createNotificationSocket({
+    let socket: NotificationSocket | undefined;
+    let closed = false;
+    const listeners: NotificationSocketOptions = {
       onMessage: (notification) => {
         if (notification.type === NotificationResponseTypeEnum.ForceLogout) {
           forceLogout();
@@ -122,9 +124,16 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       onReconnect: () => {
         void refresh();
       },
-    });
-    socketRef.current = socket;
-    socket.start();
+    };
+    // Loaded after the page itself: nobody waits for it
+    import('../services/notificationSocket')
+      .then(({ createNotificationSocket }) => {
+        if (closed) return;
+        socket = createNotificationSocket(listeners);
+        socketRef.current = socket;
+        socket.start();
+      })
+      .catch(listeners.onError);
 
     const reconcileTimer = setInterval(() => reconcileUnreadCount(dispatch), RECONCILE_INTERVAL_MS);
     const handleFocus = () => reconcileUnreadCount(dispatch);
@@ -133,7 +142,8 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       clearInterval(reconcileTimer);
       window.removeEventListener('focus', handleFocus);
-      void socket.stop();
+      closed = true;
+      void socket?.stop();
       socketRef.current = null;
       dispatch({ type: 'SET_INITIAL', unreadCount: 0, recent: [] });
     };
