@@ -74,7 +74,7 @@ export const Clock = styled(ButtonBase)(({ theme }) => ({
   color: theme.palette.text.primary,
   '&:hover': { backgroundColor: theme.palette.action.hover },
   '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}` },
-  '@media (min-width: 1160px)': { display: 'inline-flex' },
+  [theme.breakpoints.up('md')]: { display: 'inline-flex' },
 }));
 
 export const ClockText = styled('span')({ display: 'flex', flexDirection: 'column' });
