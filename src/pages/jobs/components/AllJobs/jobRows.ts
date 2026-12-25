@@ -63,7 +63,7 @@ const stepOf = (job: JobResponse, workflow: StepsOf, now: number): Pick<Row, 'st
   const steps = workflow === 'none' ? [] : sortSteps(workflow.steps);
   if (!steps.length) {
     const nobody = isOpen(job) && !everyone.length;
-    return { step: { ...plain, name: 'No steps', ...(nobody && { says: 'Nobody is going', tone: 'late' as StepTone }) }, needs: nobody ? ['nobody'] : [], workerIds: everyone };
+    return { step: { ...plain, name: 'No steps', ...(nobody && { says: 'Nobody going', tone: 'late' as StepTone }) }, needs: nobody ? ['nobody'] : [], workerIds: everyone };
   }
 
   const total = steps.length;
@@ -83,7 +83,7 @@ const stepOf = (job: JobResponse, workflow: StepsOf, now: number): Pick<Row, 'st
   const nobody = !workerIds.length;
   return {
     // Late comes first: someone is needed, but the customer is already waiting
-    step: { ...base, ...(nobody && !late ? { says: 'Nobody is going', tone: 'late' as StepTone } : { says: timing.text, tone: timing.tone }) },
+    step: { ...base, ...(nobody && !late ? { says: 'Nobody going', tone: 'late' as StepTone } : { says: timing.text, tone: timing.tone }) },
     needs: [...(late ? (['late'] as const) : []), ...(nobody ? (['nobody'] as const) : [])],
     workerIds,
   };

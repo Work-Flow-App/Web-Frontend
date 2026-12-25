@@ -11,7 +11,8 @@ export const MetricsGrid = styled(Box)(({ theme }) => ({
     gridTemplateColumns: 'repeat(2, 1fr)',
   },
   [theme.breakpoints.down('sm')]: {
-    gridTemplateColumns: '1fr',
+    // Two by two, so the jobs below are one flick away
+    gap: rem(10),
   },
 }));
 

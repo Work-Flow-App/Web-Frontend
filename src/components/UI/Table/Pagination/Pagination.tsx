@@ -4,6 +4,8 @@ import { Button } from '../../Button';
 import {
   PaginationContainer,
   EllipsisContainer,
+  PageNumbers,
+  WhichPage,
 } from './Pagination.styles';
 import ChevronLeftIcon from '../icons/ChevronLeftIcon';
 import ChevronRightIcon from '../icons/ChevronRightIcon';
@@ -108,6 +110,10 @@ const Pagination: React.FC<IPagination> = ({
         </Button>
       )}
 
+      <WhichPage>
+        {currentPage} of {totalPages}
+      </WhichPage>
+      <PageNumbers>
       {pageNumbers.map((page, index) => {
         if (page === 'ellipsis') {
           return (
@@ -124,11 +130,13 @@ const Pagination: React.FC<IPagination> = ({
             size="small"
             disabled={disabled}
             onClick={() => handlePageChange(page)}
+            aria-current={page === currentPage ? 'page' : undefined}
           >
             {page}
           </Button>
         );
       })}
+      </PageNumbers>
 
       {showPrevNext && (
         <Button

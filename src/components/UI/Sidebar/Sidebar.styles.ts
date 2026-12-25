@@ -16,9 +16,9 @@ export const SidebarWrapper = styled(Box, {
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-start',
-  width: isCollapsed ? rem(80) : rem(250),
-  height: '100vh',
-  padding: rem(16),
+  width: isCollapsed ? rem(88) : rem(250),
+  height: '100dvh',
+  padding: isCollapsed ? `${rem(16)} ${rem(8)}` : rem(16),
   gap: rem(8),
   backgroundColor: theme.palette.colors?.grey_50 || theme.palette.background.default,
   borderRight: `${rem(1)} solid ${theme.palette.colors?.grey_200 || theme.palette.divider}`,
@@ -28,14 +28,25 @@ export const SidebarWrapper = styled(Box, {
   transition: 'width 0.3s ease',
 
   [theme.breakpoints.down('lg')]: {
-    width: isCollapsed ? rem(75) : rem(220),
-    padding: rem(14),
+    width: isCollapsed ? rem(84) : rem(220),
+    padding: isCollapsed ? `${rem(14)} ${rem(6)}` : rem(14),
   },
 
   [theme.breakpoints.down('md')]: {
-    width: isCollapsed ? rem(70) : rem(200),
-    padding: rem(12),
+    width: isCollapsed ? rem(80) : rem(220),
+    padding: isCollapsed ? `${rem(12)} ${rem(4)}` : rem(12),
   },
+
+  // The narrow menu keeps the names, under the icons, so nobody has to guess
+  ...(isCollapsed && {
+    '& [role="menuitem"], & [role="menuitem"] > div:has(> span)': {
+      flexDirection: 'column',
+      justifyContent: 'center',
+      gap: rem(4),
+      textAlign: 'center',
+    },
+    '& [role="menuitem"]': { minHeight: rem(54), padding: `${rem(6)} ${rem(2)}`, fontSize: rem(11), lineHeight: 1.2 },
+  }),
 
   [theme.breakpoints.down('sm')]: {
     position: 'fixed',
@@ -43,7 +54,7 @@ export const SidebarWrapper = styled(Box, {
     top: 0,
     bottom: 0,
     width: rem(250),
-    height: '100vh',
+    height: '100dvh',
     padding: rem(16),
     zIndex: 1200,
     display: 'flex',
@@ -395,7 +406,7 @@ export const sidebarPopoverTextSlotProps = (isActive: boolean) => ({
 export const SidebarShell = styled(Box)(({ theme }) => ({
   position: 'relative',
   flexShrink: 0,
-  height: '100vh',
+  height: '100dvh',
   zIndex: 5,
 
   // On phones the sidebar is a fixed drawer; the shell must not create a
@@ -435,6 +446,9 @@ export const SidebarEdgeHandle = styled('button', {
     transform: isCollapsed ? 'rotate(180deg)' : 'none',
     transition: 'transform 0.32s cubic-bezier(0.3, 1.4, 0.5, 1)',
   },
+
+  // Easy to press, without looking bigger
+  '&::after': { content: '""', position: 'absolute', inset: rem(-8), borderRadius: '50%' },
 
   '&:hover': {
     backgroundColor: '#77E20D',
@@ -603,19 +617,23 @@ export const SidebarJumpButton = styled('button', {
   },
   '&:focus-visible': { outline: `${rem(2)} solid #77E20D`, outlineOffset: rem(2) },
   '& svg': { width: rem(18), height: rem(18), flexShrink: 0 },
-  '& kbd': {
-    marginLeft: 'auto',
-    padding: `${rem(2)} ${rem(7)}`,
-    border: 'none',
-    borderRadius: rem(6),
-    background: theme.palette.background.paper,
-    boxShadow: `0 0 0 ${rem(1)} ${theme.palette.colors?.grey_200 || theme.palette.divider}`,
-    fontFamily: 'inherit',
-    fontSize: rem(11),
-    fontWeight: 700,
-    lineHeight: 1.4,
-    color: 'inherit',
-  },
+}));
+
+/** Only where there is a keyboard, and room for it */
+export const SidebarJumpKeys = styled('kbd')(({ theme }) => ({
+  display: 'none',
+  '@media (min-width: 1200px) and (pointer: fine)': { display: 'inline' },
+  marginLeft: 'auto',
+  padding: `${rem(2)} ${rem(7)}`,
+  border: 'none',
+  borderRadius: rem(6),
+  background: theme.palette.background.paper,
+  boxShadow: `0 0 0 ${rem(1)} ${theme.palette.colors?.grey_200 || theme.palette.divider}`,
+  fontFamily: 'inherit',
+  fontSize: rem(11),
+  fontWeight: 700,
+  lineHeight: 1.4,
+  color: 'inherit',
 }));
 
 export const SidebarToneButton = styled('button')(({ theme }) => ({

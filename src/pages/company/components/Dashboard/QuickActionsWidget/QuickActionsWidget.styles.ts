@@ -106,6 +106,6 @@ export const ActionLabel = styled(Typography)(({ theme }) => ({
 }));
 
 export const ActionSubLabel = styled(Typography)(({ theme }) => ({
-  fontSize: rem(10),
+  fontSize: rem(11),
   color: theme.palette.text.secondary,
 }));

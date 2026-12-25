@@ -1,4 +1,5 @@
 import { styled, Box } from '@mui/material';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { rem } from '../Typography/utility';
 import type { SearchSize } from './Search.types';
 
@@ -15,12 +16,10 @@ const sizeWidths: Record<SearchSize, string> = {
 
 export const SearchContainer = styled(Box, {
   shouldForwardProp: (prop) => prop !== 'width' && prop !== '$size',
-})<SearchContainerProps>(({ width, $size }) => ({
+})<SearchContainerProps>(({ theme, width, $size }) => ({
   width: width || ($size ? sizeWidths[$size] : rem(300)),
+  maxWidth: '100%',
+  [theme.breakpoints.down('sm')]: { width: '100%' },
 }));
 
-export const SearchIcon = styled('svg')(() => ({
-  flexShrink: 0,
-  width: 24,
-  height: 24,
-}));
+export const SearchIcon = styled(SearchRoundedIcon)(({ theme }) => ({ marginRight: rem(4), fontSize: rem(20), color: theme.palette.colors.grey_500 }));

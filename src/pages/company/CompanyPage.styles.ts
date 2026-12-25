@@ -6,6 +6,8 @@ export const PageContainer = styled(Box)(({ theme }) => ({
   flexDirection: 'column',
   minHeight: '100%',
   width: '100%',
+  maxWidth: rem(1840),
+  margin: '0 auto',
   backgroundColor: theme.palette.colors?.grey_50 || theme.palette.background.default,
   padding: rem(40),
   boxSizing: 'border-box',

@@ -6,9 +6,10 @@ import { ColumnHeader } from './components/ColumnHeader';
 import { DataTableBody } from './components/DataTableBody';
 import { Footer } from './components/Footer';
 import { MobileResponsive } from './components/MobileResponsive';
+import { ViewSwitch, type View } from '../ViewSwitch';
 import { Loader } from '../Loader';
 import { LoadFailed } from '../LoadFailed';
-import { TableWrapper, StyledTableContainer, StyledTable, StyledTableHead, StyledTableBody, HeaderActionsContainer, MobileResponsiveCardsContainer, ToggleViewWrapper, ToggleSwitchTrack, ToggleSwitchThumb, ToggleSwitchText } from './Table.styles';
+import { TableWrapper, StyledTableContainer, StyledTable, StyledTableHead, StyledTableBody, HeaderActionsContainer, MobileResponsiveCardsContainer, ToggleViewWrapper } from './Table.styles';
 
 /**
  * Enhanced Table component with context-based architecture
@@ -96,11 +97,12 @@ const TableInner = <T extends ITableRow = ITableRow>({
   onVisibleColumnsChange,
   highlightedRowId,
   view = true,
+  cardsBelow = 900,
 }: Omit<IEnhancedTable<T>, 'columns' | 'data'> & {
   allColumnLabels?: string[];
   onVisibleColumnsChange?: (visible: string[]) => void;
 }) => {
-  const [currentView, setCurrentView] = useState<'card' | 'table'>('card');
+  const [currentView, setCurrentView] = useState<View>('cards');
   const hasTitleHeader = Boolean(title || titleActions);
 
   const { filteredRows } = useDataRow();
@@ -129,15 +131,11 @@ const TableInner = <T extends ITableRow = ITableRow>({
         />
       )}
 
-      <ToggleViewWrapper>
-        <ToggleSwitchTrack onClick={() => setCurrentView((v) => (v === 'card' ? 'table' : 'card'))}>
-          <ToggleSwitchText $active={currentView === 'table'}>
-            {currentView === 'card' ? 'Table' : 'Card'}
-          </ToggleSwitchText>
-          <ToggleSwitchThumb $active={currentView === 'table'} />
-        </ToggleSwitchTrack>
-      </ToggleViewWrapper>
-
+      {paginatedRows.length > 0 && (
+        <ToggleViewWrapper $cardsBelow={cardsBelow}>
+          <ViewSwitch view={currentView} onChange={setCurrentView} />
+        </ToggleViewWrapper>
+      )}
 
       {/* Top Pagination */}
       {showTopPagination && (
@@ -149,7 +147,7 @@ const TableInner = <T extends ITableRow = ITableRow>({
         />
       )}
 
-      <StyledTableContainer className={`table-main-container ${currentView === 'table' ? 'mobile-show-table' : ''}`}>
+      <StyledTableContainer $cardsBelow={cardsBelow} className={`table-main-container ${currentView === 'table' ? 'mobile-show-table' : ''}`}>
         <StyledTable>
           {/* Column Headers */}
           <StyledTableHead>
@@ -185,7 +183,7 @@ const TableInner = <T extends ITableRow = ITableRow>({
         </StyledTable>
       </StyledTableContainer>
 
-      <MobileResponsiveCardsContainer className={currentView === 'card' ? 'mobile-show-card' : ''}>
+      <MobileResponsiveCardsContainer $cardsBelow={cardsBelow} className={currentView === 'cards' ? 'mobile-show-card' : ''}>
         {loading && paginatedRows.length === 0 ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem' }}>
             <Loader size={40} centered={false} />

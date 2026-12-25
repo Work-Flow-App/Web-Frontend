@@ -50,19 +50,23 @@ const PageWrapperContent = memo(
               </S.HeaderLeft>
 
               <S.HeaderRight>
-                {actions.map((action) => (
-                  <Button
-                    key={action.label}
-                    onClick={action.onClick}
-                    variant={action.variant || 'contained'}
-                    color={action.color || 'primary'}
-                    disabled={action.disabled}
-                    startIcon={action.icon}
-                    size="small"
-                  >
-                    {action.label}
-                  </Button>
-                ))}
+                {actions.length > 0 && (
+                  <S.Actions $several={actions.length > 1}>
+                    {actions.map((action) => (
+                      <Button
+                        key={action.label}
+                        onClick={action.onClick}
+                        variant={action.variant || 'contained'}
+                        color={action.color || 'primary'}
+                        disabled={action.disabled}
+                        startIcon={action.icon}
+                        size="small"
+                      >
+                        {action.label}
+                      </Button>
+                    ))}
+                  </S.Actions>
+                )}
 
                 {headerExtra}
 

@@ -146,9 +146,10 @@ export const DataTableContextProvider = <T extends ITableRow = ITableRow>({
           if (aValue === null || aValue === undefined) return 1;
           if (bValue === null || bValue === undefined) return -1;
 
-          let comparison = 0;
-          if (aValue > bValue) comparison = 1;
-          if (aValue < bValue) comparison = -1;
+          const comparison =
+            typeof aValue === 'string' && typeof bValue === 'string'
+              ? aValue.localeCompare(bValue, undefined, { numeric: true, sensitivity: 'base' })
+              : Number(aValue > bValue) - Number(aValue < bValue);
 
           return sortConfig.direction === 'asc' ? comparison : -comparison;
         });

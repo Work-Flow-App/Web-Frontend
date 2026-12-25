@@ -1,3 +1,4 @@
+import { shortDate } from '../../../utils/shortDate';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useFileViewer } from '../../../components/UI/FileViewer';
 import { FilePreview } from '../../../components/UI/FilePreview';
@@ -206,7 +207,7 @@ export const WorkerStepAttachments: React.FC<WorkerStepAttachmentsProps> = ({ st
               <S.AttachmentFileName>
                 <div className="name" title={attachment.fileName}>{attachment.fileName || 'Unnamed file'}</div>
                 {attachment.createdAt && (
-                  <div className="date">{new Date(attachment.createdAt).toLocaleDateString()}</div>
+                  <div className="date">{shortDate(attachment.createdAt)}</div>
                 )}
                 <ExpandableDescription description={attachment.description} />
               </S.AttachmentFileName>

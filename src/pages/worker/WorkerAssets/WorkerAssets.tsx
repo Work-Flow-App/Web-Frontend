@@ -1,3 +1,4 @@
+import { shortDate } from '../../../utils/shortDate';
 import React, { useCallback, useMemo } from 'react';
 import { CircularProgress, IconButton } from '@mui/material';
 import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
@@ -139,7 +140,7 @@ export const WorkerAssets: React.FC = () => {
                   <M.InfoLine>
                     <EventOutlinedIcon />
                     <span>
-                      Assigned {new Date(row.assignedAt).toLocaleDateString()}
+                      Assigned {shortDate(row.assignedAt)}
                       {row.expectedDurationDays != null &&
                         ` · expected ${row.expectedDurationDays} ${row.expectedDurationDays === 1 ? 'day' : 'days'}`}
                     </span>

@@ -37,11 +37,12 @@ export const TitleText = styled(Typography)(({ theme }) => ({
 }));
 
 export const ActionLink = styled('button')(({ theme }) => ({
-  padding: `${rem(4)} 0`,
+  padding: `${rem(12)} 0`,
+  margin: `${rem(-12)} 0`,
   border: 'none',
   background: 'none',
   fontFamily: 'inherit',
-  fontSize: rem(12),
+  fontSize: rem(14),
   fontWeight: 600,
   color: theme.palette.text.primary,
   cursor: 'pointer',
@@ -165,6 +166,7 @@ export const StatusButton = styled('button')<{ $active: boolean }>(({ theme, $ac
   alignItems: 'center',
   gap: rem(5),
   minHeight: rem(30),
+  '@media (pointer: coarse)': { minHeight: rem(44) },
   padding: `0 ${rem(8)}`,
   borderRadius: rem(8),
   border: 'none',

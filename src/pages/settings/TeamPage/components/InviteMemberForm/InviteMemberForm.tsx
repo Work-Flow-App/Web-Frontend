@@ -1,3 +1,4 @@
+import { shortDate } from '../../../../../utils/shortDate';
 import React, { useState, useEffect, useRef } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -70,7 +71,7 @@ export const InviteMemberForm: React.FC<InviteMemberFormProps> = ({ onSuccess, o
       });
       showSuccess(
         response.data.expiresAt
-          ? `Invitation sent to ${response.data.email}. Expires: ${new Date(response.data.expiresAt).toLocaleDateString()}`
+          ? `Invitation sent to ${response.data.email}. Expires: ${shortDate(response.data.expiresAt)}`
           : `Invitation sent to ${response.data.email}.`
       );
       onSuccess?.();

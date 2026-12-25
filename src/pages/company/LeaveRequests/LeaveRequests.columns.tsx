@@ -1,3 +1,4 @@
+import { shortDate } from '../../../utils/shortDate';
 import type { ITableColumn } from '../../../components/UI/Table/ITable';
 import { Badge } from '../../../components/UI/Badge';
 import type { BadgeVariant } from '../../../components/UI/Badge/Badge.types';
@@ -45,6 +46,7 @@ export const createLeaveRequestColumns = (): ITableColumn<LeaveRequestTableRow>[
     accessor: 'startDate',
     sortable: true,
     width: 'auto',
+    render: (row) => shortDate(row.startDate),
   },
   {
     id: 'endDate',
@@ -52,6 +54,7 @@ export const createLeaveRequestColumns = (): ITableColumn<LeaveRequestTableRow>[
     accessor: 'endDate',
     sortable: true,
     width: 'auto',
+    render: (row) => shortDate(row.endDate),
   },
   {
     id: 'reason',

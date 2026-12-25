@@ -38,7 +38,7 @@ export const PageList: React.FC = () => {
       netAmount: item.netAmount || 0,
       vatAmount: item.vatAmount || 0,
       totalAmount: item.totalAmount || 0,
-      createdAt: item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '',
+      createdAt: item.createdAt || '',
     }));
   }, [rawLineItems]);
 
@@ -140,11 +140,11 @@ export const PageList: React.FC = () => {
 
   return (
     <PageWrapper
-      title="Line Items"
+      title="Price list"
       description="Manage all reusable line items for estimates and invoices."
       actions={[
         {
-          label: 'Create Line Item',
+          label: 'Add item',
           onClick: handleCreateLineItem,
           variant: 'contained',
           color: 'primary',
@@ -157,7 +157,6 @@ export const PageList: React.FC = () => {
       <Table<LineItemTableRow>
         columns={columns}
         data={lineItems}
-        selectable
         showActions
         actions={tableActions}
         search={search}

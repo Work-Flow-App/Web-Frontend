@@ -14,6 +14,7 @@ import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { JobFilterPanel } from '../JobsList/JobFilterPanel';
 import { Field, InkButton, MainButton, Page, QuietButton, Title } from '../JobOverview/JobOverview.styles';
 import { copyJob } from './copyJob';
+import { ViewSwitch } from '../../../../components/UI/ViewSwitch';
 import { JobCards } from './JobCards';
 import { TABS, filterNames, type Row } from './jobRows';
 import { JobTable } from './JobTable';
@@ -234,26 +235,18 @@ const JobsPage: React.FC = () => {
               </span>
             )}
             {narrow && list.matching.length > 0 && (
-              <S.Look role="group" aria-label="Show as">
-                {(['cards', 'table'] as const).map((one) => (
-                  <S.LookButton
-                    key={one}
-                    $on={look === one}
-                    aria-pressed={look === one}
-                    onClick={() => {
-                      setLook(one);
-                      list.setPicked([]);
-                      try {
-                        localStorage.setItem(LOOK, one);
-                      } catch {
-                        // Private browsing: it's just not remembered
-                      }
-                    }}
-                  >
-                    {one === 'cards' ? 'Cards' : 'Table'}
-                  </S.LookButton>
-                ))}
-              </S.Look>
+              <ViewSwitch
+                view={look}
+                onChange={(one) => {
+                  setLook(one);
+                  list.setPicked([]);
+                  try {
+                    localStorage.setItem(LOOK, one);
+                  } catch {
+                    // Private browsing: it's just not remembered
+                  }
+                }}
+              />
             )}
           </S.Summary>
           {narrow && list.worth > 0 && (

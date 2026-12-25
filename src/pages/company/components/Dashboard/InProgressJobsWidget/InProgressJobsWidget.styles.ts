@@ -99,7 +99,7 @@ export const DateBlock = styled(Box)(({ theme }) => ({
 }));
 
 export const MonthText = styled(Typography)(() => ({
-  fontSize: rem(9),
+  fontSize: rem(11),
   fontWeight: 800,
   color: '#EF4444', // Red monthly marker
   textTransform: 'uppercase',

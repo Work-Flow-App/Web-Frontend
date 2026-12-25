@@ -39,7 +39,7 @@ export const PageList: React.FC = () => {
       mobile: worker.mobile || '',
       initials: worker.initials || '',
       photoUrl: worker.photoUrl,
-      addedOn: worker.createdAt ? new Date(worker.createdAt).toLocaleDateString() : '',
+      addedOn: worker.createdAt || '',
     }));
   }, [rawWorkers]);
 
@@ -230,7 +230,6 @@ export const PageList: React.FC = () => {
         columns={columns}
         customiseColumns={true}
         data={workers}
-        selectable
         showActions
         actions={tableActions}
         onRowClick={handleViewProfile}

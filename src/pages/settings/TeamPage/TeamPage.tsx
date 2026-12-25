@@ -51,7 +51,7 @@ export const TeamPage: React.FC = () => {
           email: m.email ?? '',
           username: m.username ?? '',
           companyRole: m.companyRole ?? '',
-          joinedAt: m.joinedAt ? new Date(m.joinedAt).toLocaleDateString() : '',
+          joinedAt: m.joinedAt || '',
         }))
       );
     } catch (error) {

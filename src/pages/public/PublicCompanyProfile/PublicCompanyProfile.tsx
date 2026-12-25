@@ -1,3 +1,4 @@
+import { shortDate } from '../../../utils/shortDate';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FileThumbnail } from '../../../components/UI/FileThumbnail';
 import type { SyntheticEvent } from 'react';
@@ -58,7 +59,7 @@ const formatAddress = (address?: PublicCompanyProfileResponse['address']): strin
   return parts.length ? parts.join(', ') : undefined;
 };
 
-const formatDate = (value?: string): string => (value ? new Date(value).toLocaleDateString() : '');
+const formatDate = (value?: string): string => (value ? shortDate(value) : '');
 
 export const PublicCompanyProfile: React.FC = () => {
   const { publicId = '' } = useParams<{ publicId: string }>();

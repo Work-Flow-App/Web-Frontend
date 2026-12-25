@@ -121,20 +121,6 @@ export const Summary = styled(Box)(({ theme }) => ({
   '& b': { color: theme.palette.text.primary, fontWeight: Bold._700 },
 }));
 /** Cards or table, on a phone */
-export const Look = styled(Box)(({ theme }) => ({ display: 'flex', padding: rem(3), borderRadius: rem(12), backgroundColor: alpha(theme.palette.text.primary, 0.08) }));
-export const LookButton = styled(ButtonBase, { shouldForwardProp: (p) => p !== '$on' })<{ $on: boolean }>(({ theme, $on }) => ({
-  minHeight: rem(40),
-  padding: `0 ${rem(13)}`,
-  borderRadius: rem(10),
-  backgroundColor: $on ? theme.palette.colors.white : 'transparent',
-  boxShadow: $on ? '0 1px 3px rgba(20,23,28,.18)' : 'none',
-  color: theme.palette.text.primary,
-  fontFamily: 'inherit',
-  fontSize: rem(15),
-  fontWeight: Bold._600,
-  ...focusRing(theme),
-}));
-
 // ── Table ──
 const FULL = `${rem(24)} ${rem(62)} minmax(0, 1.2fr) minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 1.35fr) ${rem(62)} ${rem(98)}`;
 const TIGHT = `${rem(24)} ${rem(54)} minmax(0, 1.05fr) minmax(0, 1.15fr) minmax(0, 1.2fr) ${rem(52)} ${rem(90)}`;

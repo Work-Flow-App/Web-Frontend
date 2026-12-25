@@ -153,7 +153,7 @@ export const Compliance: React.FC = () => {
 
   return (
     <PageWrapper
-      title="Compliance"
+      title="Certificates and checks"
       description="Company-wide certificate tracking and expiry monitoring."
       dropdownOptions={activeTab === 1 ? DAYS_OPTIONS : undefined}
       dropdownValue={activeTab === 1 ? days : undefined}

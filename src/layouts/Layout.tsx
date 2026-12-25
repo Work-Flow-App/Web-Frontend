@@ -266,9 +266,9 @@ const NotificationBell = () => {
         </Box>
       }
       trigger={
-        <S.ActionButton role="button" aria-label="Notifications">
+        <S.ActionButton aria-label="Notifications">
           <Badge badgeContent={unreadCount} color="error" max={99}>
-            <NotificationsOutlinedIcon fontSize="small" />
+            <NotificationsOutlinedIcon sx={{ fontSize: 22 }} />
           </Badge>
         </S.ActionButton>
       }
@@ -300,9 +300,9 @@ const NotificationBell = () => {
  * ```
  */
 export const Layout: React.FC = () => {
-  // On phones the sidebar is a slide-in drawer, so it starts closed there
+  // A slide-in drawer on phones and a wide strip on tablets, so it starts closed on both
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width:599.95px)').matches
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width:1023.95px)').matches
   );
   const navigate = useNavigate();
   const location = useLocation();

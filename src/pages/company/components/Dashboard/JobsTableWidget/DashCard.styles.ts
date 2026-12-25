@@ -21,7 +21,8 @@ export const Title = styled('h2')({ margin: 0, fontSize: rem(16), fontWeight: 80
 
 export const HeaderLink = styled('button')(({ theme }) => ({
   border: 0,
-  padding: 0,
+  padding: `${rem(10)} 0`,
+  margin: `${rem(-10)} 0`,
   background: 'none',
   cursor: 'pointer',
   font: 'inherit',

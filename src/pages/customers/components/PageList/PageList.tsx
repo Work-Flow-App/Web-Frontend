@@ -37,7 +37,7 @@ export const PageList: React.FC = () => {
         telephone: customer.telephone || '',
         mobile: customer.mobile || '',
         address: addressParts.join(', '),
-        addedOn: customer.createdAt ? new Date(customer.createdAt).toLocaleDateString() : '',
+        addedOn: customer.createdAt || '',
       };
     });
   }, [rawCustomers]);
@@ -162,7 +162,6 @@ export const PageList: React.FC = () => {
       <Table<CustomerTableRow>
         columns={columns}
         data={customers}
-        selectable
         showActions
         actions={tableActions}
         search={search}

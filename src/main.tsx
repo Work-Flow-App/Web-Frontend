@@ -23,7 +23,8 @@ createRoot(document.getElementById('root')!).render(
           <App />
         </ThemeContextProvider>
       </GoogleOAuthProvider>
-      <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
+      {/* Its button would cover the phone menu */}
+      {window.matchMedia('(min-width: 900px)').matches && <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />}
     </QueryClientProvider>
   </StrictMode>,
 )

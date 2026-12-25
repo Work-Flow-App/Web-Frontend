@@ -1,5 +1,5 @@
 import { styled, alpha } from '@mui/material/styles';
-import { Box, TableContainer, Table, TableHead, TableBody, TableRow, TableCell, Typography } from '@mui/material';
+import { Box, ButtonBase, TableContainer, Table, TableHead, TableBody, TableRow, TableCell } from '@mui/material';
 import { rem } from '../Typography/utility';
 import type { IStyledTableProps, IStyledTableCellProps, IStyledCheckboxProps, IStyledStatusPillProps } from './ITable';
 
@@ -24,9 +24,18 @@ export const TableWrapper = styled(Box)<IStyledTableProps>(({ width }) => ({
   width: width || '100%',
   maxWidth: '100%',
   margin: '0 auto',
+  containerType: 'inline-size',
+  containerName: 'table',
 }));
 
-export const StyledTableContainer = styled(TableContainer)(({ theme }) => ({
+/** The table goes by the room it gets, not by the screen: next to the open menu a laptop has less than a tablet */
+const tight = (pixels: number) => `@container table (max-width: ${pixels}px)`;
+interface ITight {
+  $cardsBelow: number;
+}
+const notCardsBelow = { shouldForwardProp: (prop: PropertyKey) => prop !== '$cardsBelow' };
+
+export const StyledTableContainer = styled(TableContainer, notCardsBelow)<ITight>(({ theme, $cardsBelow }) => ({
   background: theme.palette.mode === 'dark' ? theme.palette.background.paper : theme.palette.colors.white,
   borderRadius: 0,
   boxShadow: 'none',
@@ -34,7 +43,7 @@ export const StyledTableContainer = styled(TableContainer)(({ theme }) => ({
   overflow: 'auto',
   position: 'relative',
   maxHeight: 'calc(100vh - 17.5rem)',
-  [theme.breakpoints.down('md')]: {
+  [tight($cardsBelow)]: {
     display: 'none',
     '&.mobile-show-table': {
       display: 'block',
@@ -303,7 +312,7 @@ export const StatusPill = styled(Box)<IStyledStatusPillProps>(({ theme, status }
   };
 });
 
-export const ActionButton = styled(Box)(({ theme }) => ({
+export const ActionButton = styled(ButtonBase)(({ theme }) => ({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -323,6 +332,8 @@ export const ActionButton = styled(Box)(({ theme }) => ({
   '&:active': {
     background: theme.palette.colors.grey_200,
   },
+
+  '@media (pointer: coarse)': { width: rem(44), height: rem(44) },
 }));
 
 export const EmptyState = styled(Box)(({ theme }) => ({
@@ -351,6 +362,7 @@ export const AvatarCell = styled(Box)(() => ({
 }));
 
 export const Avatar = styled(Box)(({ theme }) => ({
+  flexShrink: 0,
   width: '2rem', // 32px
   height: '2rem', // 32px
   borderRadius: '50%',
@@ -372,6 +384,7 @@ export const MemberInfo = styled(Box)(() => ({
 }));
 
 export const MemberName = styled(Box)(({ theme }) => ({
+  '.card-title &': { fontSize: '1rem', fontWeight: 700 },
   fontSize: '0.875rem', // 14px
   fontWeight: 500,
   color: theme.palette.colors.grey_800,
@@ -379,7 +392,7 @@ export const MemberName = styled(Box)(({ theme }) => ({
 }));
 
 export const MemberEmail = styled(Box)(({ theme }) => ({
-  fontSize: '0.75rem', // 12px
+  fontSize: '0.8125rem', // 13px
   fontWeight: 400,
   color: theme.palette.colors.grey_500,
   fontFamily: 'Inter, sans-serif',
@@ -405,79 +418,23 @@ export const DateSub = styled(Box)(({ theme }) => ({
   fontFamily: 'Inter, sans-serif',
 }));
 
-export const MobileResponsiveCardsContainer = styled(Box)(({ theme }) => ({
+export const MobileResponsiveCardsContainer = styled(Box, notCardsBelow)<ITight>(({ $cardsBelow }) => ({
   display: 'none',
-  flexDirection: 'column',
   width: '100%',
-  gap: '1rem',
-  [theme.breakpoints.down('md')]: {
-    display: 'none',
-    '&.mobile-show-card': {
-      display: 'flex',
-    },
-    maxHeight: 'none',
-    overflowY: 'visible',
-    paddingRight: 0,
+  gap: rem(12),
+  gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${rem(290)}), 1fr))`,
+  // A loader or a message takes the whole width
+  '& > :only-child': { gridColumn: '1 / -1' },
+  [tight($cardsBelow)]: {
+    '&.mobile-show-card': { display: 'grid' },
   },
 }));
 
-export const ToggleViewWrapper = styled(Box)(({ theme }) => ({
+export const ToggleViewWrapper = styled(Box, notCardsBelow)<ITight>(({ $cardsBelow }) => ({
   display: 'none',
   width: '100%',
   justifyContent: 'flex-end',
-  alignItems: 'center',
-  marginBottom: '0',
-  [theme.breakpoints.down('md')]: {
+  [tight($cardsBelow)]: {
     display: 'flex',
   },
 }));
-
-export const ToggleSwitchTrack = styled(Box)(({ theme }) => {
-  const isDark = theme.palette.mode === 'dark';
-  return {
-    width: rem(84),
-    height: rem(32),
-    borderRadius: rem(16),
-    background: isDark ? theme.palette.colors.white : theme.palette.colors.black,
-    position: 'relative',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    padding: `0 ${rem(3)}`,
-    boxSizing: 'border-box',
-    userSelect: 'none',
-  };
-});
-
-export const ToggleSwitchText = styled(Typography, {
-  shouldForwardProp: (prop) => prop !== '$active',
-})<{ $active: boolean }>(({ theme, $active }) => {
-  const isDark = theme.palette.mode === 'dark';
-  return {
-    fontFamily: 'Inter, sans-serif',
-    fontSize: rem(12),
-    fontWeight: 700,
-    color: isDark ? theme.palette.colors.black : theme.palette.colors.white,
-    position: 'absolute',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    right: $active ? 'auto' : rem(10),
-    left: $active ? rem(10) : 'auto',
-    userSelect: 'none',
-    pointerEvents: 'none',
-  };
-});
-
-export const ToggleSwitchThumb = styled(Box, {
-  shouldForwardProp: (prop) => prop !== '$active',
-})<{ $active: boolean }>(({ theme, $active }) => {
-  const isDark = theme.palette.mode === 'dark';
-  return {
-    width: rem(26),
-    height: rem(26),
-    borderRadius: '50%',
-    background: isDark ? theme.palette.colors.black : theme.palette.colors.white,
-    transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-    transform: $active ? `translateX(${rem(52)})` : 'translateX(0)',
-  };
-});

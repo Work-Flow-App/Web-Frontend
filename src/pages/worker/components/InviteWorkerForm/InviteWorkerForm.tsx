@@ -1,3 +1,4 @@
+import { shortDate } from '../../../../utils/shortDate';
 import React, { useEffect } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -83,9 +84,7 @@ export const InviteWorkerForm: React.FC<InviteWorkerFormProps> = ({
       });
 
       showSuccess(
-        `Invitation sent successfully to ${response.email}. Expires: ${new Date(
-          response.expiresAt
-        ).toLocaleDateString()}`
+        `Invitation sent successfully to ${response.email}. Expires: ${shortDate(response.expiresAt)}`
       );
 
       if (onSuccess) {

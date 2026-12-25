@@ -16,7 +16,7 @@ describe('a row', () => {
   it('copes with nothing', () => expect(rowOf({ id: 1, address: null, customerName: null } as never, 'none', NOW)).toMatchObject({ place: '', customer: '', created: '', value: undefined }));
   it('says how late it is', () => expect(rowOf(job(), flow(DONE, LATE), NOW)).toMatchObject({ step: { total: 2, done: 1, name: 'Step 2', says: '2 days late', tone: 'late' }, needs: ['late'] }));
   it('says when nobody is going, and late wins', () => {
-    expect(rowOf(job(), flow({ assignedWorkerIds: [] }), NOW)).toMatchObject({ step: { says: 'Nobody is going' }, needs: ['nobody'], workerIds: [] });
+    expect(rowOf(job(), flow({ assignedWorkerIds: [] }), NOW)).toMatchObject({ step: { says: 'Nobody going' }, needs: ['nobody'], workerIds: [] });
     expect(rowOf(job(), flow({ ...LATE, assignedWorkerIds: null }), NOW)).toMatchObject({ step: { says: '2 days late' }, needs: ['late', 'nobody'] });
   });
   it('is ready to finish when every step is done', () => expect(rowOf(job(), flow(DONE, { status: 'SKIPPED' }), NOW)).toMatchObject({ step: { done: 2, says: 'Ready to finish' }, needs: ['done'] }));

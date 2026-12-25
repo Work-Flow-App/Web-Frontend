@@ -80,12 +80,14 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         <S.ClockDate>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</S.ClockDate>
       </S.ClockText>
     </S.Clock>
-    <Button variant="outlined" size="medium" startIcon={<TuneRoundedIcon />} onClick={onCustomizeClick}>
-      Customize
-    </Button>
-    <Button variant="contained" size="medium" startIcon={<AddRoundedIcon />} onClick={onNewJobClick}>
-      New job
-    </Button>
+    <S.Buttons>
+      <Button variant="outlined" size="medium" startIcon={<TuneRoundedIcon />} onClick={onCustomizeClick}>
+        Customize
+      </Button>
+      <Button variant="contained" size="medium" startIcon={<AddRoundedIcon />} onClick={onNewJobClick}>
+        New job
+      </Button>
+    </S.Buttons>
   </S.Header>
   );
 };

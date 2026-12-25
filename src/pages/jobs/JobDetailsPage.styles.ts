@@ -223,7 +223,7 @@ export const AttachmentFileName = styled(Box)(({ theme }) => ({
     textOverflow: 'ellipsis',
   },
   '& .date': {
-    fontSize: rem(10),
+    fontSize: rem(11),
     color: theme.palette.text.secondary,
   },
 }));
@@ -291,7 +291,7 @@ export const CommentActionsRow = styled(Box)(({ theme }) => ({
 }));
 
 export const CommentTimestamp = styled(Box)(({ theme }) => ({
-  fontSize: rem(10),
+  fontSize: rem(11),
   color: theme.palette.text.secondary,
   marginTop: theme.spacing(0.5),
 }));
@@ -674,7 +674,7 @@ export const ActivityTypeBadge = styled(Box)(() => ({
   display: 'inline-block',
   padding: `${rem(2)} ${rem(8)}`,
   borderRadius: rem(4),
-  fontSize: rem(10),
+  fontSize: rem(11),
   fontWeight: Bold._700,
   letterSpacing: '0.5px',
   marginBottom: rem(4),

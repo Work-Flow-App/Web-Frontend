@@ -31,6 +31,8 @@ export interface ITableColumn<T = ITableRow> {
   sortable?: boolean;
   /** Column width (e.g., '200px', '20%', 'auto') */
   width?: string;
+  /** Heads the card on small screens. Without one, the first column does */
+  title?: boolean;
   /** Text alignment for the column */
   align?: 'left' | 'center' | 'right';
 }
@@ -90,8 +92,10 @@ export interface ITable<T = ITableRow> {
   className?: string;
   /** Optional ID of a row to highlight (e.g. when returning to the page) */
   highlightedRowId?: string | number;
-  /** Show the view button on mobile responsive cards */
+  /** Show the view button on cards */
   view?: boolean;
+  /** Cards replace the table when it gets less room than this many pixels */
+  cardsBelow?: number;
 }
 
 export interface IStyledTableProps {

@@ -148,6 +148,7 @@ export const JobsTableWidget: React.FC<JobsTableWidgetProps> = ({ counts, onJobC
           rowsPerPage={ROWS}
           showPagination={false}
           view={false}
+          cardsBelow={640}
         />
       </S.TableArea>
     </DashCard>

@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { Input } from '../Forms/Input';
 import type { SearchProps, SearchSize } from './Search.types';
@@ -10,25 +10,6 @@ const INPUT_HEIGHTS: Record<SearchSize, string> = {
   medium: rem(44),
   large: rem(48),
 };
-
-const SearchIconSvg = ({ isFocused }: { isFocused: boolean }) => (
-  <S.SearchIcon
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    style={{ display: isFocused ? 'none' : 'block' }}
-  >
-    <path
-      d="M21 21L17.5001 17.5M20 11.5C20 16.1944 16.1944 20 11.5 20C6.80558 20 3 16.1944 3 11.5C3 6.80558 6.80558 3 11.5 3C16.1944 3 20 6.80558 20 11.5Z"
-      stroke="#D4D4D4"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </S.SearchIcon>
-);
 
 export const Search = memo(
   ({
@@ -42,8 +23,6 @@ export const Search = memo(
     className,
     styles,
   }: SearchProps) => {
-    const [isFocused, setIsFocused] = useState(false);
-
     const methods = useForm({
       defaultValues: {
         search: value || '',
@@ -60,14 +39,6 @@ export const Search = memo(
         const searchValue = methods.getValues('search');
         onSearch(searchValue);
       }
-    };
-
-    const handleFocus = () => {
-      setIsFocused(true);
-    };
-
-    const handleBlur = () => {
-      setIsFocused(false);
     };
 
     const inputStyles = {
@@ -87,11 +58,9 @@ export const Search = memo(
             disabled={disabled}
             hideErrorMessage
             fullWidth
-            startAdornment={<SearchIconSvg isFocused={isFocused} />}
+            startAdornment={<S.SearchIcon />}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
             styles={inputStyles}
           />
         </S.SearchContainer>

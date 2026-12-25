@@ -1,3 +1,4 @@
+import { shortDate } from '../../../../../utils/shortDate';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FileThumbnail } from '../../../../../components/UI/FileThumbnail';
 import { CircularProgress, Menu, MenuItem } from '@mui/material';
@@ -40,7 +41,6 @@ import {
 } from './DocumentsTab.styles';
 import { LoadFailed } from '../../../../../components/UI/LoadFailed';
 
-const formatDate = (value?: string): string => (value ? new Date(value).toLocaleDateString() : '—');
 
 export const DocumentsTab: React.FC = () => {
   const { showSuccess, showError } = useSnackbar();
@@ -193,14 +193,14 @@ export const DocumentsTab: React.FC = () => {
                   <TableCell>
                     {doc.validityStartDate || doc.validityEndDate ? (
                       <CellStack>
-                        <CellPrimaryText>{formatDate(doc.validityStartDate)}</CellPrimaryText>
-                        <CellSecondaryText>to {formatDate(doc.validityEndDate)}</CellSecondaryText>
+                        <CellPrimaryText>{shortDate(doc.validityStartDate)}</CellPrimaryText>
+                        <CellSecondaryText>to {shortDate(doc.validityEndDate)}</CellSecondaryText>
                       </CellStack>
                     ) : (
                       <CellSecondaryText>No expiry</CellSecondaryText>
                     )}
                   </TableCell>
-                  <TableCell>{formatDate(doc.createdAt)}</TableCell>
+                  <TableCell>{shortDate(doc.createdAt)}</TableCell>
                   <TableCell>
                     <KebabButton
                       type="button"

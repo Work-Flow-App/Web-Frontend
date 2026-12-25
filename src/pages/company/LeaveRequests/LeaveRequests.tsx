@@ -138,7 +138,7 @@ export const LeaveRequests: React.FC = () => {
 
   return (
     <PageWrapper
-      title="Leave Requests"
+      title="Time off"
       description="Review, approve, and track worker leave requests."
       dropdownOptions={activeTab === 0 ? STATUS_FILTER_OPTIONS : undefined}
       dropdownValue={activeTab === 0 ? status : undefined}

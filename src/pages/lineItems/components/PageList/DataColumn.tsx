@@ -17,13 +17,14 @@ export interface LineItemTableRow {
 export const getColumns = (fmt: (val?: number | null) => string): ITableColumn<LineItemTableRow>[] => [
   {
     id: 'productCode',
-    label: 'Product Code',
+    label: 'Code',
     accessor: 'productCode',
     sortable: true,
     width: 'auto',
   },
   {
     id: 'productDescription',
+    title: true,
     label: 'Description',
     accessor: 'productDescription',
     sortable: true,

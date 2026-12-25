@@ -191,7 +191,7 @@ export const StatusBadge = styled(Box, {
   }
 
   return {
-    fontSize: rem(10),
+    fontSize: rem(11),
     fontWeight: 700,
     textTransform: 'uppercase',
     padding: `${rem(2)} ${rem(8)}`,

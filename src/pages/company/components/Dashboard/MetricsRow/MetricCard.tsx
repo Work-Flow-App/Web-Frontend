@@ -52,7 +52,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({ label, value, descriptio
         >
           {value}
         </Typography>
-        <Typography sx={{ color: 'text.secondary', fontSize: 13, fontWeight: 500 }}>{description}</Typography>
+        <Typography sx={{ color: 'text.secondary', fontSize: 13, fontWeight: 500, display: { xs: 'none', sm: 'block' } }}>{description}</Typography>
       </>
     )}
   </ButtonBase>

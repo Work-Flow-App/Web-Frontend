@@ -11,6 +11,8 @@ export const Header = styled('header')({
   marginBottom: rem(24),
 });
 
+export const Buttons = styled('div')(({ theme }) => ({ display: 'flex', gap: rem(12), [theme.breakpoints.down('sm')]: { width: '100%', '& > *': { flex: 1 } } }));
+
 /** Logo and name together; opens the company page */
 export const Identity = styled(ButtonBase)({
   display: 'flex',
@@ -72,7 +74,7 @@ export const Clock = styled(ButtonBase)(({ theme }) => ({
   color: theme.palette.text.primary,
   '&:hover': { backgroundColor: theme.palette.action.hover },
   '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}` },
-  [theme.breakpoints.up('md')]: { display: 'inline-flex' },
+  '@media (min-width: 1160px)': { display: 'inline-flex' },
 }));
 
 export const ClockText = styled('span')({ display: 'flex', flexDirection: 'column' });

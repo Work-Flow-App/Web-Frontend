@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import type { SidebarProps, SidebarItem } from './Sidebar.types';
 import {
   BottomTabContainer,
@@ -10,7 +9,6 @@ import {
   TabButtonLink,
   TabIconWrapper,
   TabLabel,
-  ArrowButtonOuter,
   Backdrop,
   PopupCard,
   PopupTriangle,
@@ -20,6 +18,8 @@ import {
   PopupItemIcon,
   PopupItemLabel,
 } from './BottomTab.styles';
+
+const MAIN = ['dashboard', 'jobs', 'workers', 'line-items'];
 
 export const BottomTab: React.FC<SidebarProps> = ({
   items,
@@ -54,22 +54,16 @@ export const BottomTab: React.FC<SidebarProps> = ({
     return false;
   };
 
-  const isCompanyView = items.length > 4;
-
-  // Extract core company items if in company view
-  const dashboardItem = items.find((i) => i.id === 'dashboard');
-  const workersItem = items.find((i) => i.id === 'workers');
-  const jobsItem = items.find((i) => i.id === 'jobs');
-  const lineItemsItem = items.find((i) => i.id === 'line-items');
-
-  // Remaining items to show under the arrow button
-  const arrowItemIds = ['clients', 'assets', 'maps', 'customers'];
-  // Parents with children (e.g. Team) have no href of their
-  // own, so list their children in the popup instead.
-  const arrowItems = items
-    .filter((item) => arrowItemIds.includes(item.id))
+  // The four pages used most stay in view, everything else is under More
+  const inBar = MAIN.map((id) => items.find((item) => item.id === id)).filter((item): item is SidebarItem => Boolean(item));
+  const barItems = inBar.length > 0 ? inBar : items.slice(0, items.length > 5 ? 4 : 5);
+  // Parents with children (e.g. Team) have no href of their own, so list their children instead
+  const moreItems = items
+    .filter((item) => !barItems.includes(item))
     .flatMap((item) => (item.children?.length ? item.children : [item]));
-  const isAnyArrowItemActive = arrowItems.some((item) => isItemOrChildActive(item));
+  const isAnyMoreItemActive = moreItems.some((item) => isItemOrChildActive(item));
+  const workersItem = barItems.find((item) => item.id === 'workers');
+  const jobsItem = barItems.find((item) => item.id === 'jobs');
 
   // Helper to render popup sub-items
   const renderPopupItem = (item: SidebarItem) => {
@@ -85,17 +79,6 @@ export const BottomTab: React.FC<SidebarProps> = ({
       }
     };
 
-    const isLeaveRequests = item.label === 'Leave Requests';
-    const labelContent = isLeaveRequests ? (
-      <>
-        Leave
-        <br />
-        Requests
-      </>
-    ) : (
-      item.label
-    );
-
     if (item.href) {
       return (
         <PopupItemLink
@@ -105,9 +88,7 @@ export const BottomTab: React.FC<SidebarProps> = ({
           className={itemClassName}
         >
           {item.icon && <PopupItemIcon>{item.icon}</PopupItemIcon>}
-          <PopupItemLabel sx={isLeaveRequests ? { whiteSpace: 'normal' } : undefined}>
-            {labelContent}
-          </PopupItemLabel>
+          <PopupItemLabel>{item.label}</PopupItemLabel>
         </PopupItemLink>
       );
     }
@@ -119,9 +100,7 @@ export const BottomTab: React.FC<SidebarProps> = ({
         className={itemClassName}
       >
         {item.icon && <PopupItemIcon>{item.icon}</PopupItemIcon>}
-        <PopupItemLabel sx={isLeaveRequests ? { whiteSpace: 'normal' } : undefined}>
-          {labelContent}
-        </PopupItemLabel>
+        <PopupItemLabel>{item.label}</PopupItemLabel>
       </PopupItemButton>
     );
   };
@@ -155,7 +134,7 @@ export const BottomTab: React.FC<SidebarProps> = ({
         <TabButton key={item.id} className={itemClassName}>
           <TabButtonLink to={item.href} onClick={handleTabClick}>
             {item.icon && <TabIconWrapper>{item.icon}</TabIconWrapper>}
-            <TabLabel>{item.label}</TabLabel>
+            <TabLabel>{item.label.replace(/^(My|Task) /, '')}</TabLabel>
           </TabButtonLink>
         </TabButton>
       );
@@ -164,7 +143,7 @@ export const BottomTab: React.FC<SidebarProps> = ({
     return (
       <TabButton key={item.id} onClick={handleTabClick} className={itemClassName}>
         {item.icon && <TabIconWrapper>{item.icon}</TabIconWrapper>}
-        <TabLabel>{item.label}</TabLabel>
+        <TabLabel>{item.label.replace(/^(My|Task) /, '')}</TabLabel>
       </TabButton>
     );
   };
@@ -194,39 +173,28 @@ export const BottomTab: React.FC<SidebarProps> = ({
       <PopupCard isOpen={activePopup === 'arrow'} positionType="arrow">
         <PopupTriangle positionType="arrow" />
         <PopupGrid>
-          {arrowItems.map((item) => renderPopupItem(item))}
+          {moreItems.map((item) => renderPopupItem(item))}
         </PopupGrid>
       </PopupCard>
 
       {/* Main Bottom Tab Bar */}
       <BottomTabContainer>
         <BottomTabButtonsWrapper role="navigation" aria-label="Mobile navigation bar">
-          {isCompanyView ? (
-            <>
-              {dashboardItem && renderTabItem(dashboardItem)}
-              {workersItem && renderTabItem(workersItem)}
-              {jobsItem && renderTabItem(jobsItem)}
-              {lineItemsItem && renderTabItem(lineItemsItem)}
+          {barItems.map((item) => renderTabItem(item))}
 
-              {/* Toggleable Arrow Button */}
-              <ArrowButtonOuter
-                onClick={() => setActivePopup((prev) => (prev === 'arrow' ? null : 'arrow'))}
-                className={isAnyArrowItemActive || activePopup === 'arrow' ? 'active' : ''}
-                role="button"
-                aria-haspopup="true"
-                aria-expanded={activePopup === 'arrow'}
-                aria-label="More navigation items"
-              >
-                {activePopup === 'arrow' ? (
-                  <KeyboardArrowDownIcon />
-                ) : (
-                  <KeyboardArrowUpIcon />
-                )}
-              </ArrowButtonOuter>
-            </>
-          ) : (
-            // For views with 4 or fewer items (e.g. Worker View)
-            items.slice(0, 4).map((item) => renderTabItem(item))
+          {moreItems.length > 0 && (
+            <TabButton
+              onClick={() => setActivePopup((prev) => (prev === 'arrow' ? null : 'arrow'))}
+              className={isAnyMoreItemActive || activePopup === 'arrow' ? 'active' : ''}
+              role="button"
+              aria-haspopup="true"
+              aria-expanded={activePopup === 'arrow'}
+            >
+              <TabIconWrapper>
+                <MoreHorizIcon />
+              </TabIconWrapper>
+              <TabLabel>More</TabLabel>
+            </TabButton>
           )}
         </BottomTabButtonsWrapper>
       </BottomTabContainer>
