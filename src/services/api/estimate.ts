@@ -47,6 +47,11 @@ export const estimateService = {
     return getEstimatesApi().estimateGetByJob(jobId);
   },
 
+  /** Printed on every invoice made from this estimate afterwards */
+  updateNote(estimateId: number, notes: string) {
+    return getEstimatesApi().estimateUpdate(estimateId, { notes });
+  },
+
   createAndLinkLineItem(estimateId: number, data: LineItemCreateRequest) {
     return getEstimatesApi().estimateCreateAndLink(estimateId, data);
   },

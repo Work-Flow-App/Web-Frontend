@@ -234,7 +234,7 @@ export const JobDetailsView: React.FC = () => {
       ) : activeTab === 'work-logs' ? (
         <JobHours job={job} />
       ) : activeTab === 'estimate' ? (
-        <JobEstimate job={job} />
+        <JobEstimate job={job} customer={customer} client={client} />
       ) : activeTab === 'activity-log' ? (
         <JobLog job={job} />
       ) : activeTab === 'forms' ? (

@@ -586,6 +586,8 @@ export const Field = styled('input')(({ theme }) => ({
   color: theme.palette.text.primary,
   boxShadow: `0 0 0 1px ${alpha(theme.palette.text.primary, 0.22)}`,
   fontFamily: 'inherit',
+  // Otherwise the calendar icon in a date box is black on dark
+  colorScheme: theme.palette.mode,
   // Smaller than 16px makes an iPhone zoom in when the box is tapped
   fontSize: rem(16),
   fontWeight: Bold._500,

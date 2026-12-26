@@ -4,7 +4,7 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
-import type { EstimateDocumentResponse, EstimateLineItemResponse, InvoiceResponse, JobResponse } from '../../../../services/api';
+import type { ClientResponse, CustomerResponse, EstimateDocumentResponse, EstimateLineItemResponse, InvoiceResponse, JobResponse } from '../../../../services/api';
 import { LineItemStatusUpdateRequestStatusEnum as Status, estimateService } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
@@ -14,6 +14,7 @@ import { Loader } from '../../../../components/UI/Loader/Loader';
 import { Ask, Card, Chevron, Empty, MainButton, QuietButton, Row } from '../JobOverview/JobOverview.styles';
 import { plural } from '../JobOverview/jobRules';
 import { useMoney } from '../JobOverview/useMoney';
+import { InvoiceMaker } from './InvoiceMaker';
 import { ItemPanel } from './ItemPanel';
 import { PdfPanel } from './PdfPanel';
 import { GROUPS, dateText, stateOf, totalsOf, type ItemState } from './estimate';
@@ -22,8 +23,14 @@ import * as S from './JobEstimate.styles';
 type Panel = { kind: 'add' } | { kind: 'change'; item: EstimateLineItemResponse } | { kind: 'invoice' } | { kind: 'estimate' };
 type Paper = { key: string; invoice: boolean; number?: string; sum?: number; made?: string; until?: string; open: () => Promise<string | undefined> };
 
+interface JobEstimateProps {
+  job: JobResponse;
+  customer: CustomerResponse | null;
+  client: ClientResponse | null;
+}
+
 /** What the job costs, what the customer agreed to, and what has been billed. */
-export const JobEstimate: React.FC<{ job: JobResponse }> = ({ job }) => {
+export const JobEstimate: React.FC<JobEstimateProps> = ({ job, customer, client }) => {
   const money = useMoney();
   const queryClient = useQueryClient();
   const { showSuccess, showError } = useSnackbar();
@@ -370,11 +377,12 @@ export const JobEstimate: React.FC<{ job: JobResponse }> = ({ job }) => {
           }}
         />
       )}
-      {(panel?.kind === 'invoice' || panel?.kind === 'estimate') && (
+      {panel?.kind === 'invoice' && (
+        <InvoiceMaker estimate={estimate} job={job} customer={customer} client={client} onClose={() => setPanel(null)} onMade={() => void refresh()} />
+      )}
+      {panel?.kind === 'estimate' && (
         <PdfPanel
-          kind={panel.kind}
           estimate={estimate}
-          job={job}
           onClose={() => setPanel(null)}
           onMade={() => {
             setPanel(null);

@@ -24,7 +24,7 @@ interface JobMoneyProps {
 /** What the job is worth, and the way into everything else about it. */
 export const JobMoney: React.FC<JobMoneyProps> = ({ job, customer, client, alone, onOpenEstimate, onOpenNotes, onOpenDetails, onAdd }) => {
   const money = useMoney();
-  const { createInvoice, opening, panel } = useCreateInvoice(job);
+  const { createInvoice, opening, panel } = useCreateInvoice(job, customer, client);
   const estimate = useQuery({ ...queries.estimateByJob(job.id ?? 0), enabled: Boolean(job.id) }).data;
   const value = estimate?.totalNet ?? job.estimateTotalNet;
   // Added up here because the API's approvedValue includes VAT, and the job value doesn't

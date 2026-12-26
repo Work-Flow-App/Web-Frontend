@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { EstimateResponse, JobResponse } from '../../../../services/api';
+import type { ClientResponse, CustomerResponse, EstimateResponse, JobResponse } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { isApproved } from '../JobDetailsTabs/tabs/invoiceRules';
-import { PdfPanel } from '../JobEstimate/PdfPanel';
+import { InvoiceMaker } from '../JobEstimate/InvoiceMaker';
 
-/** Opens the invoice panel with every approved item on the job. Render `panel` once. */
-export function useCreateInvoice(job: JobResponse) {
+/** Opens the invoice window with every approved item on the job. Render `panel` once. */
+export function useCreateInvoice(job: JobResponse, customer: CustomerResponse | null, client: ClientResponse | null) {
   const queryClient = useQueryClient();
   const { showError } = useSnackbar();
   const [opening, setOpening] = useState(false);
@@ -32,15 +32,13 @@ export function useCreateInvoice(job: JobResponse) {
   };
 
   const panel = estimate && (
-    <PdfPanel
-      kind="invoice"
+    <InvoiceMaker
       estimate={estimate}
       job={job}
+      customer={customer}
+      client={client}
       onClose={() => setEstimate(null)}
-      onMade={() => {
-        setEstimate(null);
-        void queryClient.invalidateQueries({ queryKey: ['estimates'] });
-      }}
+      onMade={() => void queryClient.invalidateQueries({ queryKey: ['estimates'] })}
     />
   );
 
