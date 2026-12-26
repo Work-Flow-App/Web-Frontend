@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CircularProgress } from '@mui/material';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
@@ -51,7 +52,7 @@ export const PostsTab: React.FC<PostsTabProps> = ({ companyId, companyName }) =>
   });
 
   const fetchGroups = useCallback(() => companyService.getPostGroups(), []);
-  const { data: groupsData, refetch: refetchGroups } = useFetch<CompanyPostGroupResponse[]>(fetchGroups, [], {
+  const { data: groupsData, loading: loadingGroups, refetch: refetchGroups } = useFetch<CompanyPostGroupResponse[]>(fetchGroups, [], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load post groups.')),
   });
 
@@ -105,6 +106,15 @@ export const PostsTab: React.FC<PostsTabProps> = ({ companyId, companyName }) =>
     },
     [setGlobalModalOuterProps, resetGlobalModalOuterProps, refetch, companyName, groups, selectedGroupId]
   );
+
+  // "Write" on the dashboard leads here with the window open. It waits for the groups, which the window offers.
+  const [params, setParams] = useSearchParams();
+  const write = params.get('write') === '1';
+  useEffect(() => {
+    if (!write || loadingGroups || !canEdit) return;
+    setParams({ tab: 'posts' }, { replace: true });
+    openPostForm();
+  }, [write, loadingGroups, canEdit, setParams, openPostForm]);
 
   const handleDelete = useCallback(
     (post: CompanyPostResponse) => {

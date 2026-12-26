@@ -4,27 +4,20 @@ import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { queries } from '../../../../services/queries';
 import type { CardId } from '../../dashboardPreferences';
-import { CompanyAnnouncementsWidget } from '../Dashboard';
 import { Bars, ShareBars } from './charts';
 import { addedByDay, averageByMonth, bestAreas, bestCustomers, bestWork, count, invoicedByMonth, nextDays } from './homeRules';
 import { FlowBoard } from './Flow';
 import { Invoiced, MoneyYear, Quotes } from './MoneyParts';
 import { BusyDays, FromNewest } from './boxes';
+import { News } from './News';
 import { LoadFailed, Loading } from './homeParts';
 import type { HomeData } from './useHome';
 import { useMoney } from './useMoney';
 import * as S from './Home.styles';
 
-const NEWS = 2;
 const RED = '#D13A2C';
 const AMBER = '#F0A52B';
 const GREEN = '#5C9110';
-
-const News: React.FC = () => {
-  const navigate = useNavigate();
-  const posts = useQuery(queries.companyPosts(NEWS));
-  return <S.Frameless><CompanyAnnouncementsWidget posts={(posts.data ?? []).slice(0, NEWS)} loading={posts.isLoading} onViewAllAnnouncements={() => navigate('/company/profile?tab=posts')} /></S.Frameless>;
-};
 
 const Month: React.FC<{ home: HomeData; now: Date }> = ({ home, now }) => {
   const say = useMoney();
