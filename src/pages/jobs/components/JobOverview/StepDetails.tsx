@@ -11,6 +11,8 @@ import { toWorkerIdSet } from '../JobWorkflowStages/stepPayload';
 import { WorkerPicker } from './WorkerPicker';
 import {
   formatAllowed,
+  joinTime,
+  splitTime,
   formatWorked,
   isDone,
   isFinished,
@@ -69,10 +71,6 @@ export const StepMainActions: React.FC<Pick<StepDetailsProps, 'step' | 'jobSteps
   );
 };
 
-const toMinutes = (days: string, hours: string) => (Number(days) || 0) * 1440 + (Number(hours) || 0) * 60;
-const daysOf = (minutes?: number) => (minutes ? String(Math.floor(minutes / 1440) || '') : '');
-const hoursOf = (minutes?: number) => (minutes ? String(Math.floor((minutes % 1440) / 60) || '') : '');
-
 /** Everything about one step. Each part opens in place. */
 export const StepDetails: React.FC<StepDetailsProps> = ({ step, jobSteps, part, onPart, phone, onOpenHours }) => {
   const stepId = step.id!;
@@ -85,12 +83,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({ step, jobSteps, part, 
   const [showMore, setShowMore] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const [text, setText] = useState(step.description ?? '');
-  const [plan, setPlan] = useState({
-    days: daysOf(step.expectedDurationMinutes),
-    hours: hoursOf(step.expectedDurationMinutes),
-    maxDays: daysOf(step.maximumDurationMinutes),
-    maxHours: hoursOf(step.maximumDurationMinutes),
-  });
+  const [plan, setPlan] = useState({ planned: splitTime(step.expectedDurationMinutes), deadline: splitTime(step.maximumDurationMinutes) });
 
   // The photos' write-up is saved as a comment, so each section reloads when the other changes
   const [photosKey, setPhotosKey] = useState(0);
@@ -144,8 +137,8 @@ export const StepDetails: React.FC<StepDetailsProps> = ({ step, jobSteps, part, 
     );
   };
 
-  const planned = toMinutes(plan.days, plan.hours);
-  const deadline = toMinutes(plan.maxDays, plan.maxHours);
+  const planned = joinTime(plan.planned);
+  const deadline = joinTime(plan.deadline);
   // A saved time can be changed but not cleared: the API has no "no limit", and 0 would count as late at once
   const planProblem =
     (step.expectedDurationMinutes && !planned) || (step.maximumDurationMinutes && !deadline)
@@ -153,16 +146,23 @@ export const StepDetails: React.FC<StepDetailsProps> = ({ step, jobSteps, part, 
       : planned > 0 && deadline > 0 && deadline < planned
         ? 'The deadline is shorter than the planned time.'
         : '';
-  const planInput = (key: keyof typeof plan, label: string) => (
-    <S.Field
-      type="number"
-      min={0}
-      inputMode="numeric"
-      aria-label={label}
-      value={plan[key]}
-      placeholder="0"
-      onChange={(e) => setPlan({ ...plan, [key]: e.target.value.replace(/[^0-9]/g, '') })}
-    />
+  const timeInputs = (which: keyof typeof plan, name: string) => (
+    <S.TimeInputs>
+      {(['days', 'hours', 'minutes'] as const).map((part) => (
+        <label key={part}>
+          <S.Field
+            type="number"
+            min={0}
+            inputMode="numeric"
+            aria-label={`${name} ${part}`}
+            value={plan[which][part]}
+            placeholder="0"
+            onChange={(e) => setPlan({ ...plan, [which]: { ...plan[which], [part]: e.target.value.replace(/[^0-9]/g, '') } })}
+          />
+          {part}
+        </label>
+      ))}
+    </S.TimeInputs>
   );
 
   const rarer = (
@@ -190,15 +190,11 @@ export const StepDetails: React.FC<StepDetailsProps> = ({ step, jobSteps, part, 
           <S.TimeGrid>
             <S.Label as="div">
               Planned time
-              <S.TimeInputs>
-                {planInput('days', 'Planned days')} days {planInput('hours', 'Planned hours')} hours
-              </S.TimeInputs>
+              {timeInputs('planned', 'Planned')}
             </S.Label>
             <S.Label as="div">
               Deadline
-              <S.TimeInputs>
-                {planInput('maxDays', 'Deadline days')} days {planInput('maxHours', 'Deadline hours')} hours
-              </S.TimeInputs>
+              {timeInputs('deadline', 'Deadline')}
             </S.Label>
           </S.TimeGrid>
           {planProblem && <S.Muted role="alert">{planProblem}</S.Muted>}

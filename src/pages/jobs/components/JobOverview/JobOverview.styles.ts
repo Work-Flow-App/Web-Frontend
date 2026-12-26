@@ -617,7 +617,7 @@ export const TimeInputs = styled(Box)(({ theme }) => ({
   gap: rem(8),
   color: muted(theme),
   fontWeight: Bold._500,
-  '& input': { width: rem(76) },
+  '& label': { flex: 1, minWidth: 0, maxWidth: rem(110), display: 'grid', gap: rem(4), fontSize: rem(14.5) },
 }));
 
 // ── Choosing workers ─────────────────────────────────────────────────────────

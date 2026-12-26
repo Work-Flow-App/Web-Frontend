@@ -72,6 +72,18 @@ export const formatAllowed = (minutes?: number): string => {
   return [plural(Math.floor(total / 24), 'day'), hours ? plural(hours, 'hour') : ''].filter(Boolean).join(' ');
 };
 
+/** The boxes to type a time in. Empty means none of that part. */
+export interface TimeParts {
+  days: string;
+  hours: string;
+  minutes: string;
+}
+export const splitTime = (minutes = 0): TimeParts => {
+  const part = (amount: number) => (amount ? String(Math.floor(amount)) : '');
+  return { days: part(Math.floor(minutes / 1440)), hours: part(Math.floor((minutes % 1440) / 60)), minutes: part(minutes % 60) };
+};
+export const joinTime = ({ days, hours, minutes }: TimeParts): number => (Number(days) || 0) * 1440 + (Number(hours) || 0) * 60 + (Number(minutes) || 0);
+
 const deadlineOf = (step: JobWorkflowStepResponse): number | null => {
   if (!step.startedAt || !step.maximumDurationMinutes) return null;
   const started = new Date(step.startedAt).getTime();

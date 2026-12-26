@@ -5,6 +5,8 @@ import {
   canMoveStep,
   currentStepIndex,
   formatAllowed,
+  joinTime,
+  splitTime,
   formatWorked,
   joinNames,
   moveStep,
@@ -177,4 +179,12 @@ describe('choosing a workflow', () => {
 
 describe('how long a step may take', () => {
   it('does not round half an hour up to an hour', () => expect([undefined, 10, 30, 60, 90, 1440, 1500, 2879].map(formatAllowed)).toEqual(['', '10 minutes', '30 minutes', '1 hour', '1 hour 30 minutes', '1 day', '1 day 1 hour', '2 days']));
+});
+
+describe('typing a time', () => {
+  it('gives back exactly what was saved', () => {
+    for (const minutes of [0, 10, 30, 60, 90, 1440, 1500, 4335]) expect(joinTime(splitTime(minutes))).toBe(minutes);
+    expect(splitTime(90)).toEqual({ days: '', hours: '1', minutes: '30' });
+    expect(splitTime(undefined)).toEqual({ days: '', hours: '', minutes: '' });
+  });
 });
