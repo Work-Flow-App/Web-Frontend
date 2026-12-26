@@ -38,12 +38,17 @@ export const InvoicePaper: React.FC<InvoicePaperProps> = ({ bill, now, money, ca
 
   const openPdf = async () => {
     setOpening(true);
+    // Opened at the press itself: Safari blocks a tab that opens later
+    const tab = window.open('', '_blank');
+    if (tab) tab.opener = null;
     try {
       // Its link stops working after a while, so a fresh one is asked for
       const url = (await estimateService.getInvoice(id)).data?.presignedUrl;
       if (!url) throw new Error('no link');
-      window.open(url, '_blank', 'noopener,noreferrer');
+      if (tab) tab.location.replace(url);
+      else showError('Your browser blocked the PDF. Allow pop-ups for this site and try again.');
     } catch {
+      tab?.close();
       showError("Couldn't open the PDF. Try again.");
     } finally {
       setOpening(false);
