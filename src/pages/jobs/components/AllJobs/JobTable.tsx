@@ -108,7 +108,7 @@ export const JobTable: React.FC<JobTableProps> = ({ list, money, canPick, marked
                   <Ring step={row.step} />
                   <S.Cell $tone={row.step.tone}>
                     <b title={row.step.name}>{row.step.loading ? '\u00a0' : row.step.name}</b>
-                    <small>{row.step.says || '\u00a0'}</small>
+                    {(row.step.says || row.step.loading) && <small>{row.step.says || '\u00a0'}</small>}
                   </S.Cell>
                 </S.StepCell>
                 <span role="cell">

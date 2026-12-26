@@ -34,7 +34,7 @@ export const JobCards: React.FC<{ list: AllJobsState; money: (value?: number) =>
           <Ring step={row.step} size={42} />
           <S.Cell $tone={row.step.tone}>
             <b>{row.step.loading ? '\u00a0' : row.step.name}</b>
-            <small>{row.step.says || '\u00a0'}</small>
+            {(row.step.says || row.step.loading) && <small>{row.step.says || '\u00a0'}</small>}
           </S.Cell>
           <Who ids={row.workerIds} workers={list.workers} />
         </S.CardStep>
