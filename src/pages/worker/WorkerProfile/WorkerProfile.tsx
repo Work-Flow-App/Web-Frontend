@@ -10,6 +10,7 @@ import { Button } from '../../../components/UI/Button';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import {
   CertificateForm,
+  useViewCertificate,
   createCertificateColumns,
   mapCertificateToRow,
   type CertificateTableRow,
@@ -28,6 +29,7 @@ import { LoadFailed } from '../../../components/UI/LoadFailed';
 export const WorkerProfile: React.FC = () => {
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
+  const { viewCertificate, viewer } = useViewCertificate();
   const [activeTab, setActiveTab] = useState(0);
 
   const {
@@ -151,10 +153,11 @@ export const WorkerProfile: React.FC = () => {
 
   const certificateActions: ITableAction<CertificateTableRow>[] = useMemo(
     () => [
+      { id: 'view', label: 'View', onClick: viewCertificate },
       { id: 'edit', label: 'Edit', onClick: handleEditCertificate },
       { id: 'delete', label: 'Delete', onClick: handleDeleteCertificate, color: 'error' as const },
     ],
-    [handleEditCertificate, handleDeleteCertificate]
+    [viewCertificate, handleEditCertificate, handleDeleteCertificate]
   );
 
   // Leave request handlers
@@ -331,6 +334,7 @@ export const WorkerProfile: React.FC = () => {
           emptyMessage="No certificates uploaded yet."
           rowsPerPage={10}
           showPagination
+          onRowClick={viewCertificate}
         />
       )}
 
@@ -349,6 +353,7 @@ export const WorkerProfile: React.FC = () => {
       )}
 
       {activeTab === 2 && <NotificationSettings />}
+      {viewer}
     </S.PageContent>
   );
 };

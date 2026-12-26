@@ -9,7 +9,7 @@ import type { ITableAction } from '../../../components/UI/Table/ITable';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import { certificateService } from '../../../services/api';
 import type { ExpiringCertificateResponse } from '../../../services/api';
-import { CertificateForm } from '../../worker/components/CertificateForm';
+import { CertificateForm, useViewCertificate } from '../../worker/components/CertificateForm';
 import { useCompanyRole } from '../../../contexts/CompanyRoleContext';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
@@ -34,6 +34,7 @@ export const Compliance: React.FC = () => {
   const { canManageWorkers } = useCompanyRole();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showError, showSuccess } = useSnackbar();
+  const { viewCertificate, viewer } = useViewCertificate();
   const [activeTab, setActiveTab] = useState(0);
 
   // All Certificates tab (server-paginated)
@@ -166,8 +167,11 @@ export const Compliance: React.FC = () => {
   );
 
   const actions: ITableAction<CompanyCertificateTableRow>[] = useMemo(
-    () => (canManageWorkers ? [{ id: 'delete', label: 'Delete', onClick: handleDelete, color: 'error' as const }] : []),
-    [canManageWorkers, handleDelete]
+    () => [
+      { id: 'view', label: 'View', onClick: viewCertificate },
+      ...(canManageWorkers ? [{ id: 'delete', label: 'Delete', onClick: handleDelete, color: 'error' as const }] : []),
+    ],
+    [canManageWorkers, viewCertificate, handleDelete]
   );
 
   const columns = useMemo(() => createCompanyCertificateColumns(), []);
@@ -194,12 +198,12 @@ export const Compliance: React.FC = () => {
           <Table<CompanyCertificateTableRow>
             columns={columns}
             data={rows}
-            showActions={canManageWorkers}
+            showActions
             actions={actions}
             loading={loadingAll}
             failed={allFailed && { what: 'the certificates', onRetry: fetchAllCertificates }}
             emptyMessage={canManageWorkers ? 'No certificates yet. Press "Upload certificate" to add the first one.' : 'No certificates yet.'}
-            view={false}
+            onRowClick={viewCertificate}
           />
           {totalPages > 1 && (
             <S.PaginationWrapper>
@@ -213,14 +217,15 @@ export const Compliance: React.FC = () => {
         <Table<CompanyCertificateTableRow>
           columns={columns}
           data={expiringRows}
-          showActions={canManageWorkers}
+          showActions
           actions={actions}
           loading={loadingExpiring}
           failed={expiringFailed && { what: 'the certificates', onRetry: fetchExpiring }}
           emptyMessage={`No certificates expiring in the next ${days} days.`}
-          view={false}
+          onRowClick={viewCertificate}
         />
       )}
+      {viewer}
     </PageWrapper>
   );
 };

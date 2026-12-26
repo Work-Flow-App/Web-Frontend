@@ -13,6 +13,7 @@ import { Loader } from '../../../components/UI';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import {
   CertificateForm,
+  useViewCertificate,
   createCertificateColumns,
   mapCertificateToRow,
   type CertificateTableRow,
@@ -33,6 +34,8 @@ export const WorkerDetail: React.FC = () => {
   const { canManageWorkers } = useCompanyRole();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
+
+  const { viewCertificate, viewer } = useViewCertificate();
 
   const numericWorkerId = Number(workerId);
 
@@ -170,8 +173,11 @@ export const WorkerDetail: React.FC = () => {
   );
 
   const certificateActions: ITableAction<CertificateTableRow>[] = useMemo(
-    () => (canManageWorkers ? [{ id: 'delete', label: 'Delete', onClick: handleDeleteCertificate, color: 'error' as const }] : []),
-    [canManageWorkers, handleDeleteCertificate]
+    () => [
+      { id: 'view', label: 'View', onClick: viewCertificate },
+      ...(canManageWorkers ? [{ id: 'delete', label: 'Delete', onClick: handleDeleteCertificate, color: 'error' as const }] : []),
+    ],
+    [canManageWorkers, viewCertificate, handleDeleteCertificate]
   );
 
   const certificateColumns = useMemo(() => createCertificateColumns(), []);
@@ -321,16 +327,17 @@ export const WorkerDetail: React.FC = () => {
         <Table<CertificateTableRow>
           columns={certificateColumns}
           data={certificates}
-          showActions={canManageWorkers}
+          showActions
           actions={certificateActions}
           loading={loadingCertificates}
           failed={!!certificatesError && { what: 'the certificates', onRetry: refetchCertificates }}
           emptyMessage="No certificates on file for this worker."
           rowsPerPage={10}
           showPagination
-          view={false}
+          onRowClick={viewCertificate}
         />
       </div>
+      {viewer}
     </S.PageContent>
   );
 };
