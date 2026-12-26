@@ -1,1 +1,1 @@
-export { PageList } from './PageList';
+export { PriceList } from './PriceList';
