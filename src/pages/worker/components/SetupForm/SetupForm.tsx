@@ -3,6 +3,7 @@ import { WorkerFormSchema, WorkerEditFormSchema, type WorkerFormData } from '../
 import { SetupFormWrapper } from '../../../../components/UI/SetupFormWrapper';
 import { WorkerFormFields } from '../WorkerFormFields';
 import { Loader } from '../../../../components/UI';
+import { LoadFailed } from '../../../../components/UI/LoadFailed';
 import { workerService, type WorkerCreateRequest } from '../../../../services/api';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
@@ -21,6 +22,8 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, workerId,
   const { updateModalTitle, updateGlobalModalInnerConfig } = useGlobalModalInnerContext();
   const [workerData, setWorkerData] = useState<Partial<WorkerFormData> | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
 
   // Set modal title and button text based on mode - do this FIRST so button text is always set
   useEffect(() => {
@@ -38,6 +41,7 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, workerId,
       if (workerId) {
         try {
           setIsLoading(true);
+          setFailed(false);
           const response = await workerService.getWorkerById(workerId);
           const worker = response.data;
 
@@ -52,6 +56,7 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, workerId,
         } catch (error) {
           console.error('Error fetching worker:', error);
           showError(extractErrorMessage(error, 'Failed to load worker data'));
+          setFailed(true);
         } finally {
           setIsLoading(false);
         }
@@ -59,7 +64,7 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, workerId,
     };
 
     fetchWorkerData();
-  }, [workerId, showError]);
+  }, [workerId, showError, tries]);
 
   const handleSubmit = useCallback(
     async (data: WorkerFormData) => {
@@ -110,6 +115,10 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, workerId,
   // Show loading state while fetching worker data
   if (workerId && isLoading) {
     return <Loader />;
+  }
+  // Never an empty form: saving it would wipe the worker
+  if (failed) {
+    return <LoadFailed what="this worker" onRetry={() => setTries((now) => now + 1)} />;
   }
 
   return (

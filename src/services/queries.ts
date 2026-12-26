@@ -50,11 +50,20 @@ export const queries = {
       queryFn: async () => (await companyService.getProfile()).data,
     }),
 
-  // Same entry as PR #277, so both share one cached list
   customers: () =>
     queryOptions({
       queryKey: ['customers', 'list'],
       queryFn: async () => (await customerService.getAllCustomers()).data ?? [],
+    }),
+
+  /** One customer, for the form that changes them. Never remembered: an old copy would be saved over someone else's change. */
+  customer: (id: number) =>
+    queryOptions({
+      queryKey: ['customers', 'detail', id],
+      queryFn: async () => (await customerService.getCustomerById(id)).data,
+      staleTime: 0,
+      gcTime: 0,
+      refetchOnWindowFocus: false,
     }),
 
   clients: () =>
