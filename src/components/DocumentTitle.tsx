@@ -29,6 +29,7 @@ const ROUTE_TITLES: Array<[string, string]> = [
   ['/company/maps', 'Map'],
   ['/company/forms', 'Forms'],
   ['/company/line-items', 'Price list'],
+  ['/company/invoices', 'Invoices'],
   ['/notifications', 'Notifications'],
   ['/subscribe', 'Choose a plan'],
   ['/subscription', 'Subscription'],

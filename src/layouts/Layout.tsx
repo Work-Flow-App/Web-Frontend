@@ -22,6 +22,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import DevicesIcon from '@mui/icons-material/Devices';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
@@ -485,6 +486,7 @@ export const Layout: React.FC = () => {
       href: '/company/line-items',
     },
     { id: 'forms', group: 'Resources', label: 'Forms', icon: <DescriptionOutlinedIcon />, href: '/company/forms' },
+    { id: 'invoices', group: 'Resources', label: 'Invoices', icon: <ReceiptLongIcon />, href: '/company/invoices' },
   ];
 
   const workerSidebarItems: SidebarItem[] = [

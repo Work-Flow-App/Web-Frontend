@@ -53,6 +53,7 @@ var ROUTES = [
   '/company/forms/templates/:templateId/builder',
   '/company/forms/submissions/:submissionId',
   '/company/line-items',
+  '/company/invoices',
   '/notifications',
   '/subscribe',
   '/subscription/success',

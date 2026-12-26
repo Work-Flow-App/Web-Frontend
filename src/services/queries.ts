@@ -403,6 +403,14 @@ export const queries = {
       staleTime: 0,
     }),
 
+  /** Every job that isn't archived, whatever its status, in as few requests as the API allows. For looking things up. */
+  jobsNotArchived: () =>
+    queryOptions({
+      queryKey: ['jobs', 'all', 'not-archived'],
+      queryFn: () => jobService.getEveryJob(),
+      staleTime: 60_000,
+    }),
+
   /** One job for the page that changes it. Like workflowToEdit, it starts from the newest and then stays put. */
   jobToEdit: (jobId: number) =>
     queryOptions({

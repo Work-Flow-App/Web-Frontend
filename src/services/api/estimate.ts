@@ -71,6 +71,10 @@ export const estimateService = {
     return getInvoicesApi().invoiceGenerate(estimateId, data);
   },
 
+  getInvoice(invoiceId: number) {
+    return getInvoicesApi().invoiceGet(invoiceId);
+  },
+
   listInvoices() {
     return getInvoicesApi().invoiceListAll();
   },

@@ -77,6 +77,7 @@ const EquipmentDetails = lazy(() => import('./pages/assets').then((m) => ({ defa
 const FormsPage = lazy(() => import('./pages/forms').then((m) => ({ default: m.FormsPage })));
 const FormTemplateBuilderPage = lazy(() => import('./pages/forms').then((m) => ({ default: m.FormTemplateBuilderPage })));
 const FormSubmissionDetailPage = lazy(() => import('./pages/forms').then((m) => ({ default: m.FormSubmissionDetailPage })));
+const InvoicesPage = lazy(() => import('./pages/invoices').then((m) => ({ default: m.InvoicesPage })));
 const LineItemsPage = lazy(() => import('./pages/lineItems').then((m) => ({ default: m.LineItemsPage })));
 const NotificationsPage = lazy(() => import('./pages/notifications/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
 const SubscribePage = lazy(() => import('./pages/subscription').then((m) => ({ default: m.SubscribePage })));
@@ -161,6 +162,7 @@ function App() {
                           <Route path="/company/forms/templates/:templateId/builder" element={<FormTemplateBuilderPage />} />
                           <Route path="/company/forms/submissions/:submissionId" element={<FormSubmissionDetailPage />} />
                           <Route path="/company/line-items" element={<LineItemsPage />} />
+                          <Route path="/company/invoices" element={<InvoicesPage />} />
                           <Route path="/notifications" element={<NotificationsPage />} />
                           <Route path="/subscribe" element={<SubscribePage />} />
                           <Route path="/subscription/success" element={<SubscriptionSuccessPage />} />
