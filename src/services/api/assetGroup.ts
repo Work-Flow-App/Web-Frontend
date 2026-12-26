@@ -1,9 +1,9 @@
 import { AssetGroupsApi, Configuration } from '../../../workflow-api';
-import type { AssetGroupResponse, AssetGroupCreateRequest, PagedModelAssetGroupResponse } from '../../../workflow-api';
+import type { AssetGroupResponse, AssetGroupCreateRequest } from '../../../workflow-api';
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
-export type { AssetGroupResponse, AssetGroupCreateRequest, PagedModelAssetGroupResponse };
+export type { AssetGroupResponse };
 
 function getAssetGroupApi(): AssetGroupsApi {
   const config = new Configuration({ basePath: env.apiBaseUrl });

@@ -4,9 +4,3 @@ export interface ResetPasswordFormData {
   newPassword: string;
   confirmPassword: string;
 }
-
-export interface ResetPasswordPayload {
-  email: string;
-  code: string;
-  newPassword: string;
-}

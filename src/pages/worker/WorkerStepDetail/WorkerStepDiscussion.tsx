@@ -288,7 +288,7 @@ export const WorkerStepDiscussion: React.FC<WorkerStepDiscussionProps> = ({ step
                               <Tooltip title="Download">
                                 <MuiIconButton
                                   size="small"
-                                  onClick={() => window.open(item.fileUrl, '_blank')}
+                                  onClick={() => window.open(item.fileUrl, '_blank', 'noopener,noreferrer')}
                                 >
                                   <DownloadIcon fontSize="small" />
                                 </MuiIconButton>

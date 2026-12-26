@@ -9,14 +9,16 @@ const notificationUpdatePreferences = vi.fn();
 
 vi.mock('../../../workflow-api', () => ({
   Configuration: vi.fn(),
-  NotificationsApi: vi.fn().mockImplementation(() => ({
-    notificationGetNotifications,
-    notificationGetUnreadCount,
-    notificationMarkAsRead,
-    notificationMarkAllAsRead,
-    notificationGetPreferences,
-    notificationUpdatePreferences,
-  })),
+  NotificationsApi: vi.fn(function () {
+    return {
+      notificationGetNotifications,
+      notificationGetUnreadCount,
+      notificationMarkAsRead,
+      notificationMarkAllAsRead,
+      notificationGetPreferences,
+      notificationUpdatePreferences,
+    };
+  }),
 }));
 
 vi.mock('./axiosConfig', () => ({ axiosInstance: {} }));

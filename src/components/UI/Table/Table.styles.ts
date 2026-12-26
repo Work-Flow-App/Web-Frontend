@@ -1,5 +1,5 @@
-import { styled, keyframes, alpha } from '@mui/material/styles';
-import { Box, TableContainer, Table, TableHead, TableBody, TableRow, TableCell, Typography } from '@mui/material';
+import { styled, alpha } from '@mui/material/styles';
+import { Box, ButtonBase, TableContainer, Table, TableHead, TableBody, TableRow, TableCell } from '@mui/material';
 import { rem } from '../Typography/utility';
 import type { IStyledTableProps, IStyledTableCellProps, IStyledCheckboxProps, IStyledStatusPillProps } from './ITable';
 
@@ -7,13 +7,6 @@ export const HeaderActionsContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
   gap: theme.spacing(2),
   alignItems: 'center',
-}));
-
-export const IndependentActionsContainer = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  justifyContent: 'flex-end',
-  width: '100%',
-  marginBottom: theme.spacing(1.5),
 }));
 
 export const TableWrapper = styled(Box)<IStyledTableProps>(({ width }) => ({
@@ -24,9 +17,18 @@ export const TableWrapper = styled(Box)<IStyledTableProps>(({ width }) => ({
   width: width || '100%',
   maxWidth: '100%',
   margin: '0 auto',
+  containerType: 'inline-size',
+  containerName: 'table',
 }));
 
-export const StyledTableContainer = styled(TableContainer)(({ theme }) => ({
+/** The table goes by the room it gets, not by the screen: next to the open menu a laptop has less than a tablet */
+const tight = (pixels: number) => `@container table (max-width: ${pixels}px)`;
+interface ITight {
+  $cardsBelow: number;
+}
+const notCardsBelow = { shouldForwardProp: (prop: PropertyKey) => prop !== '$cardsBelow' };
+
+export const StyledTableContainer = styled(TableContainer, notCardsBelow)<ITight>(({ theme, $cardsBelow }) => ({
   background: theme.palette.mode === 'dark' ? theme.palette.background.paper : theme.palette.colors.white,
   borderRadius: 0,
   boxShadow: 'none',
@@ -34,7 +36,7 @@ export const StyledTableContainer = styled(TableContainer)(({ theme }) => ({
   overflow: 'auto',
   position: 'relative',
   maxHeight: 'calc(100vh - 17.5rem)',
-  [theme.breakpoints.down('md')]: {
+  [tight($cardsBelow)]: {
     display: 'none',
     '&.mobile-show-table': {
       display: 'block',
@@ -82,19 +84,10 @@ export const StyledTableBody = styled(TableBody)(({ theme }) => ({
   display: 'table-row-group',
 }));
 
-const highlightFade = keyframes`
-  0% {
-    background-color: rgba(33, 150, 243, 0.25);
-  }
-  100% {
-    background-color: transparent;
-  }
-`;
 
 export const StyledTableRow = styled(TableRow)(({ theme }) => {
   const isDark = theme.palette.mode === 'dark';
   // Use theme's primary/brand color if available, falling back to blue tint that matches surrounding UI
-  const primaryColor = theme.palette.primary.main || '#2196f3';
   const highlightColor = isDark ? 'rgba(33, 150, 243, 0.08)' : 'rgba(33, 150, 243, 0.03)';
   const highlightHoverColor = isDark ? 'rgba(33, 150, 243, 0.12)' : 'rgba(33, 150, 243, 0.06)';
 
@@ -141,7 +134,7 @@ export const StyledHeaderCell = styled(TableCell, {
       padding: '0.625rem 1.25rem', // 10px 20px
       fontSize: '0.875rem', // 14px
       fontWeight: 600,
-      fontFamily: 'Manrope, sans-serif',
+      fontFamily: 'Inter, sans-serif',
       color: theme.palette.colors.grey_600,
       textAlign: align || 'left',
       width: width || 'auto',
@@ -183,7 +176,7 @@ export const StyledTableCell = styled(TableCell)<IStyledTableCellProps>(
     padding: '0.625rem 1.25rem', // 10px 20px
     fontSize: '0.875rem', // 14px
     fontWeight: 400,
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     color: theme.palette.colors.grey_800,
     textAlign: align || 'left',
     width: width || 'auto',
@@ -215,7 +208,7 @@ export const ActionsCell = styled(TableCell)(({ theme }) => ({
   padding: '0.625rem 1.25rem', // 10px 20px
   fontSize: '0.875rem', // 14px
   fontWeight: 600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   color: theme.palette.colors.grey_600,
   width: '6rem', // 96px
   textAlign: 'center',
@@ -305,14 +298,14 @@ export const StatusPill = styled(Box)<IStyledStatusPillProps>(({ theme, status }
     borderRadius: '0.25rem', // 4px
     fontSize: '0.875rem', // 14px
     fontWeight: 500,
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     color: style.color,
     textTransform: 'capitalize',
     whiteSpace: 'nowrap',
   };
 });
 
-export const ActionButton = styled(Box)(({ theme }) => ({
+export const ActionButton = styled(ButtonBase)(({ theme }) => ({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -321,7 +314,7 @@ export const ActionButton = styled(Box)(({ theme }) => ({
   borderRadius: '0.25rem', // 4px
   cursor: 'pointer',
   transition: 'background 0.2s ease',
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '0.75rem', // 12px
   fontWeight: 400,
 
@@ -332,12 +325,14 @@ export const ActionButton = styled(Box)(({ theme }) => ({
   '&:active': {
     background: theme.palette.colors.grey_200,
   },
+
+  '@media (pointer: coarse)': { width: rem(44), height: rem(44) },
 }));
 
 export const EmptyState = styled(Box)(({ theme }) => ({
   color: theme.palette.colors.grey_400,
   fontSize: '0.875rem', // 14px
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
 }));
 
 export const LoadingOverlay = styled(Box)(({ theme }) => ({
@@ -360,6 +355,7 @@ export const AvatarCell = styled(Box)(() => ({
 }));
 
 export const Avatar = styled(Box)(({ theme }) => ({
+  flexShrink: 0,
   width: '2rem', // 32px
   height: '2rem', // 32px
   borderRadius: '50%',
@@ -370,7 +366,7 @@ export const Avatar = styled(Box)(({ theme }) => ({
   fontSize: '0.75rem', // 12px
   fontWeight: 600,
   color: theme.palette.colors.grey_600,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   textTransform: 'uppercase',
 }));
 
@@ -381,17 +377,18 @@ export const MemberInfo = styled(Box)(() => ({
 }));
 
 export const MemberName = styled(Box)(({ theme }) => ({
+  '.card-title &': { fontSize: '1rem', fontWeight: 700 },
   fontSize: '0.875rem', // 14px
   fontWeight: 500,
   color: theme.palette.colors.grey_800,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
 }));
 
 export const MemberEmail = styled(Box)(({ theme }) => ({
-  fontSize: '0.75rem', // 12px
+  fontSize: '0.8125rem', // 13px
   fontWeight: 400,
   color: theme.palette.colors.grey_500,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
 }));
 
 export const DateText = styled(Box)(() => ({
@@ -404,89 +401,33 @@ export const DateMain = styled(Box)(({ theme }) => ({
   fontSize: '0.875rem', // 14px
   fontWeight: 400,
   color: theme.palette.colors.grey_800,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
 }));
 
 export const DateSub = styled(Box)(({ theme }) => ({
   fontSize: '0.75rem', // 12px
   fontWeight: 400,
   color: theme.palette.colors.grey_500,
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
 }));
 
-export const MobileResponsiveCardsContainer = styled(Box)(({ theme }) => ({
+export const MobileResponsiveCardsContainer = styled(Box, notCardsBelow)<ITight>(({ $cardsBelow }) => ({
   display: 'none',
-  flexDirection: 'column',
   width: '100%',
-  gap: '1rem',
-  [theme.breakpoints.down('md')]: {
-    display: 'none',
-    '&.mobile-show-card': {
-      display: 'flex',
-    },
-    maxHeight: 'none',
-    overflowY: 'visible',
-    paddingRight: 0,
+  gap: rem(12),
+  gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${rem(290)}), 1fr))`,
+  // A loader or a message takes the whole width
+  '& > :only-child': { gridColumn: '1 / -1' },
+  [tight($cardsBelow)]: {
+    '&.mobile-show-card': { display: 'grid' },
   },
 }));
 
-export const ToggleViewWrapper = styled(Box)(({ theme }) => ({
+export const ToggleViewWrapper = styled(Box, notCardsBelow)<ITight>(({ $cardsBelow }) => ({
   display: 'none',
   width: '100%',
   justifyContent: 'flex-end',
-  alignItems: 'center',
-  marginBottom: '0',
-  [theme.breakpoints.down('md')]: {
+  [tight($cardsBelow)]: {
     display: 'flex',
   },
 }));
-
-export const ToggleSwitchTrack = styled(Box)(({ theme }) => {
-  const isDark = theme.palette.mode === 'dark';
-  return {
-    width: rem(84),
-    height: rem(32),
-    borderRadius: rem(16),
-    background: isDark ? theme.palette.colors.white : theme.palette.colors.black,
-    position: 'relative',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    padding: `0 ${rem(3)}`,
-    boxSizing: 'border-box',
-    userSelect: 'none',
-  };
-});
-
-export const ToggleSwitchText = styled(Typography, {
-  shouldForwardProp: (prop) => prop !== '$active',
-})<{ $active: boolean }>(({ theme, $active }) => {
-  const isDark = theme.palette.mode === 'dark';
-  return {
-    fontFamily: 'Manrope, sans-serif',
-    fontSize: rem(12),
-    fontWeight: 700,
-    color: isDark ? theme.palette.colors.black : theme.palette.colors.white,
-    position: 'absolute',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    right: $active ? 'auto' : rem(10),
-    left: $active ? rem(10) : 'auto',
-    userSelect: 'none',
-    pointerEvents: 'none',
-  };
-});
-
-export const ToggleSwitchThumb = styled(Box, {
-  shouldForwardProp: (prop) => prop !== '$active',
-})<{ $active: boolean }>(({ theme, $active }) => {
-  const isDark = theme.palette.mode === 'dark';
-  return {
-    width: rem(26),
-    height: rem(26),
-    borderRadius: '50%',
-    background: isDark ? theme.palette.colors.black : theme.palette.colors.white,
-    transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-    transform: $active ? `translateX(${rem(52)})` : 'translateX(0)',
-  };
-});

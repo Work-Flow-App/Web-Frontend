@@ -25,11 +25,9 @@ export interface IDataRowsContext<T = ITableRow> {
   filteredRows: T[];
   selectedRows: (string | number)[];
   sortConfig: ISortConfig | null;
-  globalSearchQuery: string;
   setRows: (rows: T[]) => void;
   setSelectedRows: (ids: (string | number)[]) => void;
   setSortConfig: (config: ISortConfig | null) => void;
-  setGlobalSearchQuery: (query: string) => void;
   toggleRowSelection: (id: string | number) => void;
   toggleAllRows: () => void;
   clearSelection: () => void;
@@ -61,4 +59,6 @@ export interface IDataTableContextProviderProps<T = ITableRow> {
   onSelectionChange?: (selectedIds: (string | number)[]) => void;
   /** Controlled selected row IDs */
   selectedRows?: (string | number)[];
+  /** Only rows holding this text are shown */
+  search?: string;
 }

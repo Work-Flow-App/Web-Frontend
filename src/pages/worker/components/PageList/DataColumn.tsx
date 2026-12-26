@@ -1,4 +1,6 @@
 import type { ITableColumn } from '../../../../components/UI/Table/ITable';
+import { PhoneLink } from '../../../../components/UI/PhoneLink';
+import { shortDate } from '../../../../utils/shortDate';
 import { AvatarCell, Avatar, MemberInfo, MemberName, MemberEmail } from '../../../../components/UI/Table/Table.styles';
 import { getInitials } from '../../../../utils/getInitials';
 
@@ -21,9 +23,11 @@ export const columns: ITableColumn<WorkerTableRow>[] = [
     accessor: 'addedOn',
     sortable: true,
     width: 'auto',
+    render: (row) => shortDate(row.addedOn),
   },
   {
     id: 'name',
+    title: true,
     label: 'Member',
     accessor: 'name',
     sortable: true,
@@ -50,6 +54,7 @@ export const columns: ITableColumn<WorkerTableRow>[] = [
     accessor: 'telephone',
     sortable: true,
     width: 'auto',
+    render: (row) => <PhoneLink phone={row.telephone} />,
   },
   {
     id: 'mobile',
@@ -57,6 +62,7 @@ export const columns: ITableColumn<WorkerTableRow>[] = [
     accessor: 'mobile',
     sortable: true,
     width: 'auto',
+    render: (row) => <PhoneLink phone={row.mobile} />,
   },
   {
     id: 'initials',

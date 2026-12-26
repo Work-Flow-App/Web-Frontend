@@ -10,7 +10,7 @@ import { floowColors } from '../theme/colors';
 export const PageWrapper = styled(Box)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'row',
-  minHeight: '100vh',
+  minHeight: '100dvh',
   width: '100%',
 
   [theme.breakpoints.down('sm')]: {
@@ -22,10 +22,13 @@ export const PageRightSection = styled(Box)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   flex: 1,
-  height: '100vh',
+  height: '100dvh',
   overflow: 'hidden',
 
+  // On a phone the whole page scrolls, so nothing here may clip the sticky page header
   [theme.breakpoints.down('sm')]: {
+    height: 'auto',
+    overflow: 'visible',
     paddingTop: rem(48),
   },
 }));
@@ -39,6 +42,7 @@ export const MainContent = styled(Box)(({ theme }) => ({
   background: theme.palette.colors.grey_50,
 
   [theme.breakpoints.down('sm')]: {
+    overflow: 'visible',
     paddingBottom: rem(80),
   },
 }));
@@ -63,32 +67,16 @@ export const RightActionsContainer = styled(Box)(({ theme }) => ({
 /**
  * Action button styling
  */
-export const ActionButton = styled(Box)(({ theme }) => ({
-  cursor: 'pointer',
+export const ActionButton = styled(ButtonBase)(({ theme }) => ({
+  width: rem(44),
+  height: rem(44),
+  borderRadius: '50%',
   color: theme.palette.text.secondary,
-  fontSize: rem(20),
-  display: 'flex',
-  alignItems: 'center',
   transition: 'color 0.2s ease',
 
   '&:hover': {
     color: theme.palette.text.primary,
   },
-
-  [theme.breakpoints.down('sm')]: {
-    fontSize: rem(18),
-  },
-}));
-
-/**
- * Divider between action buttons
- */
-export const ActionDivider = styled(Box)(({ theme }) => ({
-  width: rem(1),
-  height: rem(24),
-  backgroundColor: theme.palette.mode === 'dark'
-    ? theme.palette.text.disabled
-    : theme.palette.divider,
 }));
 
 /**
@@ -109,9 +97,9 @@ export const UserAvatar = styled(Avatar)(({ theme }) => ({
   },
 
   [theme.breakpoints.down('sm')]: {
-    width: rem(28),
-    height: rem(28),
-    fontSize: rem(11),
+    width: rem(36),
+    height: rem(36),
+    fontSize: rem(13),
   },
 }));
 
@@ -180,22 +168,3 @@ export const TrialBadgeText = styled(Typography)(({ theme }) => ({
   color: theme.palette.mode === 'dark' ? '#FBBF24' : '#B45309',
   whiteSpace: 'nowrap',
 }));
-
-/**
- * Search container wrapper
- */
-// eslint-disable-next-line react-refresh/only-export-components
-export const searchContainerSx: SxProps<Theme> = {
-  display: { xs: 'none', md: 'flex' },
-};
-
-/**
- * Search input styles
- */
-// eslint-disable-next-line react-refresh/only-export-components
-export const searchStyles = {
-  input: {
-    height: rem(36),
-    padding: `${rem(8)} ${rem(12)}`,
-  },
-};

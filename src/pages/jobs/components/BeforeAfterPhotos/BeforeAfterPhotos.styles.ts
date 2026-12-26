@@ -71,7 +71,7 @@ export const BusyOverlay = styled(Box)(({ theme }) => ({
 
 export const PhotoTime = styled('span')(({ theme }) => ({
   marginTop: theme.spacing(0.5),
-  fontSize: rem(10),
+  fontSize: rem(11),
   color: theme.palette.text.secondary,
   '& strong': {
     fontWeight: theme.typography.fontWeightSemiBold,

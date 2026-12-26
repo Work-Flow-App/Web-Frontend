@@ -274,16 +274,3 @@ export const AddNewButtonWrapper = styled(Box)(({ theme }) => ({
     background: `${theme.palette.primary?.main || floowColors.blue.dark}10`,
   },
 }));
-
-export const AutoCompleteValue = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'size',
-})<{ size?: number }>(({ size = 40 }) => ({
-  width: rem(size),
-  minWidth: rem(size),
-}));
-
-export const CheckBoxWrapper = styled(Box)({
-  display: 'flex',
-  alignItems: 'center',
-  marginLeft: rem(8),
-});

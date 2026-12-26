@@ -86,11 +86,6 @@ const ModePreview = styled(Box)<{ isdark: string }>(({ isdark }) => ({
   padding: '10px 10px 0',
 }));
 
-const PreviewBar = styled(Box)<{ isdark: string }>(({ isdark }) => ({
-  height: 8,
-  borderRadius: 4,
-  background: isdark === 'true' ? '#2d3650' : '#dde1ea',
-}));
 
 const PreviewSidebar = styled(Box)<{ isdark: string; accent: string }>(({ isdark, accent }) => ({
   position: 'absolute',
@@ -119,7 +114,7 @@ const PreviewRow = styled(Box)<{ isdark: string; width?: string }>(({ isdark, wi
 }));
 
 const ModeCardFooter = styled(Box)<{ isdark: string; selected: boolean }>(
-  ({ theme, isdark, selected }) => ({
+  ({ theme, isdark }) => ({
     padding: theme.spacing(1.25, 2),
     background: isdark === 'true' ? '#252c3d' : '#ffffff',
     display: 'flex',

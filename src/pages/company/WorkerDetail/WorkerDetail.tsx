@@ -4,7 +4,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import { TextField } from '@mui/material';
+import { TextField, Typography } from '@mui/material';
 import Table from '../../../components/UI/Table/Table';
 import type { ITableAction } from '../../../components/UI/Table/ITable';
 import { Button, IconButton } from '../../../components/UI/Button';
@@ -12,7 +12,8 @@ import { Badge } from '../../../components/UI/Badge';
 import { Loader } from '../../../components/UI';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import {
-  CertificateForm,
+  AddCertificate,
+  useViewCertificate,
   createCertificateColumns,
   mapCertificateToRow,
   type CertificateTableRow,
@@ -23,8 +24,10 @@ import { workerService, certificateService } from '../../../services/api';
 import { useCompanyRole } from '../../../contexts/CompanyRoleContext';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
+import { httpStatusOf } from '../../../utils/httpStatus';
 import { useFetch } from '../../../hooks';
 import * as S from './WorkerDetail.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 export const WorkerDetail: React.FC = () => {
   const { workerId } = useParams<{ workerId: string }>();
@@ -33,16 +36,27 @@ export const WorkerDetail: React.FC = () => {
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
 
+  const { viewCertificate, viewer } = useViewCertificate();
+  const [adding, setAdding] = useState(false);
+
   const numericWorkerId = Number(workerId);
+  const validWorkerId = Number.isInteger(numericWorkerId) && numericWorkerId > 0;
 
   const {
     data: worker,
     loading: loadingWorker,
+    error: workerError,
     refetch: refetchWorker,
   } = useFetch(
     () => workerService.getWorkerById(numericWorkerId),
     [numericWorkerId],
-    { onError: (err) => showError(extractErrorMessage(err, 'Failed to load worker')) }
+    {
+      skip: !validWorkerId,
+      onError: (err) => {
+        // The page says it when the worker is gone
+        if (httpStatusOf(err) !== 404) showError(extractErrorMessage(err, 'Failed to load worker'));
+      },
+    }
   );
 
   const handlePhotoUpload = useCallback(
@@ -104,35 +118,23 @@ export const WorkerDetail: React.FC = () => {
   const {
     data: rawCertificates,
     loading: loadingCertificates,
+    error: certificatesError,
     refetch: refetchCertificates,
   } = useFetch(
     () => certificateService.getWorkerCertificates(numericWorkerId),
     [numericWorkerId],
-    { onError: (err) => showError(extractErrorMessage(err, 'Failed to load certificates')) }
+    {
+      skip: !validWorkerId,
+      onError: (err) => {
+        if (httpStatusOf(err) !== 404) showError(extractErrorMessage(err, 'Failed to load certificates'));
+      },
+    }
   );
 
   const certificates = useMemo((): CertificateTableRow[] => {
     const list = Array.isArray(rawCertificates) ? rawCertificates : [];
     return list.map(mapCertificateToRow);
   }, [rawCertificates]);
-
-  const handleUploadCertificate = () => {
-    setGlobalModalOuterProps({
-      isOpen: true,
-      size: ModalSizes.MEDIUM,
-      fieldName: 'uploadWorkerCertificate',
-      children: (
-        <CertificateForm
-          isModal
-          workerId={numericWorkerId}
-          onSuccess={() => {
-            resetGlobalModalOuterProps();
-            refetchCertificates();
-          }}
-        />
-      ),
-    });
-  };
 
   const handleDeleteCertificate = useCallback(
     (row: CertificateTableRow) => {
@@ -168,43 +170,66 @@ export const WorkerDetail: React.FC = () => {
   );
 
   const certificateActions: ITableAction<CertificateTableRow>[] = useMemo(
-    () => (canManageWorkers ? [{ id: 'delete', label: 'Delete', onClick: handleDeleteCertificate, color: 'error' as const }] : []),
-    [canManageWorkers, handleDeleteCertificate]
+    () => [
+      { id: 'view', label: 'View', onClick: viewCertificate },
+      ...(canManageWorkers ? [{ id: 'delete', label: 'Delete', onClick: handleDeleteCertificate, color: 'error' as const }] : []),
+    ],
+    [canManageWorkers, viewCertificate, handleDeleteCertificate]
   );
 
   const certificateColumns = useMemo(() => createCertificateColumns(), []);
 
-  if (loadingWorker) {
+  if (loadingWorker && !worker) {
     return <Loader />;
+  }
+
+  if (!validWorkerId || httpStatusOf(workerError) === 404) {
+    return (
+      <S.PageContent>
+        <S.ProfileHeaderCard>
+          <S.HeaderTitle>This worker isn’t here any more</S.HeaderTitle>
+          <Typography variant="body2" sx={{ margin: '8px 0 20px' }}>
+            They may have been deleted, or moved to your office team.
+          </Typography>
+          <Button variant="contained" color="primary" startIcon={<ArrowBackIcon fontSize="small" />} onClick={() => navigate('/company/workers', { replace: true })}>
+            Back to workers
+          </Button>
+        </S.ProfileHeaderCard>
+      </S.PageContent>
+    );
+  }
+
+  if (!worker) {
+    return <LoadFailed what="this worker" onRetry={refetchWorker} />;
   }
 
   return (
     <S.PageContent>
       <S.ProfileHeaderCard>
-        <AvatarUpload photoUrl={worker?.photoUrl} name={worker?.name} editable={canManageWorkers} onUpload={handlePhotoUpload} />
+        <AvatarUpload photoUrl={worker.photoUrl} name={worker.name} editable={canManageWorkers} onUpload={handlePhotoUpload} />
 
         <S.HeaderTop>
           <S.IdBlock>
             <S.HeaderTitleRow>
-              <S.HeaderTitle>{worker?.name || 'Worker'}</S.HeaderTitle>
-              {worker?.archived && (
+              <S.HeaderTitle>{worker.name || 'Worker'}</S.HeaderTitle>
+              {worker.archived && (
                 <Badge variant="default" size="small">
                   Archived
                 </Badge>
               )}
             </S.HeaderTitleRow>
             <S.HeaderMetaRow>
-              {worker?.username && <span>@{worker.username}</span>}
-              {worker?.email && (
+              {worker.username && <span>@{worker.username}</span>}
+              {worker.email && (
                 <>
                   <S.HeaderMetaDot>&bull;</S.HeaderMetaDot>
                   <a href={`mailto:${worker.email}`}>{worker.email}</a>
                 </>
               )}
-              {(worker?.telephone || worker?.mobile) && (
+              {(worker.telephone || worker.mobile) && (
                 <>
                   <S.HeaderMetaDot>&bull;</S.HeaderMetaDot>
-                  <span>{worker?.telephone || worker?.mobile}</span>
+                  <span>{worker.telephone || worker.mobile}</span>
                 </>
               )}
             </S.HeaderMetaRow>
@@ -221,7 +246,7 @@ export const WorkerDetail: React.FC = () => {
               Back to Workers
             </Button>
             {canManageWorkers && (
-              <Button variant="contained" color="primary" size="small" onClick={handleUploadCertificate}>
+              <Button variant="contained" color="primary" size="small" onClick={() => setAdding(true)}>
                 Upload Certificate
               </Button>
             )}
@@ -248,8 +273,8 @@ export const WorkerDetail: React.FC = () => {
                   sx={{ width: 120 }}
                 />
               ) : (
-                <S.RateValue $empty={worker?.hourlyRate == null}>
-                  {worker?.hourlyRate != null ? (
+                <S.RateValue $empty={worker.hourlyRate == null}>
+                  {worker.hourlyRate != null ? (
                     <>
                       {worker.hourlyRate}
                       <span>/hr</span>
@@ -275,8 +300,8 @@ export const WorkerDetail: React.FC = () => {
                   sx={{ width: 120 }}
                 />
               ) : (
-                <S.RateValue $empty={worker?.overtimeRate == null}>
-                  {worker?.overtimeRate != null ? (
+                <S.RateValue $empty={worker.overtimeRate == null}>
+                  {worker.overtimeRate != null ? (
                     <>
                       {worker.overtimeRate}
                       <span>/hr</span>
@@ -315,15 +340,18 @@ export const WorkerDetail: React.FC = () => {
         <Table<CertificateTableRow>
           columns={certificateColumns}
           data={certificates}
-          showActions={canManageWorkers}
+          showActions
           actions={certificateActions}
           loading={loadingCertificates}
+          failed={!!certificatesError && { what: 'the certificates', onRetry: refetchCertificates }}
           emptyMessage="No certificates on file for this worker."
           rowsPerPage={10}
           showPagination
-          view={false}
+          onRowClick={viewCertificate}
         />
       </div>
+      {adding && <AddCertificate worker={worker} onSaved={refetchCertificates} onView={viewCertificate} onClose={() => setAdding(false)} />}
+      {viewer}
     </S.PageContent>
   );
 };

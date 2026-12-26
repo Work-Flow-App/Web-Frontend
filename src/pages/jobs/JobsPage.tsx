@@ -1,6 +1,4 @@
 import React from 'react';
-import { JobsList } from './components';
+import { AllJobs } from './components/AllJobs';
 
-export const JobsPage: React.FC = () => {
-  return <JobsList />;
-};
+export const JobsPage: React.FC = () => <AllJobs />;

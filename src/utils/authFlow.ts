@@ -42,3 +42,30 @@ export const loginPathFor = ({ pathname, search }: { pathname: string; search: s
   const target = safeRedirectPath(pathname + search);
   return target ? `/login?redirect=${encodeURIComponent(target)}` : '/login';
 };
+
+// So the login page can say why the user is there. Kept per tab, and shown once.
+const LOGGED_OUT_EVERYWHERE = 'logged_out_everywhere';
+
+export const noteLoggedOutEverywhere = (): void => {
+  try {
+    sessionStorage.setItem(LOGGED_OUT_EVERYWHERE, '1');
+  } catch {
+    // Only the message on the login page is lost
+  }
+};
+
+export const wasLoggedOutEverywhere = (): boolean => {
+  try {
+    return sessionStorage.getItem(LOGGED_OUT_EVERYWHERE) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export const forgetLoggedOutEverywhere = (): void => {
+  try {
+    sessionStorage.removeItem(LOGGED_OUT_EVERYWHERE);
+  } catch {
+    // Nothing was kept
+  }
+};

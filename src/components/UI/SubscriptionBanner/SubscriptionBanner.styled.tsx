@@ -29,9 +29,11 @@ export const Banner = styled(Box, {
     borderRadius: rem(12),
     border: `1px solid ${alpha(tone.accent, dark ? 0.35 : 0.3)}`,
     backgroundColor: alpha(tone.accent, dark ? 0.12 : 0.07),
+    // Phones: icon, text and close on top, the button on its own row below
     [theme.breakpoints.down('sm')]: {
       flexWrap: 'wrap',
-      gap: rem(10),
+      alignItems: 'flex-start',
+      gap: rem(12),
     },
   };
 });
@@ -82,15 +84,16 @@ export const TrialTrack = styled(Box)(({ theme }) => ({
   borderRadius: rem(5),
   overflow: 'hidden',
   backgroundColor: alpha(theme.palette.text.primary, 0.12),
+  [theme.breakpoints.down('sm')]: { maxWidth: 'none' },
 }));
 
 export const TrialFill = styled(Box, {
-  shouldForwardProp: (prop) => prop !== '$pct' && prop !== '$urgent',
-})<{ $pct: number; $urgent: boolean }>(({ $pct, $urgent }) => ({
+  shouldForwardProp: (prop) => prop !== '$pct' && prop !== '$severity',
+})<{ $pct: number; $severity: AlertSeverity }>(({ $pct, $severity }) => ({
   height: '100%',
   width: `${$pct}%`,
   borderRadius: rem(5),
-  backgroundColor: $urgent ? '#F59E0B' : LIME,
+  backgroundColor: $severity === 'error' ? '#DC2626' : $severity === 'warning' ? '#F59E0B' : LIME,
   transition: 'width 0.4s ease',
 }));
 
@@ -116,6 +119,7 @@ export const BannerAction = styled(ButtonBase, {
       boxShadow: `0 ${rem(6)} ${rem(16)} -${rem(6)} ${alpha(solid ? tone.chip : '#000', 0.6)}`,
     },
     '&:focus-visible': { outline: `2px solid ${tone.accent}`, outlineOffset: 2 },
+    [theme.breakpoints.down('sm')]: { order: 1, flex: '1 0 100%', minHeight: rem(44) },
   };
 });
 

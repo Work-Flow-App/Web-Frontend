@@ -68,7 +68,7 @@ export const WeeklyHoursCard: React.FC<WeeklyHoursCardProps> = ({ fetchHours }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [referenceDate]);
 
-  const totalHours = data ? Number(data.totalHours) : 0;
+  const totalHours = Number(data?.totalHours) || 0;
 
   return (
     <Card>

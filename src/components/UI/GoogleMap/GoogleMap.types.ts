@@ -22,6 +22,8 @@ export interface WorkerMarkerData {
 
 export interface JobLocationMarkerData {
   jobId: number;
+  /** The company's own job number. The id is only for links. */
+  jobRef?: number;
   status: string;
   clientName?: string;
   customerName?: string;
@@ -66,12 +68,8 @@ export interface GoogleMapProps {
    * first — onLocationSelect only fires once the user confirms. Defaults to false, which
    * keeps existing consumers (e.g. MapsList's search-to-pan usage) unchanged. */
   confirmBeforeSelect?: boolean;
-}
-
-export interface PlacesAutocompleteProps {
-  onPlaceSelect: (place: PlaceDetails) => void;
-  placeholder?: string;
-  defaultValue?: string;
+  /** Puts the cursor in the search box, for a map opened to search for an address */
+  autoFocusSearch?: boolean;
 }
 
 export interface AddressReviewDialogProps {

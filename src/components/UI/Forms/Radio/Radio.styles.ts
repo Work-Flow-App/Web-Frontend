@@ -24,7 +24,7 @@ export const RadioGroupLabel = styled(Typography)(() => ({
   color: '#525252',
   lineHeight: rem(20),
   letterSpacing: '0.005em',
-  fontFamily: 'Manrope',
+  fontFamily: 'Inter',
   fontStyle: 'normal',
   '@media (min-width: 1921px)': {
     fontSize: rem(16),
@@ -188,7 +188,7 @@ export const RadioDescription = styled(Typography)(({ theme }) => ({
     lineHeight: rem(16),
   },
   '@media (max-width: 1366px)': {
-    fontSize: rem(10),
+    fontSize: rem(12),
     lineHeight: rem(15),
   },
 }));
@@ -203,11 +203,11 @@ export const ErrorText = styled(Typography)(({ theme }) => ({
     lineHeight: rem(16),
   },
   '@media (max-width: 1536px)': {
-    fontSize: rem(10),
+    fontSize: rem(12),
     lineHeight: rem(14),
   },
   '@media (max-width: 1366px)': {
-    fontSize: rem(9),
+    fontSize: rem(12),
     lineHeight: rem(13),
   },
 }));

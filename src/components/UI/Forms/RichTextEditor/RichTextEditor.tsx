@@ -62,6 +62,18 @@ const CustomUnderline = Underline.extend({
   },
 });
 
+/** Shared by every editor, so words written in one keep their look in another. */
+// eslint-disable-next-line react-refresh/only-export-components
+export const richTextExtensions = (placeholder = '') => [
+  StarterKit,
+  CustomUnderline,
+  TextStyle,
+  Color,
+  Highlight.configure({ multicolor: true }),
+  TextAlign.configure({ types: ['heading', 'paragraph'] }),
+  Placeholder.configure({ placeholder }),
+];
+
 export interface StandaloneRichTextEditorProps {
   id?: string;
   value?: string;
@@ -88,15 +100,7 @@ export const StandaloneRichTextEditor: React.FC<StandaloneRichTextEditorProps> =
   const [, forceUpdate] = useState({});
 
   const editor = useEditor({
-    extensions: [
-      StarterKit,
-      CustomUnderline,
-      TextStyle,
-      Color,
-      Highlight.configure({ multicolor: true }),
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Placeholder.configure({ placeholder: placeholder || '' }),
-    ],
+    extensions: richTextExtensions(placeholder),
     content: value || '',
     onSelectionUpdate: ({ editor: currentEditor }) => {
       // When text is deselected or cursor moves, clear cursor stored formatting so typing reverts to defaults!

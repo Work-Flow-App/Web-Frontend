@@ -23,8 +23,6 @@ export interface SubscriptionStatusResponse extends GeneratedSubscriptionStatusR
   extraStorageBlocks?: number;
 }
 
-export type { CreateCheckoutSessionRequest, UpdateSubscriptionAddonsRequest, SubscriptionAddonsResponse };
-
 function getSubscriptionApi(): SubscriptionApi {
   const config = new Configuration({ basePath: env.apiBaseUrl });
   return new SubscriptionApi(config, env.apiBaseUrl, axiosInstance);

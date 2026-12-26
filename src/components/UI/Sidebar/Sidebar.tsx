@@ -39,6 +39,7 @@ import {
   SidebarCountPill,
   SidebarToolsRow,
   SidebarJumpButton,
+  SidebarJumpKeys,
   SidebarToneButton,
   sidebarDarkSx,
 } from './Sidebar.styles';
@@ -235,7 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {!isCollapsed && (
                 <>
                   <span>Jump to…</span>
-                  <kbd>Ctrl K</kbd>
+                  <SidebarJumpKeys>Ctrl K</SidebarJumpKeys>
                 </>
               )}
             </SidebarJumpButton>
@@ -319,7 +320,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   >
                     <SidebarParentItemContent>
                       {item.icon && <IconWrapper>{item.icon}</IconWrapper>}
-                      {!isCollapsed && <span>{item.label}</span>}
+                      <span>{item.label}</span>
                     </SidebarParentItemContent>
                     {renderCount(item)}
                     {!isCollapsed &&
@@ -401,7 +402,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     tabIndex={0}
                   >
                     {item.icon && <IconWrapper>{item.icon}</IconWrapper>}
-                    {!isCollapsed && <span>{item.label}</span>}
+                    <span>{item.label}</span>
                     {renderCount(item)}
                   </SidebarItemButton>
                 </SidebarNavLink>
@@ -423,7 +424,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 tabIndex={0}
               >
                 {item.icon && <IconWrapper>{item.icon}</IconWrapper>}
-                {!isCollapsed && <span>{item.label}</span>}
+                <span>{item.label}</span>
                 {renderCount(item)}
               </SidebarItemButton>
             );

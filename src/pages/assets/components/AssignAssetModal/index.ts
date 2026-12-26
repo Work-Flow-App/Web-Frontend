@@ -1,1 +1,0 @@
-export { AssignAssetModal } from './AssignAssetModal';

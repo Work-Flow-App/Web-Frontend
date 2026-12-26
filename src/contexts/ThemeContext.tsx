@@ -124,7 +124,7 @@ export const ThemeContextProvider: React.FC<{ children: React.ReactNode }> = ({ 
       addTheme,
       removeTheme,
     }),
-    [mode, activeThemeId, customThemes]
+    [mode, activeThemeId, customThemes, removeTheme]
   );
 
   return (

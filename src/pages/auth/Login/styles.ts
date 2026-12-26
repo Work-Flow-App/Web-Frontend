@@ -35,15 +35,7 @@ const rlSlide = keyframes`
   to   { opacity: 1; transform: none; }
 `;
 
-const rlFade = keyframes`
-  from { opacity: 0; }
-  to   { opacity: 1; }
-`;
 
-const rlShimmer = keyframes`
-  from { stroke-dashoffset: 1; }
-  to   { stroke-dashoffset: 0; }
-`;
 
 const rlBlink = keyframes`
   0%, 100% { opacity: 1; }
@@ -63,8 +55,6 @@ export const rlFloatAnim = `${rlFloat} 3s ease-in-out infinite`;
 export const rlAntsAnim = `${rlAnts} 1.1s linear infinite`;
 export const rlRingAnim = `${rlRing} 2.6s ease-out infinite`;
 export const rlSlideAnim = `${rlSlide} 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both`;
-export const rlFadeAnim = `${rlFade} 1s ease both`;
-export const rlShimmerAnim = `${rlShimmer} 3.2s linear infinite`;
 export const rlBlinkAnim = `${rlBlink} 1.6s ease-in-out infinite`;
 export const rpInAnim = `${rpIn} 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both`;
 
@@ -77,7 +67,7 @@ export const RouteLineGlobalStyles = React.createElement(GlobalStyles, {
       margin: 0,
       padding: 0,
       overflow: 'hidden',
-      fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+      fontFamily: 'Inter, system-ui, sans-serif',
       WebkitFontSmoothing: 'antialiased',
       background: ROUTE_COLORS.pageBg,
     },
@@ -178,7 +168,7 @@ export const RouteLineGlobalStyles = React.createElement(GlobalStyles, {
 // ─── Styled Primitives ─────────────────────────────────────────────────────────
 
 export const RLInput = styled('input')({
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   fontWeight: 500,
   fontSize: '0.9375rem',
   color: ROUTE_COLORS.ink,
@@ -232,52 +222,6 @@ export const brandLogoImgPhone: SxProps<Theme> = {
   flexShrink: 0,
 };
 
-export const brandLogoDesktop: SxProps<Theme> = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  fontWeight: 800,
-  fontSize: '1.625rem',
-  letterSpacing: '-0.02em',
-  lineHeight: 1,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-  userSelect: 'none',
-};
-
-export const brandLogoPhone: SxProps<Theme> = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  fontWeight: 800,
-  fontSize: '1.25rem',
-  letterSpacing: '-0.02em',
-  lineHeight: 1,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-  userSelect: 'none',
-};
-
-export const brandLogoGreen: SxProps<Theme> = {
-  color: ROUTE_COLORS.darkGreen,
-};
-
-export const brandLogoInk: SxProps<Theme> = {
-  color: ROUTE_COLORS.ink,
-};
-
-export const brandLogoSvgDesktop: SxProps<Theme> = {
-  width: '2.375rem',
-  height: '1.25rem',
-  margin: '0 0.0625rem',
-  display: 'inline-block',
-  verticalAlign: 'middle',
-};
-
-export const brandLogoSvgPhone: SxProps<Theme> = {
-  width: '1.827rem',
-  height: '0.962rem',
-  margin: '0 0.0625rem',
-  display: 'inline-block',
-  verticalAlign: 'middle',
-};
-
 // ─── Desktop Page Layout (AuthShell) ──────────────────────────────────────────
 
 export const pageRoot: SxProps<Theme> = {
@@ -288,7 +232,7 @@ export const pageRoot: SxProps<Theme> = {
   flexDirection: 'row',
   bgcolor: ROUTE_COLORS.pageBg,
   color: ROUTE_COLORS.ink,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   '@media (max-width: 20rem), (max-height: 28rem)': {
     overflowY: 'auto',
   },
@@ -346,7 +290,7 @@ export const mapBadge: SxProps<Theme> = {
   fontSize: '0.8125rem',
   fontWeight: 600,
   color: ROUTE_COLORS.mutedText,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const mapBadgeDot: SxProps<Theme> = {
@@ -421,14 +365,14 @@ export const jobTitle: SxProps<Theme> = {
   fontWeight: 700,
   color: ROUTE_COLORS.ink,
   lineHeight: 1.2,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const jobTime: SxProps<Theme> = {
   fontSize: '0.8125rem',
   fontWeight: 500,
   color: ROUTE_COLORS.mutedText,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 // ─── Desktop Form Section ─────────────────────────────────────────────────────
@@ -480,7 +424,7 @@ export const h1Style: SxProps<Theme> = {
   lineHeight: 1.1,
   letterSpacing: '-0.02em',
   margin: 0,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   color: ROUTE_COLORS.ink,
 };
 
@@ -489,7 +433,38 @@ export const subStyle: SxProps<Theme> = {
   lineHeight: 1.5,
   color: ROUTE_COLORS.mutedText,
   margin: 0,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
+};
+
+// ─── After "Log out everywhere" ───────────────────────────────────────────────
+
+export const noticeRow: SxProps<Theme> = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: 'clamp(0.625rem, 1.8dvh, 1rem)',
+};
+
+export const noticeTick: SxProps<Theme> = {
+  flex: 'none',
+  width: 'clamp(2.25rem, 5.4dvh, 3.25rem)',
+  height: 'clamp(2.25rem, 5.4dvh, 3.25rem)',
+  padding: '0.375rem',
+  boxSizing: 'border-box',
+  borderRadius: '50%',
+  bgcolor: ROUTE_COLORS.lime,
+  color: ROUTE_COLORS.ink,
+};
+
+export const noticeTitle: SxProps<Theme> = {
+  ...(h1Style as object),
+  fontSize: 'clamp(1.375rem, 3.2dvh, 1.875rem)',
+};
+
+export const noticeLink: SxProps<Theme> = {
+  color: ROUTE_COLORS.ink,
+  fontWeight: 700,
+  textDecoration: 'underline',
+  textUnderlineOffset: '0.2em',
 };
 
 // ─── Mode Switcher (Tabs) ─────────────────────────────────────────────────────
@@ -508,7 +483,7 @@ export const tabBtnActive: SxProps<Theme> = {
   border: 0,
   borderRadius: '0.6875rem',
   cursor: 'pointer',
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   fontWeight: 700,
   fontSize: '0.875rem',
   color: ROUTE_COLORS.ink,
@@ -522,7 +497,7 @@ export const tabBtnInactive: SxProps<Theme> = {
   border: 0,
   borderRadius: '0.6875rem',
   cursor: 'pointer',
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   fontWeight: 700,
   fontSize: '0.875rem',
   color: ROUTE_COLORS.ink,
@@ -547,7 +522,7 @@ export const googleBtn: SxProps<Theme> = {
   bgcolor: ROUTE_COLORS.white,
   cursor: 'pointer',
   color: ROUTE_COLORS.ink,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   fontWeight: 600,
   fontSize: '0.9375rem',
   transition: 'transform 0.15s ease, box-shadow 0.2s ease',
@@ -612,7 +587,7 @@ export const fieldLabel: SxProps<Theme> = {
   fontSize: 'clamp(0.8125rem, 1.4dvh, 0.9375rem)',
   fontWeight: 700,
   color: ROUTE_COLORS.ink,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const passWrapper: SxProps<Theme> = {
@@ -639,7 +614,7 @@ export const eyeBtn: SxProps<Theme> = {
   bgcolor: ROUTE_COLORS.toggleBg,
   cursor: 'pointer',
   color: ROUTE_COLORS.ink,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   fontWeight: 700,
   fontSize: '0.875rem',
   lineHeight: 1,
@@ -651,8 +626,6 @@ export const eyeBtn: SxProps<Theme> = {
   },
 };
 
-export const passToggle: SxProps<Theme> = eyeBtn;
-
 // ─── Error Alert & Submit ─────────────────────────────────────────────────────
 
 export const errorAlert: SxProps<Theme> = {
@@ -663,7 +636,7 @@ export const errorAlert: SxProps<Theme> = {
   color: ROUTE_COLORS.errorText,
   fontSize: 'clamp(0.75rem, 1.3dvh, 0.875rem)',
   fontWeight: 600,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   display: 'flex',
   alignItems: 'center',
   gap: '0.5rem',
@@ -692,7 +665,7 @@ export const submitBtn: SxProps<Theme> = {
   cursor: 'pointer',
   bgcolor: ROUTE_COLORS.lime,
   color: ROUTE_COLORS.ink,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   fontWeight: 800,
   fontSize: '1rem',
   boxShadow: '0 0.5rem 1.5rem rgba(120, 180, 0, 0.35)',
@@ -711,7 +684,7 @@ export const resetLink: SxProps<Theme> = {
   color: ROUTE_COLORS.darkGreen,
   textDecoration: 'underline',
   cursor: 'pointer',
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   background: 'none',
   border: 0,
   '&:hover': { color: '#1F4A00' },
@@ -726,7 +699,7 @@ export const backToLoginLink: SxProps<Theme> = {
   color: ROUTE_COLORS.darkGreen,
   textDecoration: 'underline',
   cursor: 'pointer',
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   background: 'none',
   border: 0,
   '&:hover': { color: '#1F4A00' },
@@ -743,47 +716,11 @@ export const resendCodeBtn: SxProps<Theme> = {
   border: 0,
   cursor: 'pointer',
   textDecoration: 'underline',
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   '&:hover': { color: ROUTE_COLORS.ink },
 };
 
 // ─── Try a Demo Button (Item 8 in Spec, Image 3 in Visual Reference) ──────────
-
-export const demoCard: SxProps<Theme> = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '0.625rem',
-  minHeight: 'clamp(2.75rem, 6dvh, 3.5rem)',
-  padding: '0.75rem 1rem',
-  borderRadius: '1rem',
-  border: '0.125rem dashed #9DB27F',
-  bgcolor: '#F1F7E3',
-  textDecoration: 'none',
-  color: '#1F4A00',
-  fontSize: 'clamp(0.875rem, 1.6dvh, 1rem)',
-  fontWeight: 700,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-  textAlign: 'center',
-  transition: 'transform 0.15s ease',
-  width: '100%',
-  boxSizing: 'border-box',
-  cursor: 'pointer',
-  background: '#F1F7E3',
-  '&:hover': { transform: 'translateY(-0.0625rem)' },
-  '&:active': { transform: 'scale(0.99)' },
-  '&:disabled': { opacity: 0.6, cursor: 'not-allowed', transform: 'none' },
-  '@media (max-height: 40rem)': {
-    display: 'none',
-  },
-};
-
-export const demoIcon: SxProps<Theme> = {
-  width: '1.375rem',
-  height: '1.375rem',
-  flex: 'none',
-  display: 'inline-block',
-};
 
 // ─── Support Card: Call or Email (Image 1 in Visual Reference) ─────────────────
 
@@ -836,26 +773,14 @@ export const supportTextStack: SxProps<Theme> = {
 };
 
 export const supportTitle: SxProps<Theme> = {
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   fontWeight: 700,
   fontSize: 'clamp(0.875rem, 1.5dvh, 0.9375rem)',
   color: ROUTE_COLORS.ink,
 };
 
-export const supportPhoneText: SxProps<Theme> = {
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-  fontWeight: 600,
-  fontSize: 'clamp(0.8125rem, 1.4dvh, 0.9375rem)',
-  color: ROUTE_COLORS.darkGreen,
-  textDecoration: 'underline',
-  cursor: 'pointer',
-  '&:hover': {
-    color: '#1F4A00',
-  },
-};
-
 export const supportEmailText: SxProps<Theme> = {
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   fontWeight: 600,
   fontSize: '0.8125rem',
   color: ROUTE_COLORS.darkGreen,
@@ -878,7 +803,7 @@ export const privacyRow: SxProps<Theme> = {
   fontSize: '0.8125rem',
   fontWeight: 500,
   color: ROUTE_COLORS.mutedText,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   '@media (max-height: 34rem)': {
     display: 'none',
   },
@@ -909,7 +834,7 @@ export const successH1: SxProps<Theme> = {
   lineHeight: 1.12,
   letterSpacing: '-0.02em',
   margin: 0,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   color: ROUTE_COLORS.ink,
 };
 
@@ -918,49 +843,7 @@ export const successBody: SxProps<Theme> = {
   lineHeight: 1.5,
   color: ROUTE_COLORS.mutedText,
   margin: 0,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-};
-
-export const seeDayBtn: SxProps<Theme> = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  height: 'clamp(2.75rem, 6.5dvh, 3.625rem)',
-  borderRadius: '1rem',
-  bgcolor: ROUTE_COLORS.ink,
-  color: ROUTE_COLORS.white,
-  textDecoration: 'none',
-  fontSize: 'clamp(0.875rem, 1.6dvh, 1rem)',
-  fontWeight: 700,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-  cursor: 'pointer',
-  border: 0,
-  width: '100%',
-  '&:hover': { transform: 'translateY(-0.0625rem)' },
-  '&:active': { transform: 'scale(0.99)' },
-};
-
-export const notYouBtn: SxProps<Theme> = {
-  alignSelf: 'center',
-  border: 0,
-  bgcolor: 'transparent',
-  cursor: 'pointer',
-  padding: '0.5rem',
-  color: ROUTE_COLORS.darkGreen,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-  fontWeight: 700,
-  fontSize: 'clamp(0.8125rem, 1.4dvh, 0.9375rem)',
-  '&:focus-visible': { outline: `0.1875rem solid ${ROUTE_COLORS.ink}`, borderRadius: '0.25rem' },
-};
-
-export const resendBox: SxProps<Theme> = {
-  padding: '0.375rem 0.75rem',
-  borderRadius: '0.75rem',
-  bgcolor: '#FFF9E6',
-  color: '#7A5A00',
-  fontSize: '0.8125rem',
-  fontWeight: 600,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const resendLink: SxProps<Theme> = {
@@ -1002,7 +885,7 @@ export const inboxList: SxProps<Theme> = {
   fontSize: 'clamp(0.8125rem, 1.4dvh, 0.9375rem)',
   lineHeight: 1.45,
   color: ROUTE_COLORS.mutedText,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const noticeBox: SxProps<Theme> = {
@@ -1010,7 +893,7 @@ export const noticeBox: SxProps<Theme> = {
   bgcolor: '#FFF9E6',
   color: '#7A5A00',
   fontWeight: 600,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   display: 'flex',
   flexDirection: 'column',
   gap: '0.5rem',
@@ -1053,7 +936,7 @@ export const footnote: SxProps<Theme> = {
   margin: 0,
   fontSize: 'clamp(0.8125rem, 1.4dvh, 0.9375rem)',
   color: ROUTE_COLORS.mutedText,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const roleChip: SxProps<Theme> = {
@@ -1064,7 +947,7 @@ export const roleChip: SxProps<Theme> = {
   color: ROUTE_COLORS.ink,
   fontSize: '0.8125rem',
   fontWeight: 800,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const secondaryBtn: SxProps<Theme> = {
@@ -1079,7 +962,7 @@ export const secondaryBtn: SxProps<Theme> = {
   bgcolor: ROUTE_COLORS.white,
   color: ROUTE_COLORS.ink,
   cursor: 'pointer',
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   fontWeight: 700,
   fontSize: '0.9375rem',
   '&:hover': { bgcolor: ROUTE_COLORS.pageBg },
@@ -1096,7 +979,7 @@ export const statusText: SxProps<Theme> = {
   fontSize: '0.875rem',
   fontWeight: 600,
   color: ROUTE_COLORS.darkGreen,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const statusTextWarning: SxProps<Theme> = {
@@ -1105,7 +988,7 @@ export const statusTextWarning: SxProps<Theme> = {
   fontSize: '0.875rem',
   fontWeight: 600,
   color: '#7A5A00',
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 // ─── Phone Layout Styles ──────────────────────────────────────────────────────
@@ -1117,7 +1000,7 @@ export const phoneRoot: SxProps<Theme> = {
   flexDirection: 'column',
   bgcolor: ROUTE_COLORS.phoneBg,
   color: ROUTE_COLORS.ink,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const phoneMapHeader: SxProps<Theme> = {
@@ -1165,7 +1048,7 @@ export const phoneBadge: SxProps<Theme> = {
   fontSize: '0.75rem',
   fontWeight: 600,
   color: ROUTE_COLORS.mutedText,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   '@media (max-height: 40rem)': {
     display: 'none',
   },
@@ -1182,7 +1065,7 @@ export const phoneRewireBadgeUnlit: SxProps<Theme> = {
   fontSize: '0.75rem',
   fontWeight: 700,
   color: ROUTE_COLORS.ink,
-  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontFamily: 'Inter, system-ui, sans-serif',
   zIndex: 2,
   transition: 'border-color 0.4s ease',
   '@media (max-height: 47.5rem)': {

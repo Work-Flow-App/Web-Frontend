@@ -5,8 +5,6 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { CircularProgress } from '@mui/material';
 import { initializePaddle } from '@paddle/paddle-js';
 
-import { Login } from './pages/auth/Login';
-
 import { NotFound } from './pages/NotFound';
 
 import { Layout } from './layouts/Layout';
@@ -37,6 +35,7 @@ import env from './config/env';
 import './App.css';
 
 // Each page is loaded the first time it is opened, which keeps the first download small.
+const Login = lazy(() => import('./pages/auth/Login').then((m) => ({ default: m.Login })));
 const Signup = lazy(() => import('./pages/auth/Signup').then((m) => ({ default: m.Signup })));
 const WorkerSignup = lazy(() => import('./pages/auth/WorkerSignup').then((m) => ({ default: m.WorkerSignup })));
 const CompanyMemberSignup = lazy(() => import('./pages/auth/CompanyMemberSignup').then((m) => ({ default: m.CompanyMemberSignup })));
@@ -63,6 +62,8 @@ const WorkerFormDetail = lazy(() => import('./pages/worker').then((m) => ({ defa
 const InvitationsPage = lazy(() => import('./pages/invitations').then((m) => ({ default: m.InvitationsPage })));
 const ClientPage = lazy(() => import('./pages/client/ClientPage').then((m) => ({ default: m.ClientPage })));
 const JobsPage = lazy(() => import('./pages/jobs/JobsPage').then((m) => ({ default: m.JobsPage })));
+const NewJobPage = lazy(() => import('./pages/jobs/NewJobPage').then((m) => ({ default: m.NewJobPage })));
+const EditJobPage = lazy(() => import('./pages/jobs/EditJobPage').then((m) => ({ default: m.EditJobPage })));
 const JobDetailsPage = lazy(() => import('./pages/jobs/JobDetailsPage').then((m) => ({ default: m.JobDetailsPage })));
 const TemplatesPage = lazy(() => import('./pages/templates/TemplatesPage').then((m) => ({ default: m.TemplatesPage })));
 const TemplateFieldsPage = lazy(() => import('./pages/templates/TemplateFieldsPage').then((m) => ({ default: m.TemplateFieldsPage })));
@@ -72,11 +73,11 @@ const CustomersPage = lazy(() => import('./pages/customers/CustomersPage').then(
 const SettingsPage = lazy(() => import('./pages/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const MapsPage = lazy(() => import('./pages/assets').then((m) => ({ default: m.MapsPage })));
 const AssetsPage = lazy(() => import('./pages/assets').then((m) => ({ default: m.AssetsPage })));
-const AssetHistory = lazy(() => import('./pages/assets').then((m) => ({ default: m.AssetHistory })));
-const AssetGroupsPage = lazy(() => import('./pages/assetGroups').then((m) => ({ default: m.AssetGroupsPage })));
+const EquipmentDetails = lazy(() => import('./pages/assets').then((m) => ({ default: m.EquipmentDetails })));
 const FormsPage = lazy(() => import('./pages/forms').then((m) => ({ default: m.FormsPage })));
 const FormTemplateBuilderPage = lazy(() => import('./pages/forms').then((m) => ({ default: m.FormTemplateBuilderPage })));
 const FormSubmissionDetailPage = lazy(() => import('./pages/forms').then((m) => ({ default: m.FormSubmissionDetailPage })));
+const InvoicesPage = lazy(() => import('./pages/invoices').then((m) => ({ default: m.InvoicesPage })));
 const LineItemsPage = lazy(() => import('./pages/lineItems').then((m) => ({ default: m.LineItemsPage })));
 const NotificationsPage = lazy(() => import('./pages/notifications/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
 const SubscribePage = lazy(() => import('./pages/subscription').then((m) => ({ default: m.SubscribePage })));
@@ -144,14 +145,16 @@ function App() {
                           <Route path="/company/customers" element={<CustomersPage />} />
                           <Route path="/company/settings" element={<SettingsPage />} />
                           <Route path="/company/jobs" element={<JobsPage />} />
+                          <Route path="/company/jobs/new" element={<NewJobPage />} />
                           <Route path="/company/jobs/:jobId/details" element={<JobDetailsPage />} />
+                          <Route path="/company/jobs/:jobId/edit" element={<EditJobPage />} />
                           <Route path="/company/jobs/templates" element={<TemplatesPage />} />
                           <Route path="/company/jobs/templates/:templateId/fields" element={<TemplateFieldsPage />} />
                           <Route path="/company/workflows" element={<WorkflowsPage />} />
                           <Route path="/company/workflows/:workflowId/builder" element={<WorkflowBuilderPage />} />
                           <Route path="/company/assets" element={<AssetsPage />} />
-                          <Route path="/company/assets/groups" element={<AssetGroupsPage />} />
-                          <Route path="/company/assets/:assetId/history" element={<AssetHistory />} />
+                          <Route path="/company/assets/groups" element={<Navigate to="/company/assets" replace />} />
+                          <Route path="/company/assets/:assetId/history" element={<EquipmentDetails />} />
                           <Route path="/company/maps" element={<MapsPage />} />
                           {/* Old Maps URL, kept so existing links and bookmarks still work. */}
                           <Route path="/company/assets/maps" element={<Navigate to="/company/maps" replace />} />
@@ -159,6 +162,7 @@ function App() {
                           <Route path="/company/forms/templates/:templateId/builder" element={<FormTemplateBuilderPage />} />
                           <Route path="/company/forms/submissions/:submissionId" element={<FormSubmissionDetailPage />} />
                           <Route path="/company/line-items" element={<LineItemsPage />} />
+                          <Route path="/company/invoices" element={<InvoicesPage />} />
                           <Route path="/notifications" element={<NotificationsPage />} />
                           <Route path="/subscribe" element={<SubscribePage />} />
                           <Route path="/subscription/success" element={<SubscriptionSuccessPage />} />

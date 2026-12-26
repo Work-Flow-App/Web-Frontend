@@ -7,7 +7,7 @@ import type {
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
-export type { ClientResponse, ClientCreateRequest, ClientUpdateRequest };
+export type { ClientResponse, ClientCreateRequest };
 
 /**
  * Company Client API Service

@@ -6,16 +6,9 @@ import type { NotificationPreferencesUpdateRequest } from '../../../workflow-api
 
 export type {
   NotificationResponse,
-  CursorPagedResponseNotificationResponse,
   NotificationPreferenceResponse,
-  NotificationPreferenceUpdateRequest,
   NotificationPreferencesUpdateRequest,
 } from '../../../workflow-api';
-export {
-  NotificationResponseTypeEnum,
-  NotificationResponsePriorityEnum,
-} from '../../../workflow-api';
-
 export interface NotificationListParams {
   unreadOnly?: boolean;
   cursor?: number;

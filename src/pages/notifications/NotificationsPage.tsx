@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { PageWrapper } from '../../components/UI/PageWrapper';
@@ -17,6 +17,7 @@ import { isWorkerRole } from '../../utils/roles';
 import { Button } from '../../components/UI/Button';
 import { mergePushedNotifications } from './mergePushedNotifications';
 import { buildGroupFilters } from './buildGroupFilters';
+import { LoadFailed } from '../../components/UI/LoadFailed';
 
 const PAGE_SIZE = 20;
 
@@ -40,6 +41,7 @@ export const NotificationsPage: React.FC = () => {
   const [cursor, setCursor] = useState<number | undefined>(undefined);
   const [hasNext, setHasNext] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [countsByType, setCountsByType] = useState<Record<string, number>>({});
 
   const loadCounts = useCallback(async () => {
@@ -54,12 +56,14 @@ export const NotificationsPage: React.FC = () => {
   const loadFirstPage = useCallback(
     async (unreadOnly: boolean) => {
       setLoading(true);
+      setFailed(false);
       try {
         const { data } = await notificationService.list({ unreadOnly, size: PAGE_SIZE });
         setItems(data.data ?? []);
         setCursor(data.nextCursor);
         setHasNext(!!data.hasNext);
       } catch (error) {
+        setFailed(true);
         showError(extractErrorMessage(error, 'Failed to load notifications'));
       } finally {
         setLoading(false);
@@ -73,12 +77,16 @@ export const NotificationsPage: React.FC = () => {
     loadCounts();
   }, [readFilter, loadFirstPage, loadCounts]);
 
+  const counted = useRef<number>(undefined);
   // Pushed notifications land in the context's `recent` list; prepend any that are newer
   // than what this page has loaded so the page updates live instead of needing a reload.
   useEffect(() => {
     if (loading || recent.length === 0) return;
     setItems((prev) => mergePushedNotifications(prev, recent, readFilter === 'unread'));
-    loadCounts();
+    // Counted when the page opened; only something new changes that
+    const newest = recent[0].id;
+    if (counted.current !== undefined && counted.current !== newest) loadCounts();
+    counted.current = newest;
   }, [recent, loading, readFilter, loadCounts]);
 
   const loadMore = useCallback(async () => {
@@ -168,17 +176,21 @@ export const NotificationsPage: React.FC = () => {
       }
       actions={[{ label: 'Mark all as read', onClick: handleMarkAllAsRead, variant: 'outlined' }]}
     >
-      <NotificationList
-        variant="page"
-        notifications={visibleItems.map(mapNotificationToItem)}
-        showMarkAllRead={false}
-        loading={loading}
-        filters={groupFilters}
-        activeFilterId={groupFilter}
-        onFilterChange={setGroupFilter}
-        onViewClick={handleItemAction}
-        onMarkAsRead={handleMarkAsRead}
-      />
+      {failed && items.length === 0 ? (
+        <LoadFailed what="your notifications" onRetry={() => loadFirstPage(readFilter === 'unread')} />
+      ) : (
+        <NotificationList
+          variant="page"
+          notifications={visibleItems.map(mapNotificationToItem)}
+          showMarkAllRead={false}
+          loading={loading}
+          filters={groupFilters}
+          activeFilterId={groupFilter}
+          onFilterChange={setGroupFilter}
+          onViewClick={handleItemAction}
+          onMarkAsRead={handleMarkAsRead}
+        />
+      )}
       {hasNext && (
         <Box display="flex" justifyContent="center" my={2}>
           <Button variant="outlined" color="primary" onClick={loadMore} disabled={loading}>

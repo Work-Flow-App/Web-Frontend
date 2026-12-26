@@ -1,11 +1,13 @@
-/**
- * Shared bits for the customer and client cards on job details: the types, how names, phone
- * numbers and emails are compared, and the "already on file?" check. Used by JobDetailsSection
- * and PartyCard so both behave the same way.
- */
+/** Shared bits for the customer and client on a job. */
+
+import type { KeyboardEvent } from 'react';
+import type { ClientResponse, CustomerResponse } from '../../../../services/api';
+import { formatAddress } from '../../../../utils/googleGeocoding';
 
 export type PartyKind = 'customer' | 'client';
-export type PartyAttr = 'name' | 'telephone' | 'mobile' | 'email';
+
+/** What someone opened the job details to add */
+export type DetailsStart = PartyKind | 'contact' | 'address';
 
 /** The fields both a customer and a client have. */
 export interface PartyRecord {
@@ -19,22 +21,15 @@ export interface PartyRecord {
 
 /** "  Dana   Smith " and "dana smith" compare as equal. */
 export const normName = (v?: string) => (v || '').trim().replace(/\s+/g, ' ').toLowerCase();
-/** "+44 7700 900123" and "07700900123" compare as equal. */
-export const normPhone = (v?: string) => (v || '').replace(/\D/g, '').replace(/^44/, '0');
-export const normEmail = (v?: string) => (v || '').trim().toLowerCase();
 
-/** Finds an existing record with the same name, phone number or email. */
-export const findExisting = (list: PartyRecord[], attr: PartyAttr, value: string): PartyRecord | undefined => {
-  if (attr === 'name') {
-    const v = normName(value);
-    return v.length >= 2 ? list.find((p) => !p.archived && normName(p.name) === v) : undefined;
-  }
-  if (attr === 'email') {
-    const v = normEmail(value);
-    return v.includes('@') ? list.find((p) => !p.archived && normEmail(p.email) === v) : undefined;
-  }
-  const v = normPhone(value);
-  return v.length >= 7
-    ? list.find((p) => !p.archived && (normPhone(p.telephone) === v || normPhone(p.mobile) === v))
-    : undefined;
+export const customerAddress = (address?: CustomerResponse['address']) => formatAddress({ ...address, state: address?.county });
+
+export const addressOf = (person: CustomerResponse | ClientResponse | null): string =>
+  typeof person?.address === 'string' ? person.address : customerAddress(person?.address);
+
+/** Escape closes the form, not the whole panel */
+export const closeOnEscape = (close: () => void) => (event: KeyboardEvent) => {
+  if (event.key !== 'Escape') return;
+  event.stopPropagation();
+  close();
 };

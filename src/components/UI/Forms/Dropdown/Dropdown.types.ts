@@ -21,6 +21,9 @@ export interface DropdownOption {
   disabled?: boolean;
 }
 
+/** What is picked: the whole option, or only its value */
+export type DropdownValue = DropdownOption | string | number;
+
 export interface IReadOnlyBox {
   /**
    * The name of the readonly box
@@ -281,12 +284,12 @@ export interface DropdownProps {
   /**
    * Default value for the dropdown
    */
-  defaultValue?: string | number;
+  defaultValue?: DropdownValue;
 
   /**
    * Current value of the dropdown
    */
-  value?: string | number;
+  value?: DropdownValue;
 
   /**
    * Whether to hide the error message or not

@@ -26,7 +26,7 @@ src/components/UI/
 
 ### ✅ Standards
 - **rem-based sizing** (16px = 1rem) for accessibility
-- **Manrope font** from Figma specifications
+- **Inter font** from Figma specifications
 - **TypeScript** with strict type checking
 - **MUI integration** for theme consistency
 - **Storybook** for component showcase and testing
@@ -80,7 +80,7 @@ When creating new UI components, follow this structure:
 All components use the centralized theme:
 - Colors: `src/theme/colors.ts`
 - Theme: `src/theme/theme.ts`
-- Typography: Manrope font with standardized sizes
+- Typography: Inter font with standardized sizes
 - Spacing: 8px base unit (0.5rem)
 
 ## Best Practices

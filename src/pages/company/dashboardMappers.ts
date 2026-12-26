@@ -1,27 +1,30 @@
 import type {
   JobLocationResponse,
   RecentWorkflowActivityResponse,
-  WorkflowEventJobResponse,
-  WorkflowEventsResponse,
 } from '../../services/api';
 import type { Location, PlaceDetails } from '../../components/UI/GoogleMap/GoogleMap.types';
-import { floowColors } from '../../theme/colors';
-import type { RecentWorkflowActivityData } from './components/Dashboard';
+import { fewAtATime } from '../../utils/fewAtATime';
 
 // ─── Recent workflow activity ─────────────────────────────────────────────────
+
+export interface RecentWorkflowActivityData {
+  id?: number;
+  jobId: number;
+  jobRef: number | string;
+  stepName: string;
+  message?: string;
+  actorUsername?: string;
+  updatedAt: string;
+}
 
 export function toRecentWorkflowActivity(activity: RecentWorkflowActivityResponse): RecentWorkflowActivityData {
   return {
     id: activity.activityId,
     jobId: activity.jobId ?? 0,
     jobRef: activity.jobRef ?? activity.jobId ?? 0,
-    workflowName: activity.workflowName ?? 'Workflow',
-    stepId: activity.stepId,
     stepName: activity.stepName ?? 'Step',
-    activityType: activity.activityType,
     message: activity.message,
     actorUsername: activity.actorUsername,
-    status: activity.stepStatus?.toLowerCase() ?? 'pending',
     updatedAt: activity.createdAt ?? '',
   };
 }
@@ -58,13 +61,15 @@ export function toJobLocationMarkers(locations: JobLocationResponse[]): PlaceDet
   return locations.flatMap((job) => {
     if (!hasCoordinates(job)) return [];
 
-    const jobRef = job.jobRef ?? job.jobId ?? 0;
+    const jobId = job.jobId ?? 0;
+    const jobRef = job.jobRef ?? jobId;
     return {
       address: job.address ?? '',
       name: `Job #${jobRef}`,
       location: { lat: job.lat, lng: job.lng },
       jobLocationData: {
-        jobId: jobRef,
+        jobId,
+        jobRef,
         status: job.status ?? 'UNKNOWN',
         clientName: job.clientName,
         customerName: job.customerName,
@@ -88,51 +93,9 @@ export async function geocodeUnlocatedJobs(
   locations: JobLocationResponse[],
   geocode: (address: string) => Promise<Location | null>
 ): Promise<JobLocationResponse[]> {
-  const located: JobLocationResponse[] = [];
-
-  for (const job of selectUnlocatedJobs(locations)) {
+  const located = await fewAtATime(selectUnlocatedJobs(locations), async (job) => {
     const location = await geocode(job.address!.trim());
-    if (location) located.push({ ...job, lat: location.lat, lng: location.lng });
-  }
-
-  return located;
-}
-
-// ─── Workflow events ──────────────────────────────────────────────────────────
-
-export interface StepEventGroup {
-  stepName: string;
-  orderIndex: number;
-  count: number;
-  color: string;
-  jobs: WorkflowEventJobResponse[];
-}
-
-const STEP_COLORS = [
-  floowColors.info.main, // #2196F3 — blue
-  floowColors.warning.main, // #FFA500 — orange
-  floowColors.chart.quaternary, // #ff9800 — amber
-  floowColors.success.main, // #00A63E — green
-  floowColors.indigo.main, // #6366F1 — purple
-  floowColors.grey[500], // #737373 — gray
-  floowColors.error.main, // #FB2C36 — red
-  floowColors.chart.primary, // #3f51b5 — indigo
-];
-
-function getStepColor(index: number): string {
-  return STEP_COLORS[index % STEP_COLORS.length];
-}
-
-/** The server lists every step in pipeline order, including steps with no jobs. */
-export function toStepEventGroups(events: WorkflowEventsResponse): StepEventGroup[] {
-  return (events.groups ?? []).map((group, index) => {
-    const jobs = group.jobs ?? [];
-    return {
-      stepName: group.stepName ?? `Step ${index + 1}`,
-      orderIndex: group.orderIndex ?? index,
-      count: group.jobCount ?? jobs.length,
-      color: getStepColor(index),
-      jobs,
-    };
+    return location ? { ...job, lat: location.lat, lng: location.lng } : null;
   });
+  return located.filter((job) => job !== null);
 }

@@ -39,6 +39,17 @@ describe('plan usage', () => {
     expect(fills.filter((f) => f === 1)).toHaveLength(12);
   });
 
+  it('draws storage in MB when the limit is under 1 GB', () => {
+    const storageOf = (storageUsedBytes: number, storageLimitBytes: number) => buildPlanMeters({ storageUsedBytes, storageLimitBytes })[0];
+    const free = storageOf(5_000_000, 250_000_000);
+    expect(free).toMatchObject({ usedCount: 5, limitCount: 250, drawnIn: 'MB' });
+    const { fills, perCell } = buildCells(free.usedCount, free.limitCount, 30);
+    expect(perCell).toBe(10);
+    expect(fills).toHaveLength(25);
+    expect(fills.slice(0, 2)).toEqual([0.5, 0]);
+    expect(storageOf(500_000_000, 1_000_000_000)).toMatchObject({ usedCount: 0.5, limitCount: 1, drawnIn: 'GB' });
+  });
+
   it('part-fills a mark, shares marks for big limits, and never draws past the limit', () => {
     expect(buildCells(1.5, 3).fills).toEqual([1, 0.5, 0]);
     expect(buildCells(10, 500, 100)).toMatchObject({ perCell: 5 });

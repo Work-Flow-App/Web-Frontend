@@ -1,3 +1,4 @@
+import type { AlertProps } from '@mui/material';
 import { alpha, type Theme } from '@mui/material/styles';
 import { rem, em } from '../components/UI/Typography/utility';
 import { floowColors } from './colors';
@@ -351,6 +352,21 @@ export default {
           boxShadow: `0 0 0 ${rem(3)} ${alpha(theme.palette.buttonColors.primary, 0.4)}`,
         },
       }),
+    },
+  },
+
+  // MUI mixes the alert colours from palette `light`, which is see-through here, so the text came out
+  // almost invisible in both modes. Normal text on a tint of the main colour instead.
+  MuiAlert: {
+    styleOverrides: {
+      root: ({ theme, ownerState }: { theme: Theme; ownerState: AlertProps }) => {
+        if (ownerState.variant && ownerState.variant !== 'standard') return {};
+        const { main } = theme.palette[ownerState.color ?? ownerState.severity ?? 'success'];
+        return {
+          color: theme.palette.text.primary,
+          backgroundColor: alpha(main, theme.palette.mode === 'dark' ? 0.18 : 0.12),
+        };
+      },
     },
   },
 

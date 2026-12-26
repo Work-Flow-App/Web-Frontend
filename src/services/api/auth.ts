@@ -2,18 +2,17 @@ import { apiClient } from './client';
 import { queryClient } from '../queryClient';
 import type { ApiResponse } from './client';
 import { getAffiliateTid } from '../../utils/tracking';
+import { forgetLoggedOutEverywhere, noteLoggedOutEverywhere } from '../../utils/authFlow';
 import type {
   SignupRequest as WorkflowSignupRequest,
   SignupResponse,
   LoginRequest,
-  RefreshTokenRequest,
   ForgotPasswordRequest,
   ResetPasswordRequest,
   PasswordResetResponse,
-  VerifyEmailRequest,
   ResendVerificationRequest,
 } from '../../../workflow-api';
-import type { UserRole, AuthTokens, User } from '../../types/auth';
+import type { UserRole, AuthTokens } from '../../types/auth';
 import type { WorkerSignupRequest, WorkerSignupResponse } from './worker';
 import type { MemberSignupRequest, MemberSignupResponse } from './companyMember';
 
@@ -27,7 +26,7 @@ export type SignupRequest = Omit<WorkflowSignupRequest, 'role'> & {
 };
 
 // Re-export types
-export type { SignupResponse, LoginRequest, RefreshTokenRequest, ForgotPasswordRequest, ResetPasswordRequest, PasswordResetResponse, VerifyEmailRequest, ResendVerificationRequest };
+export type { LoginRequest, ForgotPasswordRequest, ResetPasswordRequest };
 
 export type AuthResponse = AuthTokens;
 
@@ -120,34 +119,21 @@ export const authService = {
   },
 
   /**
-   * Sign out the current user from all devices
-   * Invalidates all refresh tokens for the user
+   * Sign out on every device, this one too. The login is kept when the request fails,
+   * because then the user is still logged in everywhere.
    */
-  async logoutFromAllDevices(): Promise<void> {
+  async logoutEverywhere(): Promise<void> {
+    // The backend also pushes a logout to open tabs, which can reach the login page before the answer does
+    noteLoggedOutEverywhere();
     try {
       await apiClient.post('/api/v1/auth/logout-all');
-    } finally {
-      // Clear tokens from memory even if request fails
-      apiClient.clearAuthToken();
-      apiClient.clearRefreshToken();
-      queryClient.clear();
+    } catch (error) {
+      forgetLoggedOutEverywhere();
+      throw error;
     }
-  },
-
-  /**
-   * Get current user profile
-   * NOTE: This endpoint is not currently available in the backend.
-   * Use getRoleFromToken() from utils/jwt.ts to extract role from JWT token instead.
-   */
-  async getCurrentUser(): Promise<ApiResponse<User>> {
-    return await apiClient.get<User>('/api/v1/auth/me');
-  },
-
-  /**
-   * Verify if user is authenticated
-   */
-  isAuthenticated(): boolean {
-    return !!apiClient.getStoredAccessToken();
+    apiClient.clearAuthToken();
+    apiClient.clearRefreshToken();
+    queryClient.clear();
   },
 
   /**
@@ -155,13 +141,6 @@ export const authService = {
    */
   getAccessToken(): string | null {
     return apiClient.getStoredAccessToken();
-  },
-
-  /**
-   * Get stored refresh token
-   */
-  getRefreshToken(): string | null {
-    return apiClient.getStoredRefreshToken();
   },
 
   /**

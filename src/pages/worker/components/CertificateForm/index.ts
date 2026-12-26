@@ -1,6 +1,5 @@
-export { CertificateForm } from './CertificateForm';
-export type { CertificateFormProps } from './CertificateForm';
+export { AddCertificate } from './AddCertificate';
+export { useViewCertificate } from './useViewCertificate';
 export { getCertificateStatus } from './certificateStatus';
-export type { CertificateStatusInfo } from './certificateStatus';
 export { createCertificateColumns, mapCertificateToRow } from './certificateColumns';
 export type { CertificateTableRow } from './certificateColumns';

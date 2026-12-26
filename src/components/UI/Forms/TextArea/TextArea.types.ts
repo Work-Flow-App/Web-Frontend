@@ -1,11 +1,8 @@
-import type { SxProps } from '@mui/material';
+import type { CSSProperties } from 'react';
 import type { FieldError } from 'react-hook-form';
 
 export interface ITextAreaStyles {
-  input: SxProps;
-  control?: SxProps;
-  label?: SxProps;
-  error?: SxProps;
+  input: CSSProperties;
 }
 
 export interface TextAreaProps {

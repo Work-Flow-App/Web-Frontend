@@ -11,6 +11,15 @@ export const STATUS_COLORS: Record<string, string> = {
   CANCELLED: '#f44336',
 };
 
+/** Every job status, in the order a job moves through them. */
+export const STATUS_LABELS: Record<string, string> = {
+  NEW: 'New',
+  PENDING: 'Pending',
+  IN_PROGRESS: 'In progress',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+};
+
 /** Non-status color for worker pins, so they're visually distinct from job-status pins instead of falling back to Google's plain default marker. */
 export const WORKER_MARKER_COLOR = '#5c6bc0';
 

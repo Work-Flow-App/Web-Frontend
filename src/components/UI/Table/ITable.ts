@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { LoadFailedProps } from '../LoadFailed';
 
 export interface ITableAction<T = ITableRow> {
   /** Unique identifier for the action */
@@ -30,6 +31,8 @@ export interface ITableColumn<T = ITableRow> {
   sortable?: boolean;
   /** Column width (e.g., '200px', '20%', 'auto') */
   width?: string;
+  /** Heads the card on small screens. Without one, the first column does */
+  title?: boolean;
   /** Text alignment for the column */
   align?: 'left' | 'center' | 'right';
 }
@@ -75,8 +78,12 @@ export interface ITable<T = ITableRow> {
   renderActions?: (row: T) => ReactNode;
   /** Callback when row action menu is clicked (deprecated - use actions prop instead) */
   onActionClick?: (row: T, event: React.MouseEvent) => void;
+  /** Only rows holding this text are shown */
+  search?: string;
   /** Loading state */
   loading?: boolean;
+  /** Set when the rows couldn't be loaded, so the table doesn't claim there are none */
+  failed?: LoadFailedProps | false;
   /** Empty state message */
   emptyMessage?: string;
   /** Table container width (default: '100%' for full responsive width) */
@@ -85,8 +92,10 @@ export interface ITable<T = ITableRow> {
   className?: string;
   /** Optional ID of a row to highlight (e.g. when returning to the page) */
   highlightedRowId?: string | number;
-  /** Show the view button on mobile responsive cards */
+  /** Show the view button on cards */
   view?: boolean;
+  /** Cards replace the table when it gets less room than this many pixels */
+  cardsBelow?: number;
 }
 
 export interface IStyledTableProps {

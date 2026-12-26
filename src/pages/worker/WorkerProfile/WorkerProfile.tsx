@@ -6,10 +6,12 @@ import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNone
 import Table from '../../../components/UI/Table/Table';
 import { NotificationSettings } from '../../settings/NotificationSettings';
 import type { ITableAction } from '../../../components/UI/Table/ITable';
+import type { CertificateResponse } from '../../../services/api';
 import { Button } from '../../../components/UI/Button';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import {
-  CertificateForm,
+  AddCertificate,
+  useViewCertificate,
   createCertificateColumns,
   mapCertificateToRow,
   type CertificateTableRow,
@@ -23,10 +25,14 @@ import { extractErrorMessage } from '../../../utils/errorHandler';
 import { useFetch } from '../../../hooks';
 import { createLeaveColumns, mapLeaveToRow, type LeaveTableRow } from './WorkerProfile.columns';
 import * as S from './WorkerProfile.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 export const WorkerProfile: React.FC = () => {
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
+  const { viewCertificate, viewer } = useViewCertificate();
+  /** Adding one, or the one that is being changed */
+  const [adding, setAdding] = useState<'new' | CertificateResponse | null>(null);
   const [activeTab, setActiveTab] = useState(0);
 
   const {
@@ -51,6 +57,7 @@ export const WorkerProfile: React.FC = () => {
   const {
     data: rawCertificates,
     loading: loadingCertificates,
+    error: certificatesError,
     refetch: refetchCertificates,
   } = useFetch(() => certificateService.getMyCertificates(), [], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load certificates')),
@@ -59,6 +66,7 @@ export const WorkerProfile: React.FC = () => {
   const {
     data: rawLeaveRequests,
     loading: loadingLeaveRequests,
+    error: leaveError,
     refetch: refetchLeaveRequests,
   } = useFetch(() => leaveService.getMyLeaveRequests(), [], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load leave requests')),
@@ -73,45 +81,6 @@ export const WorkerProfile: React.FC = () => {
     const list = Array.isArray(rawLeaveRequests) ? rawLeaveRequests : [];
     return list.map(mapLeaveToRow);
   }, [rawLeaveRequests]);
-
-  // Certificates handlers
-  const handleUploadCertificate = () => {
-    setGlobalModalOuterProps({
-      isOpen: true,
-      size: ModalSizes.MEDIUM,
-      fieldName: 'uploadCertificate',
-      children: (
-        <CertificateForm
-          isModal
-          onSuccess={() => {
-            resetGlobalModalOuterProps();
-            refetchCertificates();
-          }}
-        />
-      ),
-    });
-  };
-
-  const handleEditCertificate = useCallback(
-    (row: CertificateTableRow) => {
-      setGlobalModalOuterProps({
-        isOpen: true,
-        size: ModalSizes.MEDIUM,
-        fieldName: 'editCertificate',
-        children: (
-          <CertificateForm
-            isModal
-            certificate={row.raw}
-            onSuccess={() => {
-              resetGlobalModalOuterProps();
-              refetchCertificates();
-            }}
-          />
-        ),
-      });
-    },
-    [setGlobalModalOuterProps, resetGlobalModalOuterProps, refetchCertificates]
-  );
 
   const handleDeleteCertificate = useCallback(
     (row: CertificateTableRow) => {
@@ -148,10 +117,11 @@ export const WorkerProfile: React.FC = () => {
 
   const certificateActions: ITableAction<CertificateTableRow>[] = useMemo(
     () => [
-      { id: 'edit', label: 'Edit', onClick: handleEditCertificate },
+      { id: 'view', label: 'View', onClick: viewCertificate },
+      { id: 'edit', label: 'Edit', onClick: (row) => setAdding(row.raw) },
       { id: 'delete', label: 'Delete', onClick: handleDeleteCertificate, color: 'error' as const },
     ],
-    [handleEditCertificate, handleDeleteCertificate]
+    [viewCertificate, handleDeleteCertificate]
   );
 
   // Leave request handlers
@@ -243,7 +213,7 @@ export const WorkerProfile: React.FC = () => {
   const certificateColumns = useMemo(() => createCertificateColumns(), []);
   const leaveColumns = useMemo(() => createLeaveColumns(), []);
 
-  if (loadingProfile) {
+  if (loadingProfile && !profile) {
     return (
       <S.PageContent>
         <S.LoadingContainer>
@@ -253,27 +223,35 @@ export const WorkerProfile: React.FC = () => {
     );
   }
 
+  if (!profile) {
+    return (
+      <S.PageContent>
+        <LoadFailed what="your profile" onRetry={refetchProfile} />
+      </S.PageContent>
+    );
+  }
+
   return (
     <S.PageContent>
       <S.ProfileHeaderCard>
         <S.HeaderRow>
-          <AvatarUpload photoUrl={profile?.photoUrl} name={profile?.name} editable onUpload={handlePhotoUpload} />
+          <AvatarUpload photoUrl={profile.photoUrl} name={profile.name} editable onUpload={handlePhotoUpload} />
 
           <S.HeaderTop>
             <S.IdBlock>
-              <S.HeaderTitle>{profile?.name || 'Worker'}</S.HeaderTitle>
+              <S.HeaderTitle>{profile.name || 'Worker'}</S.HeaderTitle>
               <S.HeaderMetaRow>
-                {profile?.username && <span>@{profile.username}</span>}
-                {profile?.email && (
+                {profile.username && <span>@{profile.username}</span>}
+                {profile.email && (
                   <>
                     <S.HeaderMetaDot>&bull;</S.HeaderMetaDot>
                     <a href={`mailto:${profile.email}`}>{profile.email}</a>
                   </>
                 )}
-                {(profile?.telephone || profile?.mobile) && (
+                {(profile.telephone || profile.mobile) && (
                   <>
                     <S.HeaderMetaDot>&bull;</S.HeaderMetaDot>
-                    <span>{profile?.telephone || profile?.mobile}</span>
+                    <span>{profile.telephone || profile.mobile}</span>
                   </>
                 )}
               </S.HeaderMetaRow>
@@ -281,7 +259,7 @@ export const WorkerProfile: React.FC = () => {
 
             <S.HeaderActionsRow>
               {activeTab === 0 && (
-                <Button variant="contained" color="primary" onClick={handleUploadCertificate}>
+                <Button variant="contained" color="primary" onClick={() => setAdding('new')}>
                   Upload Certificate
                 </Button>
               )}
@@ -316,9 +294,11 @@ export const WorkerProfile: React.FC = () => {
           showActions
           actions={certificateActions}
           loading={loadingCertificates}
+          failed={!!certificatesError && { what: 'your certificates', onRetry: refetchCertificates }}
           emptyMessage="No certificates uploaded yet."
           rowsPerPage={10}
           showPagination
+          onRowClick={viewCertificate}
         />
       )}
 
@@ -329,6 +309,7 @@ export const WorkerProfile: React.FC = () => {
           showActions
           actions={leaveActions}
           loading={loadingLeaveRequests}
+          failed={!!leaveError && { what: 'your time off', onRetry: refetchLeaveRequests }}
           emptyMessage="No leave requests submitted yet."
           rowsPerPage={10}
           showPagination
@@ -336,6 +317,8 @@ export const WorkerProfile: React.FC = () => {
       )}
 
       {activeTab === 2 && <NotificationSettings />}
+      {adding && <AddCertificate self certificate={adding === 'new' ? undefined : adding} onSaved={refetchCertificates} onView={viewCertificate} onClose={() => setAdding(null)} />}
+      {viewer}
     </S.PageContent>
   );
 };

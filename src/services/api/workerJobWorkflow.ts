@@ -12,7 +12,6 @@ import type {
   StepAttachmentResponse,
   StepVisitLogCreateRequest,
   StepVisitLogResponse,
-  StepVisitLogSummaryResponse,
   WorkerAssignedStepResponse,
 } from '../../../workflow-api';
 import { env } from '../../config/env';
@@ -23,13 +22,10 @@ export { WorkerJobWorkflowUploadAttachmentTypeEnum };
 export type {
   JobWorkflowResponse,
   JobWorkflowStepResponse,
-  StepCommentCreateRequest,
   StepCommentResponse,
   StepTimelineItemResponse,
   StepAttachmentResponse,
-  StepVisitLogCreateRequest,
   StepVisitLogResponse,
-  StepVisitLogSummaryResponse,
   WorkerAssignedStepResponse,
 };
 

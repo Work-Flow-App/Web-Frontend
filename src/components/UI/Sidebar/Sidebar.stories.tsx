@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Sidebar } from './Sidebar';
 import { useState } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { Box } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import PeopleIcon from '@mui/icons-material/People';
@@ -10,6 +11,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 const meta = {
   title: 'UI/Sidebar',
   component: Sidebar,
+  decorators: [(Story) => <MemoryRouter><Story /></MemoryRouter>],
   parameters: {
     layout: 'fullscreen',
     docs: {

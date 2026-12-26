@@ -296,5 +296,3 @@ export const floowColors = {
     track: '#F5F5F5',
   },
 } as const;
-
-export type FloowColors = typeof floowColors;

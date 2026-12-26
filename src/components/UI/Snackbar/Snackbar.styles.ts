@@ -52,7 +52,7 @@ export const SnackbarContent = styled.div<SnackbarContentProps>`
     0 16px 40px -8px ${({ variant }) => `rgba(${getVariantAccent(variant).rgb}, 0.5)`},
     0 4px 14px rgba(0, 0, 0, ${({ isDark }) => (isDark ? 0.5 : 0.14)}),
     inset 0 1px 0 rgba(255, 255, 255, ${({ isDark }) => (isDark ? 0.1 : 0.8)});
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.45;

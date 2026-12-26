@@ -80,8 +80,9 @@ export const NavButton = styled('button')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: rem(24),
-  height: rem(24),
+  width: rem(40),
+  height: rem(40),
+  margin: `${rem(-6)} ${rem(-4)}`,
   borderRadius: '50%',
   border: 'none',
   background: 'transparent',
@@ -89,7 +90,7 @@ export const NavButton = styled('button')(({ theme }) => ({
   cursor: 'pointer',
   padding: 0,
   '& svg': {
-    fontSize: rem(16),
+    fontSize: rem(20),
   },
   '&:hover': {
     background: theme.palette.colors?.grey_100 || theme.palette.action.hover,

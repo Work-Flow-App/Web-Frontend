@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { companyMemberService } from '../services/api/companyMember';
+import { useQueryClient } from '@tanstack/react-query';
+import { queries } from '../services/queries';
 import type { CompanyRole, MemberResponse } from '../services/api/companyMember';
 import { MemberResponseCompanyRoleEnum } from '../../workflow-api';
 import { decodeJWT } from '../utils/jwt';
@@ -7,6 +8,8 @@ import { useAuth } from './AuthContext';
 
 export interface CompanyRoleContextValue {
   companyRole: CompanyRole | null;
+  /** The office team. The owner isn't always in it. */
+  members: MemberResponse[];
   isLoading: boolean;
   canEdit: boolean;
   canDelete: boolean;
@@ -39,12 +42,15 @@ const MANAGER_ROLES: CompanyRole[] = [
 
 export const CompanyRoleProvider = ({ children }: { children: ReactNode }) => {
   const { accessToken, userRole } = useAuth();
+  const queryClient = useQueryClient();
   const [companyRole, setCompanyRole] = useState<CompanyRole | null>(null);
+  const [members, setMembers] = useState<MemberResponse[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const refresh = useCallback(async (): Promise<void> => {
     if (!accessToken || (userRole !== 'ROLE_COMPANY' && userRole !== 'COMPANY')) {
       setCompanyRole(null);
+      setMembers([]);
       return;
     }
 
@@ -52,8 +58,8 @@ export const CompanyRoleProvider = ({ children }: { children: ReactNode }) => {
     const sub = payload?.sub ?? null;
 
     try {
-      const { data } = await companyMemberService.getMembers();
-      const members = data as MemberResponse[];
+      const members = await queryClient.fetchQuery(queries.members());
+      setMembers(members);
 
       let currentMember: MemberResponse | undefined;
 
@@ -77,7 +83,7 @@ export const CompanyRoleProvider = ({ children }: { children: ReactNode }) => {
     } catch {
       // silently fail
     }
-  }, [accessToken, userRole]);
+  }, [accessToken, userRole, queryClient]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -90,6 +96,7 @@ export const CompanyRoleProvider = ({ children }: { children: ReactNode }) => {
     <CompanyRoleContext.Provider
       value={{
         companyRole,
+        members,
         isLoading,
         canEdit: has(EDIT_ROLES),
         canDelete: has(MANAGER_ROLES),

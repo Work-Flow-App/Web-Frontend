@@ -119,7 +119,7 @@ export const JobDocumentsTab: React.FC<JobDocumentsTabProps> = ({ job }) => {
   }, [fetchAllDocuments]);
 
   const handleDownloadAttachment = (document: DocumentWithStep) => {
-    if (document.fileUrl) window.open(document.fileUrl, '_blank');
+    if (document.fileUrl) window.open(document.fileUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleDelete = async (document: DocumentWithStep) => {
@@ -216,7 +216,7 @@ export const JobDocumentsTab: React.FC<JobDocumentsTabProps> = ({ job }) => {
                     Open
                   </S.DocCardActionButton>
                   <S.DocCardActionButton
-                    onClick={() => inv.presignedUrl && window.open(inv.presignedUrl, '_blank')}
+                    onClick={() => inv.presignedUrl && window.open(inv.presignedUrl, '_blank', 'noopener,noreferrer')}
                     disabled={!inv.presignedUrl}
                   >
                     <DownloadIcon />

@@ -1,3 +1,4 @@
+import { shortDate } from '../../../utils/shortDate';
 import React, { useCallback, useMemo } from 'react';
 import { CircularProgress, IconButton } from '@mui/material';
 import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
@@ -15,6 +16,7 @@ import { extractErrorMessage } from '../../../utils/errorHandler';
 import { useFetch } from '../../../hooks';
 import { formatAddress } from '../../../utils/googleGeocoding';
 import * as M from '../styles/WorkerMobile.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 interface AssetRow {
   assignmentId: number;
@@ -44,7 +46,7 @@ export const WorkerAssets: React.FC = () => {
   const { showError } = useSnackbar();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
 
-  const { data, loading, refetch } = useFetch(() => assetService.getMyAssignedAssets(), [], {
+  const { data, loading, error, refetch } = useFetch(() => assetService.getMyAssignedAssets(), [], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load your assigned assets')),
   });
 
@@ -95,6 +97,8 @@ export const WorkerAssets: React.FC = () => {
         <M.LoadingBox>
           <CircularProgress size={28} />
         </M.LoadingBox>
+      ) : rows.length === 0 && error ? (
+        <LoadFailed what="your equipment" onRetry={refetch} />
       ) : rows.length === 0 ? (
         <M.EmptyState>
           <BuildOutlinedIcon />
@@ -136,7 +140,7 @@ export const WorkerAssets: React.FC = () => {
                   <M.InfoLine>
                     <EventOutlinedIcon />
                     <span>
-                      Assigned {new Date(row.assignedAt).toLocaleDateString()}
+                      Assigned {shortDate(row.assignedAt)}
                       {row.expectedDurationDays != null &&
                         ` · expected ${row.expectedDurationDays} ${row.expectedDurationDays === 1 ? 'day' : 'days'}`}
                     </span>

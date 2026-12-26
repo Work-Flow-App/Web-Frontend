@@ -1,10 +1,10 @@
 import { rem } from '../components/UI/Typography/utility';
 
-// Typography system - Manrope from Figma
+// Typography system - one font everywhere: Inter
 // Based on design system with sizes from XS to 9XL
 export default {
   fontFamily: [
-    'Manrope',
+    'Inter',
     '-apple-system',
     'BlinkMacSystemFont',
     '"Segoe UI"',

@@ -1,6 +1,5 @@
 import { rem, Bold } from '../Typography/utility';
 import { Box, styled } from '@mui/material';
-import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined';
 import { ModalSizes } from './enums';
 import { floowColors } from '../../../theme/colors';
 
@@ -16,6 +15,7 @@ export const ModalContainerWrapper = styled(Box, {
   display: 'flex',
   height: 'fit-content',
   maxHeight: '90vh',
+  // As wide as its size allows, and never wider than the screen
   width: '90vw',
   maxWidth: rem(600),
   ...(size === ModalSizes.MEDIUM && {
@@ -37,14 +37,7 @@ export const ModalContainerWrapper = styled(Box, {
   zIndex: ZIndex,
 
   [breakpoints.up('sm')]: {
-    width: rem(600),
     maxHeight: '85vh',
-    ...(size === ModalSizes.MEDIUM && {
-      width: rem(900),
-    }),
-    ...(size === ModalSizes.LARGE && {
-      width: rem(1200),
-    }),
   },
 }));
 
@@ -66,12 +59,6 @@ export const ModalContentWrapper = styled(Box)(() => ({
   height: 'auto',
   width: '100%',
   flexDirection: 'column',
-}));
-
-export const ModalContentContainer = styled(Box)(() => ({
-  display: 'flex',
-  height: '100%',
-  width: '100%',
 }));
 
 export const ModalHeaderWrapper = styled(Box)(({ theme: { palette, breakpoints } }) => ({
@@ -153,66 +140,6 @@ export const ModalHeaderContent = styled(Box)(() => ({
   gap: rem(4),
 }));
 
-export const ModalBackWrapper = styled(Box)(() => ({
-  display: 'flex',
-  position: 'absolute',
-  height: '100%',
-  left: 0,
-  top: 0,
-  gap: rem(8),
-  justifyContent: 'flex-start',
-  alignItems: 'center',
-  cursor: 'pointer',
-}));
-
-export const ModalBackText = styled(Box)(({ theme: { palette } }) => ({
-  display: 'flex',
-  color: palette.primary.main,
-  fontSize: rem(14),
-  fontWeight: Bold._500,
-  lineHeight: rem(20),
-}));
-
-export const ModalActionButton = styled(Box)(({ theme: { palette, breakpoints } }) => ({
-  display: 'flex',
-  flexDirection: 'row',
-  justifyContent: 'center',
-  alignItems: 'center',
-  padding: `${rem(12)} ${rem(24)}`,
-  gap: rem(10),
-  height: rem(48),
-  width: '100%',
-  borderRadius: rem(8),
-  cursor: 'pointer',
-  fontSize: rem(16),
-  fontWeight: Bold._600,
-  lineHeight: rem(27),
-  letterSpacing: '0.005em',
-  transition: 'all 0.2s ease',
-
-  [breakpoints.up('sm')]: {
-    height: rem(51),
-    flex: '1 1 0',
-    width: 'auto',
-  },
-
-  '&:first-of-type': {
-    backgroundColor: palette.common.black,
-    color: palette.common.white,
-    '&:hover': {
-      backgroundColor: palette.grey[800],
-    },
-  },
-
-  '&:last-of-type': {
-    backgroundColor: palette.grey[100],
-    color: palette.common.black,
-    '&:hover': {
-      backgroundColor: palette.grey[200],
-    },
-  },
-}));
-
 export const ModalTitle = styled(Box)(({ theme: { palette, breakpoints } }) => ({
   display: 'flex',
   justifyContent: 'flex-start',
@@ -232,23 +159,6 @@ export const ModalTitle = styled(Box)(({ theme: { palette, breakpoints } }) => (
   '&.alignCenter': {
     justifyContent: 'center',
   },
-}));
-
-export const ModalSubtitle = styled(Box)(({ theme: { palette } }) => ({
-  display: 'flex',
-  color: palette.grey[600],
-  fontSize: rem(14),
-  fontWeight: Bold._500,
-  lineHeight: rem(20),
-  letterSpacing: '0.005em',
-}));
-
-export const ModalBackIcon = styled(ArrowBackIosNewOutlinedIcon)(({ theme: { palette } }) => ({
-  display: 'flex',
-  color: palette.primary.main,
-  height: rem(14),
-  width: rem(14),
-  fontSize: rem(10),
 }));
 
 export const ModalHeaderButton = styled(Box)(() => ({

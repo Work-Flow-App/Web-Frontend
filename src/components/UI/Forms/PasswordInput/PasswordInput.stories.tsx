@@ -41,63 +41,18 @@ export const Default: Story = {
   ),
 };
 
-// With helper text
-export const WithHelperText: Story = {
-  args: {
-    name: 'password',
-    label: 'Password',
-    placeholder: 'Enter your password',
-    helperText: 'Must be at least 8 characters',
-  },
-  render: (args) => (
-    <FormWrapper>
-      <div style={{ width: '300px' }}>
-        <PasswordInput {...args} />
-      </div>
-    </FormWrapper>
-  ),
-};
-
 // With error
 export const WithError: Story = {
   args: {
     name: 'password',
     label: 'Password',
     placeholder: 'Enter your password',
-    error: { message: 'Password is required' },
+    error: { type: 'required', message: 'Password is required' },
   },
   render: (args) => (
     <FormWrapper>
       <div style={{ width: '300px' }}>
         <PasswordInput {...args} />
-      </div>
-    </FormWrapper>
-  ),
-};
-
-// Different sizes
-export const Sizes: Story = {
-  render: () => (
-    <FormWrapper>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '300px' }}>
-        <PasswordInput
-          name="password-small"
-          label="Small"
-          placeholder="Small password input"
-          size="small"
-        />
-        <PasswordInput
-          name="password-medium"
-          label="Medium"
-          placeholder="Medium password input"
-          size="medium"
-        />
-        <PasswordInput
-          name="password-large"
-          label="Large"
-          placeholder="Large password input"
-          size="large"
-        />
       </div>
     </FormWrapper>
   ),
@@ -145,7 +100,6 @@ export const WithoutToggle: Story = {
     label: 'Password',
     placeholder: 'Enter your password',
     showToggle: false,
-    helperText: 'No visibility toggle',
   },
   render: (args) => (
     <FormWrapper>
@@ -158,6 +112,7 @@ export const WithoutToggle: Story = {
 
 // Form example - Signup
 export const SignupForm: Story = {
+  args: { name: 'password' },
   render: () => {
     const SignupExample = () => {
       const methods = useForm();
@@ -176,7 +131,6 @@ export const SignupForm: Story = {
                 name="password"
                 label="Password"
                 placeholder="Create a password"
-                helperText="Minimum 8 characters"
               />
               <PasswordInput
                 name="confirmPassword"
@@ -209,6 +163,7 @@ export const SignupForm: Story = {
 
 // Form example - Login
 export const LoginForm: Story = {
+  args: { name: 'password' },
   render: () => {
     const LoginExample = () => {
       const methods = useForm();

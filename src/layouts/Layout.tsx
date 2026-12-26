@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary/ErrorBoundary';
 import { Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { Menu, MenuItem, ListItemIcon, ListItemText, Badge, Box, CircularProgress } from '@mui/material';
@@ -17,11 +17,12 @@ import WorkIcon from '@mui/icons-material/Work';
 import DescriptionIcon from '@mui/icons-material/Description';
 import BusinessIcon from '@mui/icons-material/Business';
 import BuildIcon from '@mui/icons-material/Build';
-import CategoryIcon from '@mui/icons-material/Category';
 import PersonIcon from '@mui/icons-material/Person';
 import LogoutIcon from '@mui/icons-material/Logout';
+import DevicesIcon from '@mui/icons-material/Devices';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
@@ -38,7 +39,6 @@ import { UsageWarningBanner } from '../components/UI/UsageWarningBanner';
 import { NotificationDropdown, resolveNotificationTargetUrl } from '../components/UI/NotificationList';
 import type { INotification } from '../components/UI/NotificationList';
 import { mapNotificationToItem } from '../components/UI/NotificationList/mapNotification';
-import { companyService } from '../services/api/company';
 import { useSessionRestore } from '../hooks/useSessionRestore';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -46,6 +46,7 @@ import { useNotifications } from '../contexts/NotificationContext';
 import { useSnackbar } from '../contexts/SnackbarContext';
 import { isWorkerRole } from '../utils/roles';
 import { SubscriptionStatusResponseStatusEnum } from '../../workflow-api';
+import { LogoutEverywhere } from './LogoutEverywhere';
 import * as S from './Layout.styles';
 import { Place } from '@mui/icons-material';
 
@@ -56,12 +57,14 @@ const RightActions = ({
   userInitials = 'U',
   isWorker = false,
   onLogout,
+  onLogoutEverywhere,
   onViewProfile,
   onViewSettings,
 }: {
   userInitials?: string;
   isWorker?: boolean;
   onLogout: () => void;
+  onLogoutEverywhere: () => void;
   onViewProfile: () => void;
   onViewSettings: () => void;
 }) => {
@@ -138,7 +141,18 @@ const RightActions = ({
           <ListItemIcon>
             <LogoutIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Logout</ListItemText>
+          <ListItemText>Log out</ListItemText>
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            handleClose();
+            onLogoutEverywhere();
+          }}
+        >
+          <ListItemIcon>
+            <DevicesIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText secondary="Lost a phone? Use this">Log out everywhere</ListItemText>
         </MenuItem>
       </Menu>
     </S.RightActionsContainer>
@@ -258,7 +272,7 @@ const NotificationBell = () => {
             padding: 0,
             fontSize: '0.8125rem',
             fontWeight: 600,
-            fontFamily: 'Manrope, sans-serif',
+            fontFamily: 'Inter, sans-serif',
             color: 'primary.main',
             cursor: 'pointer',
             '&:hover': { textDecoration: 'underline' },
@@ -268,9 +282,9 @@ const NotificationBell = () => {
         </Box>
       }
       trigger={
-        <S.ActionButton role="button" aria-label="Notifications">
+        <S.ActionButton aria-label="Notifications">
           <Badge badgeContent={unreadCount} color="error" max={99}>
-            <NotificationsOutlinedIcon fontSize="small" />
+            <NotificationsOutlinedIcon sx={{ fontSize: 22 }} />
           </Badge>
         </S.ActionButton>
       }
@@ -302,24 +316,18 @@ const NotificationBell = () => {
  * ```
  */
 export const Layout: React.FC = () => {
-  // On phones the sidebar is a slide-in drawer, so it starts closed there
+  // A slide-in drawer on phones and a wide strip on tablets, so it starts closed on both
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width:599.95px)').matches
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width:1023.95px)').matches
   );
+  const [leavingEverywhere, setLeavingEverywhere] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
   // Wait for session restoration before rendering protected content
   const { isRestoring, hasSession } = useSessionRestore();
-  const { status: subscriptionStatus, refresh: refreshSubscription } = useSubscription();
+  const { status: subscriptionStatus } = useSubscription();
   const { userRole, logout } = useAuth();
-
-  // Re-fetch subscription status once session is confirmed — handles post-login race condition
-  useEffect(() => {
-    if (!isRestoring && hasSession) {
-      refreshSubscription();
-    }
-  }, [isRestoring, hasSession, refreshSubscription]);
 
   const trialDaysLeft = useMemo(() => {
     if (subscriptionStatus?.status !== SubscriptionStatusResponseStatusEnum.Trial) return null;
@@ -334,26 +342,10 @@ export const Layout: React.FC = () => {
 
   const isWorker = isWorkerRole(userRole);
 
-  const [userInitials, setUserInitials] = useState(roleInitials);
-
-  // Update initials from company name once profile loads (company users only)
-  useEffect(() => {
-    if (isWorker) return;
-    companyService
-      .getProfile()
-      .then((response) => {
-        const name = response.data.name;
-        if (name) {
-          const words = name.trim().split(/\s+/);
-          const initials =
-            words.length >= 2 ? (words[0][0] + words[1][0]).toUpperCase() : name.substring(0, 2).toUpperCase();
-          setUserInitials(initials);
-        }
-      })
-      .catch(() => {
-        // Keep role-based initials if profile fetch fails
-      });
-  }, [isWorker]);
+  // The company's initials once its name is known. Shares the request every page makes.
+  const { data: company } = useQuery({ ...queries.companyProfile(), enabled: hasSession && !isWorker });
+  const words = (company?.name ?? '').trim().split(/\s+/);
+  const userInitials = (words.length >= 2 ? words[0][0] + words[1][0] : words[0].substring(0, 2)).toUpperCase() || roleInitials;
 
   // Navigate to profile (company has a profile page; worker goes to dashboard)
   const handleViewProfile = () => {
@@ -483,22 +475,7 @@ export const Layout: React.FC = () => {
       label: plain('Equipment', 'Assets'),
       altLabel: 'Assets',
       icon: <BuildIcon />,
-      children: [
-        {
-          id: 'assets-list',
-          label: plain('All equipment', 'All Assets'),
-          altLabel: 'All Assets',
-          icon: <BuildIcon />,
-          href: '/company/assets',
-        },
-        {
-          id: 'asset-groups',
-          label: plain('Equipment groups', 'Asset Groups'),
-          altLabel: 'Asset Groups',
-          icon: <CategoryIcon />,
-          href: '/company/assets/groups',
-        },
-      ],
+      href: '/company/assets',
     },
     {
       id: 'line-items',
@@ -509,6 +486,7 @@ export const Layout: React.FC = () => {
       href: '/company/line-items',
     },
     { id: 'forms', group: 'Resources', label: 'Forms', icon: <DescriptionOutlinedIcon />, href: '/company/forms' },
+    { id: 'invoices', group: 'Resources', label: 'Invoices', icon: <ReceiptLongIcon />, href: '/company/invoices' },
   ];
 
   const workerSidebarItems: SidebarItem[] = [
@@ -598,6 +576,7 @@ export const Layout: React.FC = () => {
                 userInitials={userInitials}
                 isWorker={isWorker}
                 onLogout={handleLogout}
+                onLogoutEverywhere={() => setLeavingEverywhere(true)}
                 onViewProfile={handleViewProfile}
                 onViewSettings={handleViewSettings}
               />
@@ -610,6 +589,7 @@ export const Layout: React.FC = () => {
         <SubscriptionBanner />
         {!isWorker && <UsageWarningBanner />}
         <UpgradePrompt />
+        <LogoutEverywhere open={leavingEverywhere} onClose={() => setLeavingEverywhere(false)} />
 
         {/* Dynamic Content Area - Changes based on route */}
         <S.MainContent>

@@ -34,7 +34,7 @@ export const useGlobalModalInnerContext = () => {
 };
 
 // The context provider
-export const GlobalModalInnerContextProvider = ({ children }: IGlobalModalInnerContextProvider): JSX.Element => {
+export const GlobalModalInnerContextProvider = ({ children }: IGlobalModalInnerContextProvider) => {
   const [activeScreen, setActiveScreen] = useState<number>(0);
   const [modalTitle, setModalTitle] = useState<string>('');
   const [globalModalInnerConfig, setGlobalModalInnerConfig] = useState<IGlobalModalInnerContextConfigProps>({});

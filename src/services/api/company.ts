@@ -14,16 +14,10 @@ import { axiosInstance } from './axiosConfig';
 export type {
   CompanyProfileResponse,
   CompanyProfileUpdateRequest,
-  CompanyDashboardResponse,
   CompanyDocumentResponse,
   CompanyPostResponse,
-  CompanyPostCreateRequest,
-  CompanyPostUpdateRequest,
-  CompanyPostAttachmentResponse,
-  CompanyPostGroupRequest,
   CompanyPostGroupResponse,
-  PublicCompanyProfileResponse,
-  UsageSummaryResponse,
+  PublicCompanyProfileResponse
 } from '../../../workflow-api';
 
 export interface CompanyDocumentUploadPayload {
@@ -63,10 +57,6 @@ export const companyService = {
 
   async updateProfile(data: CompanyProfileUpdateRequest) {
     return await getCompanyApi().companyUpdateProfile(data);
-  },
-
-  async getDashboard() {
-    return await getCompanyApi().companyGetDashboard();
   },
 
   async getUsage() {

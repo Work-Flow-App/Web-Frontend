@@ -10,7 +10,6 @@ export const LogoBox = styled(Box)(({ theme }) => ({
   backgroundColor: theme.palette.colors?.grey_50 || theme.palette.background.default,
   position: 'relative',
   flex: 'none',
-  overflow: 'hidden',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -20,6 +19,7 @@ export const LogoImage = styled('img')(() => ({
   width: '100%',
   height: '100%',
   objectFit: 'cover',
+  borderRadius: 'inherit',
 }));
 
 export const LogoInitials = styled(Typography)(({ theme }) => ({

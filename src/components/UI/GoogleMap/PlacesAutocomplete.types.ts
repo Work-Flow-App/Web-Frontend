@@ -10,4 +10,6 @@ export interface PlacesAutocompleteProps {
   onPlaceSelect: (place: PlaceDetails) => void;
   placeholder?: string;
   defaultValue?: string;
+  /** Ready to type in as soon as it appears */
+  autoFocus?: boolean;
 }

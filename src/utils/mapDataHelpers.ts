@@ -2,22 +2,53 @@ import type { JobResponse, WorkerResponse, ClientResponse, CustomerResponse, Fie
 import type { PlaceDetails, WorkerMarkerData, JobMarkerData, JobLocationMarkerData } from '../components/UI/GoogleMap/GoogleMap.types';
 import { geocodeAddress as googleGeocodeAddress } from './googleGeocoding';
 import { extractFieldValue } from './fieldValueHelper';
+import { fewAtATime } from './fewAtATime';
 
 // Kept as a re-export so existing imports of `geocodeAddress` from this file
 // keep working — the implementation itself lives in the single shared
 // geocoding module (Google only; the previous Nominatim-based version here
 // was a second, less accurate, unrelated geocoding backend).
-// Successful lookups are cached for the session so the same address is never
-// sent to Google twice; misses aren't cached since Maps may not have loaded yet.
-const geocodeCache = new Map<string, { lat: number; lng: number }>();
-
-export async function geocodeAddress(address: string): Promise<{ lat: number; lng: number } | null> {
-  const cached = geocodeCache.get(address);
-  if (cached) return cached;
-  const result = await googleGeocodeAddress(address);
-  if (result?.location) geocodeCache.set(address, result.location);
-  return result?.location ?? null;
+// Found places are kept while the tab is open, so the same address is never sent to Google
+// twice, not even after a refresh. Misses aren't kept, since Maps may not have loaded yet.
+type Point = { lat: number; lng: number };
+const PLACES = 'map-places';
+const foundPlaces = new Map<string, Point>();
+try {
+  Object.entries(JSON.parse(sessionStorage.getItem(PLACES) ?? '{}') as Record<string, Point>).forEach(([address, point]) => foundPlaces.set(address, point));
+} catch {
+  // Private browsing: places are looked up again next time
 }
+const looking = new Map<string, Promise<Point | null>>();
+let saving: ReturnType<typeof setTimeout> | undefined;
+const savePlaces = () => {
+  saving ??= setTimeout(() => {
+    saving = undefined;
+    try {
+      sessionStorage.setItem(PLACES, JSON.stringify(Object.fromEntries(foundPlaces)));
+    } catch {
+      // Full or blocked: the copy in memory still works
+    }
+  }, 1000);
+};
+
+export function geocodeAddress(address: string): Promise<Point | null> {
+  const known = foundPlaces.get(address);
+  if (known) return Promise.resolve(known);
+  const running = looking.get(address);
+  if (running) return running;
+  const lookup = googleGeocodeAddress(address)
+    .then((result) => {
+      if (!result?.location) return null;
+      foundPlaces.set(address, result.location);
+      savePlaces();
+      return result.location;
+    })
+    .finally(() => looking.delete(address));
+  looking.set(address, lookup);
+  return lookup;
+}
+
+const byId = <T extends { id?: number }>(all: T[]) => new Map(all.map((one) => [one.id, one]));
 
 /**
  * Prepare map markers from jobs, workers, and clients data.
@@ -26,9 +57,11 @@ export async function geocodeAddress(address: string): Promise<{ lat: number; ln
 export async function prepareWorkerJobMarkers(
   jobs: JobResponse[],
   workers: WorkerResponse[],
-  clients: ClientResponse[]
+  clients: ClientResponse[],
+  geocodeFn: (address: string) => Promise<Point | null> = geocodeAddress
 ): Promise<PlaceDetails[]> {
-  const markers: PlaceDetails[] = [];
+  const workerOf = byId(workers);
+  const clientOf = byId(clients);
 
   // Group jobs by worker
   const jobsByWorker = new Map<number, JobResponse[]>();
@@ -46,9 +79,9 @@ export async function prepareWorkerJobMarkers(
   // are right now), then falling back to whichever assigned job resolves to
   // a location first. A worker with several jobs still only gets one pin;
   // all of their jobs are listed in that pin's info window.
-  for (const [workerId, workerJobs] of jobsByWorker.entries()) {
-    const worker = workers.find((w) => w.id === workerId);
-    if (!worker) continue;
+  const markers = await fewAtATime([...jobsByWorker], async ([workerId, workerJobs]): Promise<PlaceDetails | null> => {
+    const worker = workerOf.get(workerId);
+    if (!worker) return null;
 
     const orderedJobs = [...workerJobs].sort((a, b) =>
       a.status === 'IN_PROGRESS' && b.status !== 'IN_PROGRESS' ? -1 : 0
@@ -76,16 +109,16 @@ export async function prepareWorkerJobMarkers(
       ].filter(Boolean);
 
       if (jobAddressParts.length > 0) {
-        location = await googleGeocodeAddress(jobAddressParts.join(', ')).then((r) => r?.location ?? null);
+        location = await geocodeFn(jobAddressParts.join(', '));
         if (location) {
           locatedJob = job;
           break;
         }
       }
 
-      const client = clients.find((c) => c.id === job.clientId);
+      const client = clientOf.get(job.clientId);
       if (client?.address) {
-        location = await googleGeocodeAddress(client.address).then((r) => r?.location ?? null);
+        location = await geocodeFn(client.address);
         if (location) {
           locatedJob = job;
           break;
@@ -93,9 +126,9 @@ export async function prepareWorkerJobMarkers(
       }
     }
 
-    if (!location || !locatedJob) continue;
+    if (!location || !locatedJob) return null;
 
-    const client = clients.find((c) => c.id === locatedJob!.clientId);
+    const client = clientOf.get(locatedJob.clientId);
     const displayAddress =
       [locatedJob.address?.street, locatedJob.address?.city, locatedJob.address?.state, locatedJob.address?.postalCode, locatedJob.address?.country]
         .filter(Boolean)
@@ -103,7 +136,7 @@ export async function prepareWorkerJobMarkers(
 
     // Prepare job data for this worker
     const jobMarkers: JobMarkerData[] = workerJobs.map((job) => {
-      const jobClient = clients.find((c) => c.id === job.clientId);
+      const jobClient = clientOf.get(job.clientId);
 
       return {
         jobId: job.id || 0,
@@ -124,16 +157,15 @@ export async function prepareWorkerJobMarkers(
       jobs: jobMarkers,
     };
 
-    // Create the marker
-    markers.push({
+    return {
       name: worker.name || 'Unknown Worker',
       address: displayAddress,
       location,
       workerData,
-    });
-  }
+    };
+  });
 
-  return markers;
+  return markers.filter((marker) => marker !== null);
 }
 
 /**
@@ -148,10 +180,12 @@ export async function prepareJobLocationMarkers(
   customers: CustomerResponse[] = [],
   geocodeFn: (address: string) => Promise<{ lat: number; lng: number } | null> = geocodeAddress
 ): Promise<PlaceDetails[]> {
-  const markers: PlaceDetails[] = [];
+  const workerOf = byId(workers);
+  const clientOf = byId(clients);
+  const customerOf = byId(customers);
 
-  for (const job of jobs) {
-    if (!job.address) continue;
+  const markers = await fewAtATime(jobs, async (job): Promise<PlaceDetails | null> => {
+    if (!job.address) return null;
 
     let location: { lat: number; lng: number } | null = null;
 
@@ -167,15 +201,15 @@ export async function prepareJobLocationMarkers(
         job.address.country,
       ].filter(Boolean);
 
-      if (addressParts.length === 0) continue;
+      if (addressParts.length === 0) return null;
       location = await geocodeFn(addressParts.join(', '));
     }
 
-    if (!location) continue;
+    if (!location) return null;
 
-    const client = clients.find((c) => c.id === job.clientId);
-    const customer = customers.find((c) => c.id === job.customerId);
-    const worker = workers.find((w) => (job.assignedWorkerIds ?? []).includes(w.id!));
+    const client = clientOf.get(job.clientId);
+    const customer = customerOf.get(job.customerId);
+    const worker = (job.assignedWorkerIds ?? []).map((id) => workerOf.get(id)).find(Boolean);
 
     const addressParts = [
       job.address.street,
@@ -195,15 +229,15 @@ export async function prepareJobLocationMarkers(
       templateName: job.templateName,
     };
 
-    markers.push({
+    return {
       address: addressParts.join(', '),
       name: `Job #${job.id}`,
       location,
       jobLocationData,
-    });
-  }
+    };
+  });
 
-  return markers;
+  return markers.filter((marker) => marker !== null);
 }
 
 /** A job's fieldValues map is keyed by field ID, and each entry carries the

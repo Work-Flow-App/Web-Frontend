@@ -19,10 +19,6 @@ export const lineItemService = {
     return getLineItemsApi().lineItemGetAll();
   },
 
-  getById(id: number) {
-    return getLineItemsApi().lineItemGet(id);
-  },
-
   create(data: LineItemCreateRequest) {
     return getLineItemsApi().lineItemCreate(data);
   },

@@ -33,7 +33,8 @@ function isGoogleMapsReady(): boolean {
 }
 
 export function getGeocoder(): google.maps.Geocoder | null {
-  if (!isGoogleMapsReady()) return null;
+  // When the maps script fails halfway, google.maps is there without its classes
+  if (!isGoogleMapsReady() || typeof window.google.maps.Geocoder !== 'function') return null;
   if (!geocoderInstance) geocoderInstance = new google.maps.Geocoder();
   return geocoderInstance;
 }

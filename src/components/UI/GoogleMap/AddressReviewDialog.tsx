@@ -1,17 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { PlaceDetails, AddressReviewDialogProps } from './GoogleMap.types';
 import { formatAddress } from '../../../utils/googleGeocoding';
-import { Button } from '../Button';
-import {
-  ModalContentWrapper,
-  ModalHeaderWrapper,
-  ModalHeaderContent,
-  ModalTitle,
-  ModalSubtitle,
-  ModalBody,
-  ModalFooterWrapper,
-} from '../GlobalModal/GlobalModal.styled';
-import { StyledDialog, ReviewFieldsGrid, ReviewFieldLabel, ReviewFieldInput } from './AddressReviewDialog.styles';
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
+import * as S from './AddressReviewDialog.styles';
 
 interface AddressFormValues {
   street: string;
@@ -37,14 +28,12 @@ const toFormValues = (place: PlaceDetails | null): AddressFormValues => ({
  * `confirmBeforeSelect` prop, which is what opens this. Purely controlled: it never
  * calls anything itself, it just hands the edited structured address back on confirm.
  *
- * Built from the same header/body/footer chrome and Button component as the app's
- * GlobalModal, so it reads as the same "family" of modal instead of a one-off — it just
- * can't actually render through GlobalModal itself, since GlobalModal is a single global
- * slot and this dialog frequently needs to stack on top of one that's already open (e.g.
- * picking a location inside the Add Job Wizard).
+ * It can't render through the app's GlobalModal, since that is a single global slot and this
+ * often opens on top of one, such as when picking a location while adding a job.
  */
 const AddressReviewDialog: React.FC<AddressReviewDialogProps> = ({ open, initialValue, onConfirm, onCancel }) => {
   const [values, setValues] = useState<AddressFormValues>(EMPTY_VALUES);
+  const confirmRef = useRef<HTMLButtonElement>(null);
 
   // Reseed the editable fields every time the dialog opens with a new pick — this is a
   // review step for whatever was just selected, not a persistent form.
@@ -58,7 +47,10 @@ const AddressReviewDialog: React.FC<AddressReviewDialogProps> = ({ open, initial
 
   const canConfirm = values.street.trim().length > 0;
 
-  const handleConfirm = () => {
+  const handleConfirm = (event: React.FormEvent) => {
+    event.preventDefault();
+    // React also passes this on to a form this was opened from, which must not be sent with it
+    event.stopPropagation();
     if (!canConfirm) return;
     const composedAddress = formatAddress(values);
     const fallbackLocation = initialValue ?? { location: { lat: 0, lng: 0 }, isManualAddressOnly: true };
@@ -73,49 +65,59 @@ const AddressReviewDialog: React.FC<AddressReviewDialogProps> = ({ open, initial
     });
   };
 
+  const field = (name: keyof AddressFormValues, label: string) => (
+    <S.FieldLabel>
+      {label}
+      <S.FieldInput value={values[name]} onChange={handleChange(name)} />
+    </S.FieldLabel>
+  );
+  const { street, ...rest } = values;
+
   return (
-    <StyledDialog open={open} onClose={onCancel} fullWidth maxWidth="xs">
-      <ModalContentWrapper>
-        <ModalHeaderWrapper>
-          <ModalHeaderContent>
-            <ModalTitle>Review Address</ModalTitle>
-            <ModalSubtitle>Please confirm or edit the location details before saving.</ModalSubtitle>
-          </ModalHeaderContent>
-        </ModalHeaderWrapper>
-        <ModalBody>
-          <ReviewFieldsGrid>
-            <div>
-              <ReviewFieldLabel>Street Address</ReviewFieldLabel>
-              <ReviewFieldInput value={values.street} onChange={handleChange('street')} autoFocus fullWidth aria-label="Street Address" />
-            </div>
-            <div>
-              <ReviewFieldLabel>City</ReviewFieldLabel>
-              <ReviewFieldInput value={values.city} onChange={handleChange('city')} fullWidth aria-label="City" />
-            </div>
-            <div>
-              <ReviewFieldLabel>State/Region</ReviewFieldLabel>
-              <ReviewFieldInput value={values.state} onChange={handleChange('state')} fullWidth aria-label="State/Region" />
-            </div>
-            <div>
-              <ReviewFieldLabel>Postal Code</ReviewFieldLabel>
-              <ReviewFieldInput value={values.postalCode} onChange={handleChange('postalCode')} fullWidth aria-label="Postal Code" />
-            </div>
-            <div>
-              <ReviewFieldLabel>Country</ReviewFieldLabel>
-              <ReviewFieldInput value={values.country} onChange={handleChange('country')} fullWidth aria-label="Country" />
-            </div>
-          </ReviewFieldsGrid>
-        </ModalBody>
-        <ModalFooterWrapper>
-          <Button size="small" variant="outlined" color="secondary" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button size="small" variant="contained" color="primary" onClick={handleConfirm} disabled={!canConfirm}>
-            Confirm &amp; Save
-          </Button>
-        </ModalFooterWrapper>
-      </ModalContentWrapper>
-    </StyledDialog>
+    <S.StyledDialog
+      open={open}
+      onClose={onCancel}
+      fullWidth
+      maxWidth="xs"
+      aria-labelledby="address-review-title"
+      // On the button rather than a box: Enter confirms, and no keyboard covers it on a phone
+      slotProps={{ transition: { onEntered: () => confirmRef.current?.focus() } }}
+    >
+      <S.Form
+        onSubmit={handleConfirm}
+        // Enter saves this window; whatever it was opened from may use the key for something else
+        onKeyDown={(e: React.KeyboardEvent) => e.key === 'Enter' && e.stopPropagation()}
+      >
+        <S.Summary>
+          <PlaceOutlinedIcon />
+          <div>
+            <p>Is this the right address?</p>
+            <h2 id="address-review-title">{street.trim() || 'No street yet'}</h2>
+            <p>{formatAddress(rest)}</p>
+          </div>
+        </S.Summary>
+        <S.Fields>
+          {initialValue?.isManualAddressOnly && (
+            <S.Note>Google doesn&apos;t know this address, so it won&apos;t show on the map. You can still use it.</S.Note>
+          )}
+          {field('street', 'Street')}
+          <S.Pair>
+            {field('city', 'Town or city')}
+            {field('postalCode', 'Postcode')}
+          </S.Pair>
+          <S.Pair>
+            {field('state', 'County or state')}
+            {field('country', 'Country')}
+          </S.Pair>
+        </S.Fields>
+        <S.Buttons>
+          <S.Confirm ref={confirmRef} type="submit" disabled={!canConfirm}>
+            Use this address
+          </S.Confirm>
+          <S.Back onClick={onCancel}>Go back</S.Back>
+        </S.Buttons>
+      </S.Form>
+    </S.StyledDialog>
   );
 };
 

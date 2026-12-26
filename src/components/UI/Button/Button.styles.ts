@@ -88,30 +88,30 @@ export const StyledButton = styled(MuiButton, {
     switch (buttonSize) {
       case 'small':
         return {
-          height: rem(36),
+          height: rem(38),
           padding: `${rem(8)} ${rem(16)}`,
-          fontSize: rem(12),
+          fontSize: rem(13),
           borderRadius: rem(10),
           gap: rem(8),
           minWidth: fullWidth ? 'unset' : 'auto',
         };
       case 'large':
         return {
-          height: rem(51),
+          height: rem(48),
           padding: `${rem(12)} ${rem(24)}`,
-          fontSize: rem(20), // From Figma
-          lineHeight: rem(27), // From Figma
+          fontSize: rem(17),
+          lineHeight: rem(24),
           borderRadius: rem(12),
           gap: rem(10),
-          minWidth: fullWidth ? 'unset' : rem(451), // 28.1875rem from Figma
+          minWidth: fullWidth ? 'unset' : `min(100%, ${rem(400)})`,
           fontWeight: 700, // Bold from Figma, overrides base _800
           letterSpacing: em(0.005), // From Figma
         };
       case 'medium':
       default:
         return {
-          height: rem(51),
-          padding: `${rem(12)} ${rem(24)}`,
+          height: rem(46),
+          padding: `${rem(11)} ${rem(22)}`,
           fontSize: rem(14),
           borderRadius: rem(12),
           gap: rem(10),
@@ -142,61 +142,7 @@ export const StyledButton = styled(MuiButton, {
       boxShadow: `0 0 0 ${rem(2)} ${palette.background.paper}, 0 0 0 ${rem(4)} ${palette.buttonColors.primary}`,
     },
 
-    // Responsive styles for large size button
-    ...(buttonSize === 'large' && {
-      '@media (max-width: 1536px)': {
-        height: rem(46),
-        padding: `${rem(11)} ${rem(22)}`,
-        fontSize: rem(18),
-        lineHeight: rem(24),
-        minWidth: fullWidth ? 'unset' : rem(400),
-      },
-      '@media (max-width: 1366px)': {
-        height: rem(42),
-        padding: `${rem(10)} ${rem(20)}`,
-        fontSize: rem(16),
-        lineHeight: rem(22),
-        minWidth: fullWidth ? 'unset' : rem(350),
-      },
-    }),
-
-    // Responsive styles for medium size button
-    ...(buttonSize === 'medium' && {
-      '@media (min-width: 1921px)': {
-        height: rem(54),
-        padding: `${rem(13)} ${rem(26)}`,
-        fontSize: rem(15),
-      },
-      '@media (max-width: 1536px)': {
-        height: rem(46),
-        padding: `${rem(11)} ${rem(22)}`,
-        fontSize: rem(13),
-      },
-      '@media (max-width: 1366px)': {
-        height: rem(42),
-        padding: `${rem(10)} ${rem(20)}`,
-        fontSize: rem(12),
-      },
-    }),
-
-    // Responsive styles for small size button
-    ...(buttonSize === 'small' && {
-      '@media (min-width: 1921px)': {
-        height: rem(40),
-        padding: `${rem(9)} ${rem(18)}`,
-        fontSize: rem(13),
-      },
-      '@media (max-width: 1536px)': {
-        height: rem(32),
-        padding: `${rem(7)} ${rem(14)}`,
-        fontSize: rem(11),
-      },
-      '@media (max-width: 1366px)': {
-        height: rem(30),
-        padding: `${rem(6)} ${rem(12)}`,
-        fontSize: rem(10),
-      },
-    }),
+    '@media (pointer: coarse)': { minHeight: rem(44) },
 
     // Contained variant
     ...(buttonVariant === 'contained' && {
