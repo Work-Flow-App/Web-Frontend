@@ -12,7 +12,7 @@ import { Badge } from '../../../components/UI/Badge';
 import { Loader } from '../../../components/UI';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import {
-  CertificateForm,
+  AddCertificate,
   useViewCertificate,
   createCertificateColumns,
   mapCertificateToRow,
@@ -36,6 +36,7 @@ export const WorkerDetail: React.FC = () => {
   const { showSuccess, showError } = useSnackbar();
 
   const { viewCertificate, viewer } = useViewCertificate();
+  const [adding, setAdding] = useState(false);
 
   const numericWorkerId = Number(workerId);
 
@@ -120,24 +121,6 @@ export const WorkerDetail: React.FC = () => {
     const list = Array.isArray(rawCertificates) ? rawCertificates : [];
     return list.map(mapCertificateToRow);
   }, [rawCertificates]);
-
-  const handleUploadCertificate = () => {
-    setGlobalModalOuterProps({
-      isOpen: true,
-      size: ModalSizes.MEDIUM,
-      fieldName: 'uploadWorkerCertificate',
-      children: (
-        <CertificateForm
-          isModal
-          workerId={numericWorkerId}
-          onSuccess={() => {
-            resetGlobalModalOuterProps();
-            refetchCertificates();
-          }}
-        />
-      ),
-    });
-  };
 
   const handleDeleteCertificate = useCallback(
     (row: CertificateTableRow) => {
@@ -233,7 +216,7 @@ export const WorkerDetail: React.FC = () => {
               Back to Workers
             </Button>
             {canManageWorkers && (
-              <Button variant="contained" color="primary" size="small" onClick={handleUploadCertificate}>
+              <Button variant="contained" color="primary" size="small" onClick={() => setAdding(true)}>
                 Upload Certificate
               </Button>
             )}
@@ -337,6 +320,7 @@ export const WorkerDetail: React.FC = () => {
           onRowClick={viewCertificate}
         />
       </div>
+      {adding && <AddCertificate worker={worker} onSaved={refetchCertificates} onView={viewCertificate} onClose={() => setAdding(false)} />}
       {viewer}
     </S.PageContent>
   );

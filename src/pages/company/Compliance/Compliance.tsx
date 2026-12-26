@@ -9,7 +9,7 @@ import type { ITableAction } from '../../../components/UI/Table/ITable';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import { certificateService } from '../../../services/api';
 import type { ExpiringCertificateResponse } from '../../../services/api';
-import { CertificateForm, useViewCertificate } from '../../worker/components/CertificateForm';
+import { AddCertificate, useViewCertificate } from '../../worker/components/CertificateForm';
 import { useCompanyRole } from '../../../contexts/CompanyRoleContext';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
@@ -36,6 +36,7 @@ export const Compliance: React.FC = () => {
   const { showError, showSuccess } = useSnackbar();
   const { viewCertificate, viewer } = useViewCertificate();
   const [activeTab, setActiveTab] = useState(0);
+  const [adding, setAdding] = useState(false);
 
   // All Certificates tab (server-paginated)
   const [page, setPage] = useState(0);
@@ -113,25 +114,6 @@ export const Compliance: React.FC = () => {
     [expiringCertificates]
   );
 
-  const handleUpload = () => {
-    setGlobalModalOuterProps({
-      isOpen: true,
-      size: ModalSizes.MEDIUM,
-      fieldName: 'uploadCompanyCertificate',
-      children: (
-        <CertificateForm
-          isModal
-          chooseWorker
-          onSuccess={() => {
-            resetGlobalModalOuterProps();
-            if (activeTab === 0) fetchAllCertificates();
-            else fetchExpiring();
-          }}
-        />
-      ),
-    });
-  };
-
   const handleDelete = useCallback(
     (row: CompanyCertificateTableRow) => {
       setGlobalModalOuterProps({
@@ -180,7 +162,7 @@ export const Compliance: React.FC = () => {
     <PageWrapper
       title="Certificates and checks"
       description="Company-wide certificate tracking and expiry monitoring."
-      actions={canManageWorkers ? [{ label: 'Upload certificate', onClick: handleUpload, icon: <FileUploadOutlinedIcon fontSize="small" /> }] : []}
+      actions={canManageWorkers ? [{ label: 'Upload certificate', onClick: () => setAdding(true), icon: <FileUploadOutlinedIcon fontSize="small" /> }] : []}
       dropdownOptions={activeTab === 1 ? DAYS_OPTIONS : undefined}
       dropdownValue={activeTab === 1 ? days : undefined}
       dropdownPlaceholder="Next 30 days"
@@ -225,6 +207,7 @@ export const Compliance: React.FC = () => {
           onRowClick={viewCertificate}
         />
       )}
+      {adding && <AddCertificate onSaved={() => void (activeTab === 0 ? fetchAllCertificates() : fetchExpiring())} onView={viewCertificate} onClose={() => setAdding(false)} />}
       {viewer}
     </PageWrapper>
   );

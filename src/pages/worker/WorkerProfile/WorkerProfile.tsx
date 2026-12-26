@@ -6,10 +6,11 @@ import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNone
 import Table from '../../../components/UI/Table/Table';
 import { NotificationSettings } from '../../settings/NotificationSettings';
 import type { ITableAction } from '../../../components/UI/Table/ITable';
+import type { CertificateResponse } from '../../../services/api';
 import { Button } from '../../../components/UI/Button';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import {
-  CertificateForm,
+  AddCertificate,
   useViewCertificate,
   createCertificateColumns,
   mapCertificateToRow,
@@ -30,6 +31,8 @@ export const WorkerProfile: React.FC = () => {
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
   const { viewCertificate, viewer } = useViewCertificate();
+  /** Adding one, or the one that is being changed */
+  const [adding, setAdding] = useState<'new' | CertificateResponse | null>(null);
   const [activeTab, setActiveTab] = useState(0);
 
   const {
@@ -79,45 +82,6 @@ export const WorkerProfile: React.FC = () => {
     return list.map(mapLeaveToRow);
   }, [rawLeaveRequests]);
 
-  // Certificates handlers
-  const handleUploadCertificate = () => {
-    setGlobalModalOuterProps({
-      isOpen: true,
-      size: ModalSizes.MEDIUM,
-      fieldName: 'uploadCertificate',
-      children: (
-        <CertificateForm
-          isModal
-          onSuccess={() => {
-            resetGlobalModalOuterProps();
-            refetchCertificates();
-          }}
-        />
-      ),
-    });
-  };
-
-  const handleEditCertificate = useCallback(
-    (row: CertificateTableRow) => {
-      setGlobalModalOuterProps({
-        isOpen: true,
-        size: ModalSizes.MEDIUM,
-        fieldName: 'editCertificate',
-        children: (
-          <CertificateForm
-            isModal
-            certificate={row.raw}
-            onSuccess={() => {
-              resetGlobalModalOuterProps();
-              refetchCertificates();
-            }}
-          />
-        ),
-      });
-    },
-    [setGlobalModalOuterProps, resetGlobalModalOuterProps, refetchCertificates]
-  );
-
   const handleDeleteCertificate = useCallback(
     (row: CertificateTableRow) => {
       setGlobalModalOuterProps({
@@ -154,10 +118,10 @@ export const WorkerProfile: React.FC = () => {
   const certificateActions: ITableAction<CertificateTableRow>[] = useMemo(
     () => [
       { id: 'view', label: 'View', onClick: viewCertificate },
-      { id: 'edit', label: 'Edit', onClick: handleEditCertificate },
+      { id: 'edit', label: 'Edit', onClick: (row) => setAdding(row.raw) },
       { id: 'delete', label: 'Delete', onClick: handleDeleteCertificate, color: 'error' as const },
     ],
-    [viewCertificate, handleEditCertificate, handleDeleteCertificate]
+    [viewCertificate, handleDeleteCertificate]
   );
 
   // Leave request handlers
@@ -295,7 +259,7 @@ export const WorkerProfile: React.FC = () => {
 
             <S.HeaderActionsRow>
               {activeTab === 0 && (
-                <Button variant="contained" color="primary" onClick={handleUploadCertificate}>
+                <Button variant="contained" color="primary" onClick={() => setAdding('new')}>
                   Upload Certificate
                 </Button>
               )}
@@ -353,6 +317,7 @@ export const WorkerProfile: React.FC = () => {
       )}
 
       {activeTab === 2 && <NotificationSettings />}
+      {adding && <AddCertificate self certificate={adding === 'new' ? undefined : adding} onSaved={refetchCertificates} onView={viewCertificate} onClose={() => setAdding(null)} />}
       {viewer}
     </S.PageContent>
   );

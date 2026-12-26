@@ -1,4 +1,4 @@
-export { CertificateForm } from './CertificateForm';
+export { AddCertificate } from './AddCertificate';
 export { useViewCertificate } from './useViewCertificate';
 export { getCertificateStatus } from './certificateStatus';
 export { createCertificateColumns, mapCertificateToRow } from './certificateColumns';
