@@ -4,6 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import AccountBalanceRoundedIcon from '@mui/icons-material/AccountBalanceRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import EditRoundedIcon from '@mui/icons-material/EditRounded';
+import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
+import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import WorkspacePremiumRoundedIcon from '@mui/icons-material/WorkspacePremiumRounded';
 import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
 import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
@@ -40,6 +43,7 @@ const EVERY = 200;
 export const Wallet: React.FC<WalletProps> = ({ company, before, onAdd }) => {
   const theme = useTheme();
   const small = useMediaQuery(theme.breakpoints.down('md'));
+  const phone = useMediaQuery(theme.breakpoints.down('sm'));
   const { showSuccess, showError } = useSnackbar();
   const { canManageFinances: canChange, canManagePublicProfile, canManageSubscription } = useCompanyRole();
   const planType = useSubscription().status?.planType;
@@ -67,11 +71,14 @@ export const Wallet: React.FC<WalletProps> = ({ company, before, onAdd }) => {
     onSwitch: company.showWebPage,
   };
   const card = CARDS.find(({ key }) => key === openKey)!;
-  const shorts: Record<CardKey, string> = {
-    reach: phoneOf(values) || emailOf(values) || 'Missing',
-    pay: canBePaid(values) ? values.accountNo : 'Missing',
-    visit: values.postcode || values.town || addressOf(values)[0] || 'Missing',
-    web: on ? 'On' : 'Off',
+  const ways = [phoneOf(values), emailOf(values)].filter(Boolean).join(', ');
+  const address = addressOf(values).join(', ');
+  /** What a closed card says, and the button on it while there is something to do */
+  const closed: Record<CardKey, { says: string; todo?: string }> = {
+    reach: ways ? { says: ways } : { says: 'Customers have no way to call or write to you', todo: 'Add' },
+    pay: canBePaid(values) ? { says: `Account ending ${values.accountNo.replace(/\s/g, '').slice(-4)}` } : { says: 'Your invoices have no bank account on them', todo: 'Add' },
+    visit: address ? { says: address } : { says: 'Your invoices have no address on them', todo: 'Add' },
+    web: !on ? { says: 'Your page is hidden from customers', todo: 'Set up' } : { says: needsUpgrade ? 'Nobody can see your page on your plan' : 'Customers can see your page' },
   };
 
   const send = async (key: CardKey) => {
@@ -109,12 +116,23 @@ export const Wallet: React.FC<WalletProps> = ({ company, before, onAdd }) => {
         {CARDS.map(({ key, name }) => {
           const Icon = ICONS[key];
           const open = key === openKey;
+          const { says, todo } = closed[key];
+          // On a phone the boxes to fill in open at once, instead of after one more press
+          const openCard = () => {
+            setOpenKey(key);
+            if (todo && key !== 'web' && canChange && !beside) setChanging(true);
+          };
           return (
             <S.Card key={key} $card={key} aria-label={name}>
-              <S.CardTop $card={key} aria-expanded={open} onClick={() => !open && before(() => setOpenKey(key))}>
-                <Icon />
-                <h2>{name}</h2>
-                <span style={{ opacity: open ? 0 : 1 }}>{shorts[key]}</span>
+              <S.CardTop $card={key} aria-expanded={open} onClick={() => !open && before(openCard)}>
+                <S.CardIcon $card={key}>
+                  <Icon />
+                </S.CardIcon>
+                <S.CardWords>
+                  <h2>{name}</h2>
+                  {!open && <span>{says}</span>}
+                </S.CardWords>
+                {!open && (todo && canChange ? <S.Todo $card={key}>{todo}</S.Todo> : <ExpandMoreRoundedIcon />)}
               </S.CardTop>
               <S.Slide $open={open} inert={!open}>
                 <div>
@@ -122,11 +140,11 @@ export const Wallet: React.FC<WalletProps> = ({ company, before, onAdd }) => {
                   {!beside && (
                     <S.Actions>
                       <S.CardButton $card={key} $main onClick={() => void send(key)}>
-                        Send
+                        <SendRoundedIcon /> {phone ? 'Send' : 'Send to a customer'}
                       </S.CardButton>
                       {canChange && (
                         <S.CardButton $card={key} onClick={() => setChanging(true)}>
-                          Change
+                          <EditRoundedIcon /> Change
                         </S.CardButton>
                       )}
                     </S.Actions>

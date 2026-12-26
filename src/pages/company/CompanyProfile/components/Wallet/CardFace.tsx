@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
+import MailRoundedIcon from '@mui/icons-material/MailRounded';
+import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
+import { useSnackbar } from '../../../../../contexts/SnackbarContext';
+import { copyToClipboard } from '../../../../../utils/clipboard';
 import { MainButton, QuietButton } from '../../../../jobs/components/JobOverview/JobOverview.styles';
 import type { CompanyProfileResponse } from '../../../../../services/api';
 import { addressOf, canBePaid, emailOf, inFours, phoneOf, sortCodeName, vCardOf, type CardKey, type Values } from './company';
@@ -43,6 +48,19 @@ export const CardFace: React.FC<CardFaceProps> = ({ card, ...props }) => (
 );
 type FaceProps = Omit<CardFaceProps, 'card'>;
 
+/** A phone number or an email. Press it to copy it. */
+const Way: React.FC<{ icon: React.ReactNode; text: string; what: string }> = ({ icon, text, what }) => {
+  const { showSuccess, showError } = useSnackbar();
+  const copy = async () => ((await copyToClipboard(text)) ? showSuccess(`Copied your ${what}.`) : showError('Couldn’t copy it. Please try again.'));
+  return (
+    <S.WayButton onClick={() => void copy()} aria-label={`Copy your ${what}, ${text}`}>
+      {icon}
+      <b>{text}</b>
+      <ContentCopyRoundedIcon />
+    </S.WayButton>
+  );
+};
+
 const Reach: React.FC<FaceProps> = ({ profile, values }) => {
   const [scanning, setScanning] = useState(false);
   const [phone, email] = [phoneOf(values), emailOf(values)];
@@ -52,18 +70,25 @@ const Reach: React.FC<FaceProps> = ({ profile, values }) => {
       <S.Person>
         <div>
           {profile.logoUrl && <S.Logo src={profile.logoUrl} alt="" />}
-          <S.Big $size="name">{values.name || 'Your company'}</S.Big>
+          <S.Big $size={values.name.length > 24 ? 'text' : 'name'}>{values.name || 'Your company'}</S.Big>
           {values.tagline && <S.Line className="soft">{values.tagline}</S.Line>}
         </div>
         {(phone || email) && (
           <S.CodeButton onClick={() => setScanning(true)} aria-label="Make the code bigger, so a customer can scan it">
             <ScanCode text={contact} label="Contact code" />
+            <span>Scan to save</span>
           </S.CodeButton>
         )}
       </S.Person>
       <S.Foot>
-        <S.Phone>{phone || (email ? '' : 'No phone or email yet')}</S.Phone>
-        {email && <S.Strong style={{ marginTop: 2 }}>{email}</S.Strong>}
+        {phone || email ? (
+          <S.Ways>
+            {phone && <Way icon={<PhoneRoundedIcon />} text={phone} what="phone number" />}
+            {email && <Way icon={<MailRoundedIcon />} text={email} what="email" />}
+          </S.Ways>
+        ) : (
+          <S.Strong>No phone or email yet</S.Strong>
+        )}
       </S.Foot>
       <S.ScanWindow open={scanning} onClose={() => setScanning(false)} aria-labelledby="scan-title">
         <ScanCode text={contact} label="Contact code" />

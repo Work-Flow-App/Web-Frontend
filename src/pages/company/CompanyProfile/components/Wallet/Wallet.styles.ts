@@ -34,14 +34,14 @@ export const Tab = styled(BaseTab)(({ theme }) => ({ flex: 'none', [theme.breakp
 
 export const Layout = styled(Box, { shouldForwardProp: (p) => p !== '$form' })<{ $form: boolean }>(({ theme, $form }) => ({
   display: 'grid',
-  gridTemplateColumns: $form ? 'minmax(0, 1.2fr) minmax(0, 1fr)' : `minmax(0, ${rem(560)})`,
+  gridTemplateColumns: $form ? 'minmax(0, 1.2fr) minmax(0, 1fr)' : `minmax(0, ${rem(720)})`,
   gap: rem(44),
   alignItems: 'start',
   [theme.breakpoints.down('lg')]: { gap: rem(28) },
 }));
 
 // ── The cards ────────────────────────────────────────────────────────────────
-const LAP = 20;
+const LAP = 28;
 
 export const Card = styled('section', { shouldForwardProp: (p) => p !== '$card' })<{ $card: CardKey }>(({ theme, $card }) => {
   const { back, front } = look(theme, $card);
@@ -49,29 +49,62 @@ export const Card = styled('section', { shouldForwardProp: (p) => p !== '$card' 
     position: 'relative',
     borderRadius: rem(28),
     backgroundColor: back,
+    // A little light from the corner, so the dark card isn't a flat block
+    ...($card === 'reach' && { backgroundImage: `radial-gradient(120% 90% at 100% 0%, ${alpha(LIME, 0.16)} 0%, transparent 55%)` }),
     color: front,
-    boxShadow: `0 -10px 24px -16px rgba(20,23,28,.55)${$card === 'web' || isDark(theme) ? `, 0 0 0 1px ${alpha(theme.palette.text.primary, 0.1)}` : ''}`,
+    boxShadow: `0 -8px 22px -14px rgba(20,23,28,.45)${$card === 'web' || isDark(theme) ? `, 0 0 0 1px ${alpha(theme.palette.text.primary, 0.1)}` : ''}`,
     overflow: 'hidden',
     '&:not(:first-of-type)': { marginTop: rem(-LAP) },
     // The next card lies over the last bit of this one
-    '&:not(:last-of-type)': { paddingBottom: rem(LAP) },
-    [theme.breakpoints.down('sm')]: { borderRadius: rem(22) },
+    '&:not(:last-of-type)': { paddingBottom: rem(LAP), borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+    [theme.breakpoints.down('sm')]: { borderRadius: rem(24) },
   };
 });
 export const CardTop = styled(ButtonBase, { shouldForwardProp: (p) => p !== '$card' })<{ $card: CardKey }>(({ theme, $card }) => ({
   width: '100%',
-  height: rem(74),
-  padding: `0 ${rem(28)}`,
+  minHeight: rem(88),
+  padding: `${rem(16)} ${rem(28)}`,
   justifyContent: 'flex-start',
-  gap: rem(12),
+  gap: rem(16),
   color: 'inherit',
   fontFamily: 'inherit',
   textAlign: 'left',
-  '& > svg': { flex: 'none', fontSize: rem(25), color: look(theme, $card).accent },
-  '& > h2': { flex: 'none', margin: 0, fontSize: rem(19), fontWeight: Bold._700, letterSpacing: '-0.02em' },
-  '& > span': { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'right', fontSize: rem(16), fontWeight: Bold._600, transition: 'opacity .2s' },
+  '& > svg': { flex: 'none', fontSize: rem(26), opacity: 0.7, transition: 'transform .2s' },
+  '&[aria-expanded="true"]': { cursor: 'default' },
+  '&:hover > svg': { transform: `translateY(${rem(2)})` },
   '&:focus-visible': { outline: `3px solid ${look(theme, $card).accent}`, outlineOffset: -6, borderRadius: rem(24) },
-  [theme.breakpoints.down('sm')]: { height: rem(62), padding: `0 ${rem(20)}`, '& > h2': { fontSize: rem(17) }, '& > span': { fontSize: rem(15) }, '& > svg': { fontSize: rem(23) } },
+  [theme.breakpoints.down('sm')]: { minHeight: rem(80), padding: `${rem(14)} ${rem(18)}`, gap: rem(13) },
+}));
+export const CardIcon = styled('span', { shouldForwardProp: (p) => p !== '$card' })<{ $card: CardKey }>(({ theme, $card }) => ({
+  flex: 'none',
+  display: 'grid',
+  placeItems: 'center',
+  width: rem(46),
+  height: rem(46),
+  borderRadius: rem(15),
+  backgroundColor: look(theme, $card).quiet,
+  color: look(theme, $card).accent,
+  '& svg': { fontSize: rem(24) },
+  [theme.breakpoints.down('sm')]: { width: rem(42), height: rem(42), borderRadius: rem(13) },
+}));
+export const CardWords = styled('span')(({ theme }) => ({
+  flex: 1,
+  minWidth: 0,
+  '& h2': { margin: 0, fontSize: rem(19), lineHeight: 1.25, fontWeight: Bold._700, letterSpacing: '-0.02em' },
+  '& span': { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: rem(15.5), lineHeight: 1.4, fontWeight: Bold._500, opacity: 0.86 },
+  [theme.breakpoints.down('sm')]: { '& h2': { fontSize: rem(17.5) }, '& span': { fontSize: rem(15), whiteSpace: 'normal', lineHeight: 1.3 } },
+}));
+/** Looks like a button, but the whole card is the button */
+export const Todo = styled('span', { shouldForwardProp: (p) => p !== '$card' })<{ $card: CardKey }>(({ theme, $card }) => ({
+  flex: 'none',
+  padding: `${rem(10)} ${rem(18)}`,
+  borderRadius: rem(12),
+  backgroundColor: look(theme, $card).accent,
+  color: look(theme, $card).onAccent,
+  fontSize: rem(15.5),
+  lineHeight: 1.25,
+  fontWeight: Bold._700,
+  [theme.breakpoints.down('sm')]: { padding: `${rem(9)} ${rem(15)}` },
 }));
 /** Opens from its real height, so the cards slide instead of jump */
 export const Slide = styled('div', { shouldForwardProp: (p) => p !== '$open' })<{ $open: boolean }>(({ $open }) => ({
@@ -85,12 +118,12 @@ export const Slide = styled('div', { shouldForwardProp: (p) => p !== '$open' })<
 export const Face = styled('div', { shouldForwardProp: (p) => p !== '$card' })<{ $card: CardKey }>(({ theme, $card }) => ({
   display: 'flex',
   flexDirection: 'column',
-  minHeight: rem(276),
+  minHeight: rem($card === 'visit' ? 276 : 0),
   boxSizing: 'border-box',
   padding: `${rem($card === 'visit' ? 0 : 6)} ${rem(28)} ${rem(28)}`,
   '& .soft': { color: look(theme, $card).soft },
   '& .accent': { color: look(theme, $card).accent },
-  [theme.breakpoints.down('sm')]: { minHeight: rem(252), padding: `${rem($card === 'visit' ? 0 : 4)} ${rem(20)} ${rem(20)}` },
+  [theme.breakpoints.down('sm')]: { minHeight: rem($card === 'visit' ? 252 : 0), padding: `${rem($card === 'visit' ? 0 : 4)} ${rem(20)} ${rem(20)}` },
 }));
 /** The big words */
 export const Big = styled('b', { shouldForwardProp: (p) => p !== '$size' })<{ $size: 'name' | 'number' | 'text' }>(({ theme, $size }) => ({
@@ -106,7 +139,26 @@ export const Big = styled('b', { shouldForwardProp: (p) => p !== '$size' })<{ $s
 }));
 export const Line = styled('p')({ margin: `${rem(7)} 0 0`, fontSize: rem(16.5), lineHeight: 1.4, fontWeight: Bold._500, overflowWrap: 'anywhere' });
 export const Strong = styled(Line)({ fontWeight: Bold._600 });
-export const Phone = styled('b')(({ theme }) => ({ display: 'block', color: LIME, fontSize: rem(28), lineHeight: 1.25, fontWeight: Bold._700, letterSpacing: '-0.03em', overflowWrap: 'anywhere', [theme.breakpoints.down('sm')]: { fontSize: rem(23) } }));
+export const Ways = styled(Box)({ display: 'grid', gap: rem(8) });
+export const WayButton = styled(ButtonBase)(({ theme }) => ({
+  width: '100%',
+  minHeight: rem(54),
+  padding: `${rem(8)} ${rem(16)}`,
+  justifyContent: 'flex-start',
+  gap: rem(14),
+  borderRadius: rem(15),
+  backgroundColor: 'rgba(255,255,255,.08)',
+  color: 'inherit',
+  fontFamily: 'inherit',
+  textAlign: 'left',
+  transition: 'background-color .15s',
+  '& > b': { flex: 1, minWidth: 0, fontSize: rem(17.5), lineHeight: 1.3, fontWeight: Bold._600, letterSpacing: '-0.01em', overflowWrap: 'anywhere' },
+  '& > svg': { flex: 'none', fontSize: rem(21), color: LIME },
+  '& > svg:last-of-type': { fontSize: rem(19), color: 'inherit', opacity: 0.6 },
+  '&:hover': { backgroundColor: 'rgba(255,255,255,.14)' },
+  '&:focus-visible': { outline: `3px solid ${LIME}`, outlineOffset: 2 },
+  [theme.breakpoints.down('sm')]: { padding: `${rem(8)} ${rem(14)}`, '& > b': { fontSize: rem(16.5) } },
+}));
 export const Foot = styled(Box)({ marginTop: 'auto', paddingTop: rem(20) });
 export const Person = styled(Box)({ display: 'flex', gap: rem(16), '& > div': { flex: 1, minWidth: 0 } });
 export const Logo = styled('img')({ display: 'block', width: rem(52), height: rem(52), marginBottom: rem(12), borderRadius: rem(14), objectFit: 'cover', backgroundColor: floowColors.white });
@@ -126,15 +178,18 @@ export const CodeButton = styled(ButtonBase)(({ theme }) => ({
   flex: 'none',
   alignSelf: 'flex-start',
   width: rem(122),
-  height: rem(122),
-  padding: rem(9),
+  padding: `${rem(9)} ${rem(9)} ${rem(7)}`,
+  flexDirection: 'column',
+  gap: rem(5),
+  fontFamily: 'inherit',
   borderRadius: rem(16),
   backgroundColor: floowColors.white,
   color: INK,
   '&:focus-visible': { outline: `3px solid ${LIME}`, outlineOffset: 3 },
-  '& svg': { display: 'block', width: '100%', height: '100%' },
-  [theme.breakpoints.down('lg')]: { width: rem(100), height: rem(100) },
-  [theme.breakpoints.down('sm')]: { width: rem(92), height: rem(92), padding: rem(7), borderRadius: rem(13) },
+  '& svg': { display: 'block', width: '100%', height: 'auto' },
+  '& > span:not(.MuiTouchRipple-root)': { fontSize: rem(13.5), lineHeight: 1.3, fontWeight: Bold._700 },
+  [theme.breakpoints.down('lg')]: { width: rem(112) },
+  [theme.breakpoints.down('sm')]: { width: rem(100), padding: `${rem(7)} ${rem(7)} ${rem(6)}`, borderRadius: rem(14) },
 }));
 export const ScanWindow = styled(Dialog)(({ theme }) => ({
   '& .MuiDialog-paper': { width: rem(400), maxWidth: 'calc(100% - 28px)', margin: rem(14), padding: rem(24), borderRadius: rem(28), backgroundImage: 'none', backgroundColor: theme.palette.colors.white, color: theme.palette.text.primary, fontFamily: theme.typography.fontFamily, textAlign: 'center' },
@@ -143,12 +198,14 @@ export const ScanWindow = styled(Dialog)(({ theme }) => ({
   '& p': { margin: `${rem(6)} 0 ${rem(20)}`, color: muted(theme), fontSize: rem(16), lineHeight: 1.45, fontWeight: Bold._500 },
 }));
 
-export const Actions = styled(Box)(({ theme }) => ({ display: 'flex', gap: rem(8), padding: `0 ${rem(28)} ${rem(28)}`, '& > button': { flex: 1 }, [theme.breakpoints.down('sm')]: { padding: `0 ${rem(20)} ${rem(20)}` } }));
+export const Actions = styled(Box)(({ theme }) => ({ display: 'flex', gap: rem(8), padding: `0 ${rem(28)} ${rem(28)}`, '& > button:first-of-type': { flex: 1 }, [theme.breakpoints.down('sm')]: { padding: `0 ${rem(20)} ${rem(20)}` } }));
 export const CardButton = styled(ButtonBase, { shouldForwardProp: (p) => p !== '$card' && p !== '$main' })<{ $card: CardKey; $main?: boolean }>(({ theme, $card, $main }) => {
   const { accent, onAccent, quiet, front } = look(theme, $card);
   return {
-    minHeight: rem(50),
+    minHeight: rem(54),
     padding: `0 ${rem(18)}`,
+    gap: rem(9),
+    '& svg': { fontSize: rem(20) },
     borderRadius: rem(14),
     backgroundColor: $main ? accent : quiet,
     color: $main ? onAccent : front,
