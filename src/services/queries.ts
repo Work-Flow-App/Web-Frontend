@@ -43,6 +43,9 @@ const newestFirst = <T extends { createdAt?: string }>(data: T[] | undefined): T
  * cached result (e.g. the dashboard page and the Workfloow Event widget both
  * read `queries.jobStats()`).
  */
+/** More case studies than anyone has; the server gives 20 otherwise */
+export const EVERY_POST = 200;
+
 export const queries = {
   companyProfile: () =>
     queryOptions({
@@ -316,6 +319,13 @@ export const queries = {
     queryOptions({
       queryKey: ['company', 'assets', 'archived'],
       queryFn: async () => (await assetService.getAllAssetPages({ archived: true })).data,
+    }),
+
+  /** The kinds of work that case studies are sorted in. */
+  postGroups: () =>
+    queryOptions({
+      queryKey: ['company', 'post-groups'],
+      queryFn: async () => (await companyService.getPostGroups()).data ?? [],
     }),
 
   companyPosts: (size?: number) =>

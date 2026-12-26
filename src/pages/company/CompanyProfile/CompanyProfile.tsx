@@ -20,14 +20,18 @@ export const CompanyProfile: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const tab = TABS.find(({ key }) => key === params.get('tab'))?.key ?? 'overview';
   const company = useCompany();
-  const { profile, changed } = company;
+  const { changed } = company;
   useLeave(changed, '', '');
 
   // What to go on with, once they said what to do with their changes
   const [waiting, setWaiting] = useState<{ go: () => void } | null>(null);
   const before = (go: () => void) => (changed ? setWaiting({ go }) : go());
 
-  const goTo = (key: string) => before(() => setParams({ tab: key }, { replace: true }));
+  // A case study that isn't saved yet, and the tab they pressed while writing it
+  const [writing, setWriting] = useState(false);
+  const [leaving, setLeaving] = useState<string | null>(null);
+
+  const goTo = (key: string) => (writing ? setLeaving(key) : before(() => setParams({ tab: key }, { replace: true })));
 
   return (
     <S.Page>
@@ -41,7 +45,7 @@ export const CompanyProfile: React.FC = () => {
       </S.Tabs>
 
       {tab === 'documents' && <DocumentsTab />}
-      {tab === 'posts' && <PostsTab companyId={profile?.id} companyName={profile?.name} />}
+      {tab === 'posts' && <PostsTab company={company} onChanged={setWriting} onPlans={() => goTo('billing')} />}
       {tab === 'billing' && <BillingSettings />}
       {tab === 'overview' &&
         (company.loading ? (
@@ -82,6 +86,23 @@ export const CompanyProfile: React.FC = () => {
           { label: 'Keep editing', look: 'plain', onPick: () => setWaiting(null) },
         ]}
         onClose={() => setWaiting(null)}
+      />
+      <AskDialog
+        open={leaving !== null}
+        title="Throw away what you wrote?"
+        text="It isn’t saved yet."
+        choices={[
+          { label: 'Keep writing', look: 'main', onPick: () => setLeaving(null) },
+          {
+            label: 'Throw it away',
+            look: 'danger',
+            onPick: () => {
+              setParams({ tab: leaving! }, { replace: true });
+              setLeaving(null);
+            },
+          },
+        ]}
+        onClose={() => setLeaving(null)}
       />
     </S.Page>
   );

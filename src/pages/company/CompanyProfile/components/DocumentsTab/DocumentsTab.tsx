@@ -15,6 +15,7 @@ import { useSnackbar } from '../../../../../contexts/SnackbarContext';
 import { useCompanyRole } from '../../../../../contexts/CompanyRoleContext';
 import { extractErrorMessage } from '../../../../../utils/errorHandler';
 import { getDocumentTypeLabel, getDocumentTypeVariant } from '../../../../../utils/documentTypeLabels';
+import { isWordsOnly } from '../../../../public/PublicCompanyProfile/pageRules';
 import { DocumentForm } from './DocumentForm';
 import {
   TabHeader,
@@ -180,7 +181,7 @@ export const DocumentsTab: React.FC = () => {
                       </DocIconBadge>
                       <CellStack>
                         <CellPrimaryText>{doc.title}</CellPrimaryText>
-                        {doc.fileName && <CellSecondaryText>{doc.fileName}</CellSecondaryText>}
+                        {doc.fileName && <CellSecondaryText>{isWordsOnly(doc) ? 'Only words, shown as a metal card' : doc.fileName}</CellSecondaryText>}
                       </CellStack>
                     </DocNameCell>
                   </TableCell>
@@ -218,7 +219,7 @@ export const DocumentsTab: React.FC = () => {
       </TableWrap>
 
       <Menu anchorEl={menuState?.anchor} open={Boolean(menuState)} onClose={closeMenu}>
-        {menuState?.doc.fileUrl && (
+        {menuState?.doc.fileUrl && !isWordsOnly(menuState.doc) && (
           <MenuItem
             onClick={() => {
               window.open(menuState.doc.fileUrl, '_blank', 'noopener,noreferrer');

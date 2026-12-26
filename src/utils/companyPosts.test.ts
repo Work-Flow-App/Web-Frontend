@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filesOf, htmlOf, newsOf } from './newsRules';
+import { filesOf, htmlOf, newsOf } from './companyPosts';
 
 const plain = (html: string) => html.replace(/<[^>]+>/g, '').trim();
 const photo = { id: 1, fileName: 'a.jpg', fileUrl: 'a' };

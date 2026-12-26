@@ -13,8 +13,8 @@ import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import { useCompanyRole } from '../../../../../contexts/CompanyRoleContext';
 import { useSnackbar } from '../../../../../contexts/SnackbarContext';
 import { useSubscription } from '../../../../../contexts/SubscriptionContext';
-import { queries } from '../../../../../services/queries';
-import { copyToClipboard } from '../../../../../utils/clipboard';
+import { EVERY_POST, queries } from '../../../../../services/queries';
+import { sendText } from '../../../../../utils/sendText';
 import { CARDS, addressOf, canBePaid, cardOf, emailOf, messageOf, phoneOf, valuesOf, webPageLink, type CardKey, type FieldKey } from './company';
 import { CardFace, type WebPage } from './CardFace';
 import { CardForm } from './CardForm';
@@ -36,8 +36,6 @@ interface WalletProps {
   before: (then: () => void) => void;
   onAdd: (what: 'posts' | 'documents') => void;
 }
-/** More than anyone counts; the API gives 20 otherwise */
-const EVERY = 200;
 
 /** The company's details as four cards: press one and it opens. */
 export const Wallet: React.FC<WalletProps> = ({ company, before, onAdd }) => {
@@ -50,7 +48,7 @@ export const Wallet: React.FC<WalletProps> = ({ company, before, onAdd }) => {
   const [openKey, setOpenKey] = useState<CardKey>('reach');
   const [changing, setChanging] = useState(false);
 
-  const posts = useQuery(queries.companyPosts(EVERY));
+  const posts = useQuery(queries.companyPosts(EVERY_POST));
   const documents = useQuery(queries.companyDocuments());
   // When one of them can't load, the card shows the other instead of nothing
   const proof = posts.isLoading || documents.isLoading ? undefined : proofOf(posts.data ?? [], documents.data ?? [], dayjs().format('YYYY-MM-DD'));
@@ -84,16 +82,9 @@ export const Wallet: React.FC<WalletProps> = ({ company, before, onAdd }) => {
   const send = async (key: CardKey) => {
     const text = messageOf(key, saved, web.link);
     if (!text) return showError(NOT_YET[key]);
-    // A phone has its own window for sending; on a computer that window is slow and often empty
-    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-      try {
-        return await navigator.share({ text });
-      } catch (error) {
-        if ((error as Error).name === 'AbortError') return;
-      }
-    }
-    if (await copyToClipboard(text)) showSuccess('Copied. Paste it into a message to your customer.');
-    else showError('Couldn’t copy it. Please try again.');
+    const how = await sendText(text);
+    if (how === 'copied') showSuccess('Copied. Paste it into a message to your customer.');
+    if (how === 'failed') showError('Couldn’t copy it. Please try again.');
   };
 
   const save = async () => {

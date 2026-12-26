@@ -1,34 +1,22 @@
 import React, { useState } from 'react';
-import { Dialog, IconButton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import DOMPurify from 'dompurify';
 import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
-import LockRoundedIcon from '@mui/icons-material/LockRounded';
-import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
-import { PostAttachments } from '../../../../components/UI/PostAttachments';
 import { useCompanyRole } from '../../../../contexts/CompanyRoleContext';
 import type { CompanyPostResponse } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { formatRelativeTime } from '../../../../utils/formatRelativeTime';
 import { getInitials } from '../../../../utils/getInitials';
 import { LoadFailed, Loading } from './homeParts';
-import { htmlOf, newsOf } from './newsRules';
+import { newsOf } from '../../../../utils/companyPosts';
+import { PostReader, Seen } from './PostReader';
 import * as N from './News.styles';
 import * as S from './Home.styles';
 
 /** The newest one big, and a few before it */
 const SHOWN = 4;
-
-const Seen: React.FC<{ post: CompanyPostResponse }> = ({ post }) => (
-  <N.Seen>
-    {post.isPublic ? <PublicRoundedIcon /> : <LockRoundedIcon />}
-    {post.isPublic ? 'On your public page' : 'Only your office team'}
-  </N.Seen>
-);
 
 const Picture: React.FC<{ post: CompanyPostResponse }> = ({ post }) => {
   const { photo } = newsOf(post);
@@ -56,24 +44,6 @@ const Lead: React.FC<{ post: CompanyPostResponse; onOpen: () => void }> = ({ pos
     </N.Lead>
   );
 };
-
-const Reader: React.FC<{ post: CompanyPostResponse; onClose: () => void }> = ({ post, onClose }) => (
-  <N.Paper>
-    <header>
-      <N.Face aria-hidden="true">{getInitials(post.authorName)}</N.Face>
-      <span>
-        <b id="news-title">{post.authorName || 'Your company'}</b>
-        <small>{[formatRelativeTime(post.createdAt), post.groupName].filter(Boolean).join(', ')}</small>
-      </span>
-      <IconButton onClick={onClose} aria-label="Close" sx={{ width: 46, height: 46, color: 'inherit' }}>
-        <CloseRoundedIcon />
-      </IconButton>
-    </header>
-    <N.Words dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(htmlOf(post)) }} />
-    <PostAttachments attachments={post.attachments ?? []} />
-    <Seen post={post} />
-  </N.Paper>
-);
 
 /** What the company told its people lately. */
 export const News: React.FC = () => {
@@ -145,9 +115,7 @@ export const News: React.FC = () => {
           )}
         </N.Nothing>
       )}
-      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm" aria-labelledby="news-title" slotProps={{ paper: { sx: { margin: '14px', width: 'calc(100% - 28px)', borderRadius: '28px', backgroundImage: 'none' } } }}>
-        {reading && <Reader post={reading} onClose={() => setOpen(false)} />}
-      </Dialog>
+      <PostReader post={reading} open={open} onClose={() => setOpen(false)} />
     </>
   );
 };
