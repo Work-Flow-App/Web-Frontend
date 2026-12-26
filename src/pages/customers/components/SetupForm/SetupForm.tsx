@@ -1,13 +1,31 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { CustomerFormSchema, type CustomerFormData } from '../../schema/CustomerFormSchema';
 import { SetupFormWrapper } from '../../../../components/UI/SetupFormWrapper';
 import { CustomerFormFields } from '../CustomerFormFields';
 import { Loader } from '../../../../components/UI';
-import { customerService, type CustomerCreateRequest } from '../../../../services/api';
+import {
+  customerService,
+  type CustomerCreateRequest,
+  type CustomerResponse,
+  type CustomerUpdateRequest,
+} from '../../../../services/api';
+import { queries } from '../../../../services/queries';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { useNavigate } from 'react-router-dom';
 import { useGlobalModalInnerContext } from '../../../../components/UI/GlobalModal/context';
+
+const toFormData = (customer: CustomerResponse): Partial<CustomerFormData> => ({
+  name: customer.name || '',
+  email: customer.email || '',
+  telephone: customer.telephone || '',
+  mobile: customer.mobile || '',
+  street: customer.address?.street || '',
+  city: customer.address?.city || '',
+  postalCode: customer.address?.postalCode || '',
+  country: customer.address?.country || '',
+});
 
 export interface SetupFormProps {
   isModal?: boolean;
@@ -19,8 +37,6 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, customerI
   const { showSuccess, showError } = useSnackbar();
   const navigate = useNavigate();
   const { updateModalTitle, updateGlobalModalInnerConfig } = useGlobalModalInnerContext();
-  const [customerData, setCustomerData] = useState<Partial<CustomerFormData> | undefined>(undefined);
-  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (isModal) {
@@ -31,86 +47,94 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, customerI
     }
   }, [isModal, customerId, updateModalTitle, updateGlobalModalInnerConfig]);
 
+  // TanStack Query: fetch single customer when editing
+  const {
+    data: customer,
+    isLoading: fetchLoading,
+    isError: fetchError,
+  } = useQuery({
+    ...queries.customer(customerId ?? 0),
+    enabled: !!customerId,
+  });
+
   useEffect(() => {
-    const fetchCustomerData = async () => {
-      if (customerId) {
-        try {
-          setIsLoading(true);
-          const response = await customerService.getCustomerById(customerId);
-          const customer = response.data;
+    if (fetchError) {
+      showError('Failed to load customer data');
+    }
+  }, [fetchError, showError]);
 
-          setCustomerData({
-            name: customer.name || '',
-            email: customer.email || '',
-            telephone: customer.telephone || '',
-            mobile: customer.mobile || '',
-            street: customer.address?.street || '',
-            city: customer.address?.city || '',
-            postalCode: customer.address?.postalCode || '',
-            country: customer.address?.country || '',
-          });
-        } catch (error) {
-          console.error('Error fetching customer:', error);
-          showError(extractErrorMessage(error, 'Failed to load customer data'));
-        } finally {
-          setIsLoading(false);
-        }
-      }
-    };
+  const customerData = useMemo(
+    () => (customer ? toFormData(customer) : undefined),
+    [customer]
+  );
 
-    fetchCustomerData();
-  }, [customerId, showError]);
+  // TanStack Mutation: create/update customer
+  const createCustomerMutation = useMutation({
+    mutationFn: (data: CustomerCreateRequest) => customerService.createCustomer(data),
+    onSuccess: (response) => {
+      showSuccess(
+        response.data.name ? `${response.data.name} added successfully` : 'Customer added successfully'
+      );
+    },
+    onError: (error: unknown) => {
+      showError(extractErrorMessage(error, 'Failed to add customer'));
+    },
+  });
+
+  const updateCustomerMutation = useMutation({
+    mutationFn: (data: { customerId: number; requestData: CustomerUpdateRequest }) =>
+      customerService.updateCustomer(data.customerId, data.requestData),
+    onSuccess: (response) => {
+      showSuccess(
+        response.data.name ? `${response.data.name} updated successfully` : 'Customer updated successfully'
+      );
+    },
+    onError: (error: unknown) => {
+      showError(extractErrorMessage(error, 'Failed to update customer'));
+    },
+  });
 
   const handleSubmit = useCallback(
     async (data: CustomerFormData) => {
-      try {
-        const address = {
-          street: data.street,
-          city: data.city,
-          postalCode: data.postalCode,
-          country: data.country,
+      const address = {
+        street: data.street,
+        city: data.city,
+        postalCode: data.postalCode,
+        country: data.country,
+      };
+
+      if (customerId) {
+        const payload: CustomerUpdateRequest = {
+          name: data.name,
+          email: data.email,
+          telephone: data.telephone,
+          mobile: data.mobile,
+          address,
         };
-
-        if (customerId) {
-          const response = await customerService.updateCustomer(customerId, {
-            name: data.name,
-            email: data.email,
-            telephone: data.telephone,
-            mobile: data.mobile,
-            address,
-          });
-          showSuccess(response.data.name ? `${response.data.name} updated successfully` : 'Customer updated successfully');
-        } else {
-          const createPayload: CustomerCreateRequest = {
-            name: data.name,
-          };
-          if (data.email) createPayload.email = data.email;
-          if (data.telephone) createPayload.telephone = data.telephone;
-          if (data.mobile) createPayload.mobile = data.mobile;
-          if (data.street || data.city || data.postalCode || data.country) {
-            createPayload.address = address;
-          }
-
-          const response = await customerService.createCustomer(createPayload);
-          showSuccess(response.data.name ? `${response.data.name} added successfully` : 'Customer added successfully');
+        await updateCustomerMutation.mutateAsync({ customerId, requestData: payload });
+      } else {
+        const createPayload: CustomerCreateRequest = {
+          name: data.name,
+        };
+        if (data.email) createPayload.email = data.email;
+        if (data.telephone) createPayload.telephone = data.telephone;
+        if (data.mobile) createPayload.mobile = data.mobile;
+        if (data.street || data.city || data.postalCode || data.country) {
+          createPayload.address = address;
         }
-
-        if (onSuccess) {
-          onSuccess();
-        } else {
-          navigate('/customers');
-        }
-      } catch (error) {
-        console.error('Error saving customer:', error);
-        showError(extractErrorMessage(error, `Failed to ${customerId ? 'update' : 'add'} customer`));
-        throw error;
+        await createCustomerMutation.mutateAsync(createPayload);
       }
-      return { success: true };
+
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        navigate('/customers');
+      }
     },
-    [customerId, showSuccess, showError, onSuccess, navigate]
+    [customerId, onSuccess, navigate, createCustomerMutation, updateCustomerMutation]
   );
 
-  if (isLoading) {
+  if (fetchLoading) {
     return <Loader />;
   }
 
