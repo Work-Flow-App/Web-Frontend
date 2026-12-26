@@ -52,7 +52,21 @@ export const CertificateFormSchema: IFields = {
   },
 };
 
+/** The same form, with the worker it is for */
+export const CertificateForWorkerSchema: IFields = {
+  workerId: {
+    title: 'workerId',
+    rule: InputValidationRules.DropDownRequired('Worker'),
+    defaultValue: '',
+    placeHolder: 'Choose a worker',
+    label: 'Worker',
+    isRequired: true,
+  },
+  ...CertificateFormSchema,
+};
+
 export interface CertificateFormData {
+  workerId?: number | { value: number; label: string };
   type: CertificateType | { value: CertificateType; label: string };
   customTypeLabel?: string;
   name: string;

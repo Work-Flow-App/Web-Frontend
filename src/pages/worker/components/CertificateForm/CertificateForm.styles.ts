@@ -25,3 +25,8 @@ export const FieldErrorText = styled(Typography)(({ theme }) => ({
   fontSize: rem(12),
   color: theme.palette.error.main,
 }));
+
+export const FieldNote = styled(Typography)(({ theme }) => ({
+  fontSize: rem(14),
+  color: theme.palette.text.primary,
+}));

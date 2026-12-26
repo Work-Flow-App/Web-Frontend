@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Tabs, Tab } from '@mui/material';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import { PageWrapper } from '../../../components/UI/PageWrapper';
 import Table, { Pagination } from '../../../components/UI/Table';
@@ -8,6 +9,7 @@ import type { ITableAction } from '../../../components/UI/Table/ITable';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import { certificateService } from '../../../services/api';
 import type { ExpiringCertificateResponse } from '../../../services/api';
+import { CertificateForm } from '../../worker/components/CertificateForm';
 import { useCompanyRole } from '../../../contexts/CompanyRoleContext';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
@@ -110,6 +112,25 @@ export const Compliance: React.FC = () => {
     [expiringCertificates]
   );
 
+  const handleUpload = () => {
+    setGlobalModalOuterProps({
+      isOpen: true,
+      size: ModalSizes.MEDIUM,
+      fieldName: 'uploadCompanyCertificate',
+      children: (
+        <CertificateForm
+          isModal
+          chooseWorker
+          onSuccess={() => {
+            resetGlobalModalOuterProps();
+            if (activeTab === 0) fetchAllCertificates();
+            else fetchExpiring();
+          }}
+        />
+      ),
+    });
+  };
+
   const handleDelete = useCallback(
     (row: CompanyCertificateTableRow) => {
       setGlobalModalOuterProps({
@@ -155,6 +176,7 @@ export const Compliance: React.FC = () => {
     <PageWrapper
       title="Certificates and checks"
       description="Company-wide certificate tracking and expiry monitoring."
+      actions={canManageWorkers ? [{ label: 'Upload certificate', onClick: handleUpload, icon: <FileUploadOutlinedIcon fontSize="small" /> }] : []}
       dropdownOptions={activeTab === 1 ? DAYS_OPTIONS : undefined}
       dropdownValue={activeTab === 1 ? days : undefined}
       dropdownPlaceholder="Next 30 days"
@@ -176,7 +198,7 @@ export const Compliance: React.FC = () => {
             actions={actions}
             loading={loadingAll}
             failed={allFailed && { what: 'the certificates', onRetry: fetchAllCertificates }}
-            emptyMessage="No certificates found."
+            emptyMessage={canManageWorkers ? 'No certificates yet. Press "Upload certificate" to add the first one.' : 'No certificates yet.'}
             view={false}
           />
           {totalPages > 1 && (

@@ -15,6 +15,7 @@ export const ModalContainerWrapper = styled(Box, {
   display: 'flex',
   height: 'fit-content',
   maxHeight: '90vh',
+  // As wide as its size allows, and never wider than the screen
   width: '90vw',
   maxWidth: rem(600),
   ...(size === ModalSizes.MEDIUM && {
@@ -36,14 +37,7 @@ export const ModalContainerWrapper = styled(Box, {
   zIndex: ZIndex,
 
   [breakpoints.up('sm')]: {
-    width: rem(600),
     maxHeight: '85vh',
-    ...(size === ModalSizes.MEDIUM && {
-      width: rem(900),
-    }),
-    ...(size === ModalSizes.LARGE && {
-      width: rem(1200),
-    }),
   },
 }));
 
