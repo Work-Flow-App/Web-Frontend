@@ -5,6 +5,7 @@ import { formatAddress } from '../../../../utils/googleGeocoding';
 import type { Box } from '../../../templates/components/JobForm/boxes';
 import { currentStepIndex, isFinished, isInProgress, sortSteps, stepTiming, workerIdsOf, type StepTone } from '../JobOverview/jobRules';
 import { saidIn, valuesOfJob } from '../NewJob/newJob';
+import { readAdded, readWorth, writeRange, type Added, type Worth } from './priceAndDate';
 
 export type JobTab = 'active' | 'completed' | 'cancelled' | 'archived';
 export type Need = 'late' | 'nobody' | 'done';
@@ -21,7 +22,7 @@ export const NEEDS: { key: Need; name: string }[] = [
   { key: 'done', name: 'All steps done' },
 ];
 
-const STATUS: Record<string, string> = { NEW: 'New', PENDING: 'Pending', IN_PROGRESS: 'In progress', COMPLETED: 'Completed', CANCELLED: 'Cancelled' };
+export const STATUS_NAMES: Record<string, string> = { NEW: 'New', PENDING: 'Pending', IN_PROGRESS: 'In progress', COMPLETED: 'Completed', CANCELLED: 'Cancelled' };
 
 /** loading: not here yet. none: the job has no workflow. failed: couldn't be read. */
 export type StepsOf = JobWorkflowResponse | 'loading' | 'none' | 'failed';
@@ -105,7 +106,7 @@ export const rowOf = (job: JobResponse, workflow: StepsOf, now: number): Row => 
     address: formatAddress(job.address),
     template: job.templateName || '',
     workflow: job.workflowName || '',
-    status: STATUS[job.status ?? ''] ?? '',
+    status: STATUS_NAMES[job.status ?? ''] ?? '',
     value: job.estimateTotalNet ?? undefined,
     job,
     ...stepOf(job, workflow, now),
@@ -192,6 +193,8 @@ export interface View {
   tab: JobTab;
   search: string;
   today: boolean;
+  added?: Added;
+  worth?: Worth;
   filters: JobFilters;
 }
 export const viewFrom = (params: URLSearchParams): View => {
@@ -199,15 +202,19 @@ export const viewFrom = (params: URLSearchParams): View => {
   const filters: JobFilters = {};
   // Archived jobs can't be filtered, and only active ones have more than one status
   if (tab !== 'archived') for (const { param, key } of FILTERS) if (params.get(param) && (key !== 'status' || tab === 'active')) filters[key] = params.get(param)!;
-  return { tab, search: params.get('search') ?? '', today: params.get('created') === 'today', filters };
+  const added = readAdded(params.get('added'));
+  const worth = readWorth(params.get('worth'));
+  return { tab, search: params.get('search') ?? '', today: params.get('created') === 'today', ...(added && { added }), ...(worth && { worth }), filters };
 };
-export const paramsFrom = ({ tab, search, today, filters }: View): URLSearchParams => {
+export const paramsFrom = ({ tab, search, today, added, worth, filters }: View): URLSearchParams => {
   const params = new URLSearchParams();
   if (tab !== 'active') params.set('tab', tab);
   if (search) params.set('search', search);
   if (today) params.set('created', 'today');
+  if (added) params.set('added', writeRange(added.from, added.to));
+  if (worth) params.set('worth', writeRange(worth.min, worth.max));
   for (const { param, key } of FILTERS) if (filters[key]) params.set(param, filters[key]!);
   return params;
 };
 export const filterNames = (filters: JobFilters) =>
-  FILTERS.flatMap(({ key, name }) => (filters[key] ? [{ key, text: `${name}: ${key === 'status' ? (STATUS[filters[key]!] ?? filters[key]) : filters[key]}` }] : []));
+  FILTERS.flatMap(({ key, name }) => (filters[key] ? [{ key, text: `${name}: ${key === 'status' ? (STATUS_NAMES[filters[key]!] ?? filters[key]) : filters[key]}` }] : []));

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMediaQuery, useTheme } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
@@ -11,13 +11,14 @@ import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { useCanMutate } from '../../../../hooks';
 import { jobService } from '../../../../services/api';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { JobFilterPanel } from '../JobsList/JobFilterPanel';
 import { Field, InkButton, MainButton, Page, QuietButton, Title } from '../JobOverview/JobOverview.styles';
 import { copyJob } from './copyJob';
 import { ViewSwitch } from '../../../../components/UI/ViewSwitch';
 import { JobCards } from './JobCards';
+import { JobFilter } from './JobFilter';
 import { TABS, filterNames, type Row } from './jobRows';
 import { JobTable } from './JobTable';
+import { addedSays, worthSays } from './priceAndDate';
 import { QuickJob, type QuickAction } from './QuickJob';
 import { useAllJobs } from './useAllJobs';
 import * as S from './AllJobs.styles';
@@ -41,7 +42,6 @@ const takeMarked = () => {
   }
 };
 const jobs = (count: number) => (count === 1 ? '1 job' : `${count} jobs`);
-const options = (all: { name?: string }[]) => all.flatMap(({ name }) => (name ? [{ label: name, value: name }] : []));
 
 interface Question {
   title: string;
@@ -67,7 +67,7 @@ const JobsPage: React.FC = () => {
   const [look, setLook] = useState<'cards' | 'table'>(savedLook);
   const [marked, setMarked] = useState<number>();
   const [openId, setOpenId] = useState<number | null>(null);
-  const [filterAt, setFilterAt] = useState<HTMLElement | null>(null);
+  const [filtering, setFiltering] = useState(false);
   const [question, setQuestion] = useState<Question | null>(null);
 
   useEffect(() => {
@@ -90,7 +90,7 @@ const JobsPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps -- only typing starts a search; everything else would repeat it
 
-  const money = (value?: number) => (value === undefined ? '' : formatCurrency(value).replace(/([.,])00$/, ''));
+  const money = useCallback((value?: number) => (value === undefined ? '' : formatCurrency(value).replace(/([.,])00$/, '')), [formatCurrency]);
   const open = list.matching.find((row) => row.id === openId) ?? null;
   const archived = view.tab === 'archived';
   const table = !narrow || look === 'table';
@@ -149,9 +149,13 @@ const JobsPage: React.FC = () => {
   const chips = [
     ...(view.search ? [{ key: 'search', text: `“${view.search}”`, off: () => setTyped('') }] : []),
     ...(view.today ? [{ key: 'today', text: 'Created today', off: () => list.setToday(false) }] : []),
+    ...(view.added ? [{ key: 'added', text: addedSays(view.added, Date.now()), off: () => list.setAdded() }] : []),
+    ...(view.worth ? [{ key: 'worth', text: worthSays(view.worth, money), off: () => list.setWorth() }] : []),
     ...filterNames(view.filters).map(({ key, text }) => ({ key, text, off: () => list.setFilters({ ...view.filters, [key]: undefined }) })),
   ];
-  const filterCount = filterNames(view.filters).length;
+  const filterCount = filterNames(view.filters).length + Number(Boolean(view.added)) + Number(Boolean(view.worth));
+  /** On a computer the filter takes the place of what it says itself */
+  const inPlace = filtering && !narrow;
   const narrowed = chips.length > 0 || need !== null;
   const clear = () => {
     setTyped('');
@@ -182,16 +186,16 @@ const JobsPage: React.FC = () => {
             {name}
           </S.TabButton>
         ))}
-        {!archived && (
-          <S.FilterButton onClick={(event) => setFilterAt(event.currentTarget)} aria-label={filterCount ? `Filter, ${filterCount} on` : 'Filter'}>
-            <TuneRoundedIcon fontSize="small" />
-            {!phone && 'Filter'}
-            {filterCount > 0 && <i>{filterCount}</i>}
-          </S.FilterButton>
-        )}
+        <S.FilterButton $on={inPlace} aria-expanded={filtering} onClick={() => setFiltering(!filtering)} aria-label={filterCount ? `Filter, ${filterCount} on` : 'Filter'}>
+          <TuneRoundedIcon fontSize="small" />
+          {!phone && 'Filter'}
+          {filterCount > 0 && <i>{filterCount}</i>}
+        </S.FilterButton>
       </S.TabRow>
 
-      {chips.length > 0 && (
+      <JobFilter list={list} open={filtering} sheet={narrow} money={money} onClose={() => setFiltering(false)} />
+
+      {chips.length > 0 && !inPlace && (
         <S.Chips>
           {chips.map(({ key, text, off }) => (
             <S.Chip key={key} onClick={off} aria-label={`Remove ${text}`}>
@@ -202,7 +206,7 @@ const JobsPage: React.FC = () => {
         </S.Chips>
       )}
 
-      {view.tab === 'active' && !list.loading && !list.failed && list.total > 0 && (
+      {view.tab === 'active' && (!inPlace || need !== null) && !list.loading && !list.failed && list.total > 0 && (
         <S.Counts role="group" aria-label="Show only">
           <S.CountButton $on={need === null} $tone="plain" aria-pressed={need === null} onClick={() => list.setNeed(null)}>
             <b>{list.total}</b>
@@ -260,7 +264,7 @@ const JobsPage: React.FC = () => {
           {!list.matching.length ? (
             <S.Nothing>
               <h3>{need ? (list.counting ? 'Still checking' : 'Nothing here, all good') : narrowed ? 'No job found' : view.tab === 'active' ? 'No active jobs' : view.tab === 'completed' ? 'No finished jobs yet' : view.tab === 'cancelled' ? 'No cancelled jobs' : 'Nothing archived'}</h3>
-              <p>{narrowed ? 'Try another word, or show all jobs again.' : view.tab === 'active' ? 'Add a job and it shows up here.' : 'They show up here.'}</p>
+              <p>{narrowed ? 'Try another word or filter, or show all jobs again.' : view.tab === 'active' ? 'Add a job and it shows up here.' : 'They show up here.'}</p>
               {narrowed ? <QuietButton onClick={clear}>Show all jobs</QuietButton> : view.tab === 'active' && <MainButton onClick={newJob}>New job</MainButton>}
             </S.Nothing>
           ) : table ? (
@@ -293,19 +297,6 @@ const JobsPage: React.FC = () => {
         more={open ? moreFor(open) : []}
         onOpenJob={() => open && goTo(`/company/jobs/${open.id}/details`)}
         onClose={() => setOpenId(null)}
-      />
-      <JobFilterPanel
-        withView={false}
-        anchorEl={filterAt}
-        onClose={() => setFilterAt(null)}
-        viewTab={view.tab}
-        onChangeViewTab={list.setTab}
-        currentFilters={view.filters}
-        onApply={list.setFilters}
-        templateOptions={options(list.templates)}
-        customerOptions={options(list.customers)}
-        clientOptions={options(list.clients)}
-        workflowOptions={options(list.workflows)}
       />
       <AskDialog open={question !== null} title={question?.title ?? ''} text={question?.text} choices={choices} onClose={() => setQuestion(null)} />
     </Page>

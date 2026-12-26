@@ -54,7 +54,7 @@ describe('the list', () => {
     expect(factsOf(boxes, job({ fieldValues: { 1: { value: 'Leak' }, 2: { value: false }, 3: null } }))).toEqual([{ id: 1, label: 'Kind of job', text: 'Leak' }, { id: 2, label: 'Keys', text: 'No' }]);
   });
   it('keeps the view in the address bar', () => {
-    const view = { tab: 'completed' as const, search: 'pr9', today: true, filters: { templateName: 'Drainage' } };
+    const view = { tab: 'completed' as const, search: 'pr9', today: true, added: { from: '2026-10-01' }, worth: { min: 250.01, max: 500 }, filters: { templateName: 'Drainage' } };
     expect(viewFrom(paramsFrom(view))).toEqual(view);
     expect(viewFrom(new URLSearchParams('status=NEW'))).toMatchObject({ tab: 'active', filters: { status: 'NEW' } });
     expect(viewFrom(new URLSearchParams('tab=archived&status=NEW&template=X')).filters).toEqual({});

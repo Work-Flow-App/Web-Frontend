@@ -5,6 +5,7 @@ import type { JobFilters } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { boxesFrom } from '../../../templates/components/JobForm/boxes';
 import { NEEDS, NEWEST_FIRST, inTab, isToday, jobsOfWorker, nextSort, paramsFrom, rowOf, searchJobs, sortRows, viewFrom, worthOf, type JobTab, type Need, type Row, type Sort, type SortKey, type View } from './jobRows';
+import { isWorth, wasAdded, type Added, type Worth } from './priceAndDate';
 import { useStepsOf } from './useJobSteps';
 
 const AT_FIRST = 50;
@@ -14,7 +15,7 @@ const NO_JOBS: never[] = [];
 export const useAllJobs = () => {
   const [params, setParams] = useSearchParams();
   const view = useMemo(() => viewFrom(params), [params]);
-  const { tab, search, today, filters } = view;
+  const { tab, search, today, added, worth, filters } = view;
   const [need, setNeed] = useState<Need | null>(null);
   const [sort, setSort] = useState<Sort>(NEWEST_FIRST);
   const [limit, setLimit] = useState(AT_FIRST);
@@ -40,22 +41,26 @@ export const useAllJobs = () => {
   const { data: fields = NO_JOBS } = useQuery({ ...queries.jobTemplateFields(templateId ?? 0), enabled: templateId != null });
   const boxes = useMemo(() => (templateId == null ? [] : boxesFrom(fields)), [templateId, fields]);
 
-  const jobs = useMemo(() => {
-    const now = Date.now();
+  /** Before the price and the date, so the filter can say how many each choice would give */
+  const found = useMemo(() => {
     const every = all.data ?? NO_JOBS;
     let some = every;
     if (search && tab === 'archived') some = searchJobs(every, search);
     else if (searching) {
-      const found = searched.data ?? NO_JOBS;
-      const ids = new Set(found.map((job) => job.id));
-      some = [...found, ...jobsOfWorker(every, workers, search).filter((job) => !ids.has(job.id))];
+      const theirs = searched.data ?? NO_JOBS;
+      const ids = new Set(theirs.map((job) => job.id));
+      some = [...theirs, ...jobsOfWorker(every, workers, search).filter((job) => !ids.has(job.id))];
     }
-    return some.filter((job) => inTab(job, tab) && (!today || isToday(job, now)));
-  }, [all.data, searched.data, searching, search, tab, today, workers]);
+    return some.filter((job) => inTab(job, tab));
+  }, [all.data, searched.data, searching, search, tab, workers]);
+  const jobs = useMemo(() => {
+    const now = Date.now();
+    return found.filter((job) => (!today || isToday(job, now)) && (!added || wasAdded(job, added)) && (!worth || isWorth(job, worth)));
+  }, [found, today, added, worth]);
 
-  // The counts need the steps of every active job. Elsewhere only what's on screen matters.
+  // The counts need the steps of every active job, and choosing a price or a date must not load them again. Elsewhere only what's on screen matters.
   const needsAll = tab === 'active';
-  const withSteps = useMemo(() => (needsAll ? jobs : jobs.slice(0, limit)), [jobs, needsAll, limit]);
+  const withSteps = useMemo(() => (needsAll ? found : jobs.slice(0, limit)), [found, jobs, needsAll, limit]);
   const stepsOf = useStepsOf(withSteps, all.dataUpdatedAt);
 
   // "2 hours late" has to grow while the page stays open
@@ -71,7 +76,7 @@ export const useAllJobs = () => {
   const rows = useMemo(() => sortRows(need && tab === 'active' ? everyRow.filter((row) => row.needs.includes(need)) : everyRow, sort), [everyRow, need, tab, sort]);
 
   return {
-    view, need, sort, picked, workers, customers, clients, templates, workflows, boxes, counts,
+    view, need, sort, picked, found, workers, customers, clients, templates, workflows, boxes, counts,
     total: everyRow.length,
     rows: rows.slice(0, limit),
     matching: rows,
@@ -93,10 +98,14 @@ export const useAllJobs = () => {
     setSearch: (next: string) => change({ search: next }),
     setFilters: (next: JobFilters) => change({ filters: next }),
     setToday: (next: boolean) => change({ today: next }),
+    setAdded: (next?: Added) => change({ added: next, today: false }),
+    setWorth: (next?: Worth) => change({ worth: next }),
     clear: () => {
       setNeed(null);
-      change({ search: '', today: false, filters: {} });
+      change({ search: '', today: false, added: undefined, worth: undefined, filters: {} });
     },
+    /** What was searched for stays */
+    clearFilter: () => change({ today: false, added: undefined, worth: undefined, filters: {} }),
     setNeed: (next: Need | null) => {
       setNeed(next);
       setPicked([]);

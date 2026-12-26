@@ -50,14 +50,15 @@ export const TabButton = styled(ButtonBase, { shouldForwardProp: (p) => p !== '$
   ...focusRing(theme),
   [theme.breakpoints.down('sm')]: { padding: `${rem(3)} ${rem(9)} 0` },
 }));
-export const FilterButton = styled(ButtonBase)(({ theme }) => ({
+export const FilterButton = styled(ButtonBase, { shouldForwardProp: (p) => p !== '$on' })<{ $on: boolean }>(({ theme, $on }) => ({
+  backgroundColor: $on ? strong(theme).back : 'transparent',
   flex: 'none',
   gap: rem(7),
   minHeight: rem(46),
   marginLeft: 'auto',
-  padding: `0 ${rem(10)}`,
+  padding: `0 ${rem($on ? 14 : 10)}`,
   borderRadius: rem(10),
-  color: theme.palette.text.primary,
+  color: $on ? strong(theme).front : theme.palette.text.primary,
   fontFamily: 'inherit',
   fontSize: rem(15.5),
   fontWeight: Bold._600,
