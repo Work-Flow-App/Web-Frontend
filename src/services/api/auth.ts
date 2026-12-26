@@ -2,6 +2,7 @@ import { apiClient } from './client';
 import { queryClient } from '../queryClient';
 import type { ApiResponse } from './client';
 import { getAffiliateTid } from '../../utils/tracking';
+import { forgetLoggedOutEverywhere, noteLoggedOutEverywhere } from '../../utils/authFlow';
 import type {
   SignupRequest as WorkflowSignupRequest,
   SignupResponse,
@@ -115,6 +116,24 @@ export const authService = {
       apiClient.clearRefreshToken();
       queryClient.clear();
     }
+  },
+
+  /**
+   * Sign out on every device, this one too. The login is kept when the request fails,
+   * because then the user is still logged in everywhere.
+   */
+  async logoutEverywhere(): Promise<void> {
+    // The backend also pushes a logout to open tabs, which can reach the login page before the answer does
+    noteLoggedOutEverywhere();
+    try {
+      await apiClient.post('/api/v1/auth/logout-all');
+    } catch (error) {
+      forgetLoggedOutEverywhere();
+      throw error;
+    }
+    apiClient.clearAuthToken();
+    apiClient.clearRefreshToken();
+    queryClient.clear();
   },
 
   /**

@@ -11,6 +11,8 @@ export interface AuthContextValue {
   login: (data: LoginRequest) => Promise<ApiResponse<AuthResponse>>;
   loginWithGoogle: (idToken: string) => Promise<ApiResponse<AuthResponse>>;
   logout: () => Promise<void>;
+  /** Logs out on every device. Throws, and stays logged in, when it didn't work. */
+  logoutEverywhere: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -49,6 +51,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setAccessToken(null);
   }, []);
 
+  const logoutEverywhere = useCallback(async (): Promise<void> => {
+    await authService.logoutEverywhere();
+    setAccessToken(null);
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -58,6 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         login,
         loginWithGoogle,
         logout,
+        logoutEverywhere,
       }}
     >
       {children}

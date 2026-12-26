@@ -19,6 +19,7 @@ import BusinessIcon from '@mui/icons-material/Business';
 import BuildIcon from '@mui/icons-material/Build';
 import PersonIcon from '@mui/icons-material/Person';
 import LogoutIcon from '@mui/icons-material/Logout';
+import DevicesIcon from '@mui/icons-material/Devices';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import ListAltIcon from '@mui/icons-material/ListAlt';
@@ -44,6 +45,7 @@ import { useNotifications } from '../contexts/NotificationContext';
 import { useSnackbar } from '../contexts/SnackbarContext';
 import { isWorkerRole } from '../utils/roles';
 import { SubscriptionStatusResponseStatusEnum } from '../../workflow-api';
+import { LogoutEverywhere } from './LogoutEverywhere';
 import * as S from './Layout.styles';
 import { Place } from '@mui/icons-material';
 
@@ -54,12 +56,14 @@ const RightActions = ({
   userInitials = 'U',
   isWorker = false,
   onLogout,
+  onLogoutEverywhere,
   onViewProfile,
   onViewSettings,
 }: {
   userInitials?: string;
   isWorker?: boolean;
   onLogout: () => void;
+  onLogoutEverywhere: () => void;
   onViewProfile: () => void;
   onViewSettings: () => void;
 }) => {
@@ -136,7 +140,18 @@ const RightActions = ({
           <ListItemIcon>
             <LogoutIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Logout</ListItemText>
+          <ListItemText>Log out</ListItemText>
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            handleClose();
+            onLogoutEverywhere();
+          }}
+        >
+          <ListItemIcon>
+            <DevicesIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText secondary="Lost a phone? Use this">Log out everywhere</ListItemText>
         </MenuItem>
       </Menu>
     </S.RightActionsContainer>
@@ -304,6 +319,7 @@ export const Layout: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width:1023.95px)').matches
   );
+  const [leavingEverywhere, setLeavingEverywhere] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -558,6 +574,7 @@ export const Layout: React.FC = () => {
                 userInitials={userInitials}
                 isWorker={isWorker}
                 onLogout={handleLogout}
+                onLogoutEverywhere={() => setLeavingEverywhere(true)}
                 onViewProfile={handleViewProfile}
                 onViewSettings={handleViewSettings}
               />
@@ -570,6 +587,7 @@ export const Layout: React.FC = () => {
         <SubscriptionBanner />
         {!isWorker && <UsageWarningBanner />}
         <UpgradePrompt />
+        <LogoutEverywhere open={leavingEverywhere} onClose={() => setLeavingEverywhere(false)} />
 
         {/* Dynamic Content Area - Changes based on route */}
         <S.MainContent>

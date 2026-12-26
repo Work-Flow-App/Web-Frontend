@@ -436,6 +436,37 @@ export const subStyle: SxProps<Theme> = {
   fontFamily: 'Inter, system-ui, sans-serif',
 };
 
+// ─── After "Log out everywhere" ───────────────────────────────────────────────
+
+export const noticeRow: SxProps<Theme> = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: 'clamp(0.625rem, 1.8dvh, 1rem)',
+};
+
+export const noticeTick: SxProps<Theme> = {
+  flex: 'none',
+  width: 'clamp(2.25rem, 5.4dvh, 3.25rem)',
+  height: 'clamp(2.25rem, 5.4dvh, 3.25rem)',
+  padding: '0.375rem',
+  boxSizing: 'border-box',
+  borderRadius: '50%',
+  bgcolor: ROUTE_COLORS.lime,
+  color: ROUTE_COLORS.ink,
+};
+
+export const noticeTitle: SxProps<Theme> = {
+  ...(h1Style as object),
+  fontSize: 'clamp(1.375rem, 3.2dvh, 1.875rem)',
+};
+
+export const noticeLink: SxProps<Theme> = {
+  color: ROUTE_COLORS.ink,
+  fontWeight: 700,
+  textDecoration: 'underline',
+  textUnderlineOffset: '0.2em',
+};
+
 // ─── Mode Switcher (Tabs) ─────────────────────────────────────────────────────
 
 export const tabGroup: SxProps<Theme> = {
