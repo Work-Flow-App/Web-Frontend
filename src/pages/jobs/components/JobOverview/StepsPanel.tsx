@@ -31,6 +31,8 @@ interface StepsPanelProps {
   onOpenStep: (stepId: number | null) => void;
   /** The opened step, shown inside the list. On a phone it opens on its own screen instead. */
   renderDetails: (step: JobWorkflowStepResponse) => React.ReactNode;
+  /** Shown in place of the steps of a job that can still get a workflow */
+  chooseWorkflow?: React.ReactNode;
 }
 
 interface StepLineProps {
@@ -121,7 +123,7 @@ const StepLine: React.FC<StepLineProps> = ({ step, index, steps, current, jobSte
 };
 
 /** The job's steps in order. */
-export const StepsPanel: React.FC<StepsPanelProps> = ({ jobSteps, now, phone, openStepId, onOpenStep, renderDetails }) => {
+export const StepsPanel: React.FC<StepsPanelProps> = ({ jobSteps, now, phone, openStepId, onOpenStep, renderDetails, chooseWorkflow }) => {
   const { steps, workers, hasWorkflow, isLoading, isError, reload, addStep, saveOrder } = jobSteps;
   const [adding, setAdding] = useState(false);
   // The new order while steps are being moved; null when they aren't
@@ -168,6 +170,7 @@ export const StepsPanel: React.FC<StepsPanelProps> = ({ jobSteps, now, phone, op
         </S.Empty>
       );
     }
+    if (!hasWorkflow && chooseWorkflow) return chooseWorkflow;
     if (!steps.length) {
       return (
         <S.Empty>

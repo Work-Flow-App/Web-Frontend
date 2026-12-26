@@ -2,7 +2,7 @@
  * The rules behind the job page: which step is current, how late it is, and what the admin
  * should do next. No React in here, so every rule can be tested on its own.
  */
-import type { JobWorkflowStepResponse } from '../../../../services/api';
+import type { JobWorkflowStepResponse, WorkflowResponse, WorkflowStepResponse } from '../../../../services/api';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -62,13 +62,14 @@ export const formatWorked = (minutes: number): string => {
   return rest ? `${plural(hours, 'hour')} ${plural(rest, 'minute')}` : plural(hours, 'hour');
 };
 
-/** 1500 → "1 day 1 hour" */
+/** 30 → "30 minutes", 90 → "1 hour 30 minutes", 1500 → "1 day 1 hour" */
 export const formatAllowed = (minutes?: number): string => {
   if (!minutes) return '';
-  const days = Math.floor(minutes / (24 * 60));
-  const hours = Math.round((minutes % (24 * 60)) / 60);
-  const parts = [days ? plural(days, 'day') : '', hours ? plural(hours, 'hour') : ''].filter(Boolean);
-  return parts.length ? parts.join(' ') : plural(minutes, 'minute');
+  if (minutes < 24 * 60) return formatWorked(minutes);
+  // From a day on, a few minutes more or less don't matter
+  const total = Math.round(minutes / 60);
+  const hours = total % 24;
+  return [plural(Math.floor(total / 24), 'day'), hours ? plural(hours, 'hour') : ''].filter(Boolean).join(' ');
 };
 
 const deadlineOf = (step: JobWorkflowStepResponse): number | null => {
@@ -242,3 +243,17 @@ export function buildNeeds(input: NeedsInput): Need[] {
 
   return needs;
 }
+
+// ── Choosing a workflow for a job without steps ──────────────────────────────
+
+export interface WorkflowChoice {
+  id: number;
+  name: string;
+  isDefault: boolean;
+  steps: WorkflowStepResponse[];
+}
+/** The workflows with their steps, the default one first. `only`: the one workflow the job can still use. */
+export const workflowChoices = (workflows: WorkflowResponse[], steps: WorkflowStepResponse[], defaultId?: number, only?: number): WorkflowChoice[] =>
+  workflows
+    .flatMap(({ id, name }) => (id === undefined || (only !== undefined && id !== only) ? [] : [{ id, name: name || 'No name', isDefault: id === defaultId, steps: steps.filter((step) => step.workflowId === id).sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0)) }]))
+    .sort((a, b) => Number(b.isDefault) - Number(a.isDefault));

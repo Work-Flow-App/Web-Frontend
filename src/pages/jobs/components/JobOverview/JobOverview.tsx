@@ -15,6 +15,7 @@ import { AdditionalInformationSection } from '../AdditionalInformationSection';
 import { splitAttachments } from '../BeforeAfterPhotos';
 import { JobDetailsSection } from '../JobDetailsSection/JobDetailsSection';
 import type { DetailsStart } from '../JobDetailsSection/party';
+import { ChooseWorkflow } from './ChooseWorkflow';
 import { CustomerCard } from './CustomerCard';
 import { JobMoney } from './JobMoney';
 import { NextUp } from './NextUp';
@@ -84,7 +85,8 @@ export const JobOverview: React.FC<JobOverviewProps> = ({
     jobClosed: closed,
     currentPhotos: photos && { before: Boolean(before), after: Boolean(after) },
   });
-  const calmText = job.status === 'COMPLETED' ? 'This job is completed' : job.status === 'CANCELLED' ? 'This job is cancelled' : 'Nothing needs you right now';
+  const withoutSteps = !jobSteps.isLoading && !jobSteps.isError && !jobSteps.hasWorkflow && !closed && !job.archived;
+  const calmText = withoutSteps ? 'This job has no steps yet' : job.status === 'COMPLETED' ? 'This job is completed' : job.status === 'CANCELLED' ? 'This job is cancelled' : 'Nothing needs you right now';
 
   const openDetails = (start?: DetailsStart) => {
     setStartWith(start);
@@ -93,6 +95,11 @@ export const JobOverview: React.FC<JobOverviewProps> = ({
   const openStep = (stepId: number | null, openPart: StepPart | null = null) => {
     setOpenStepId(stepId);
     setPart(openPart);
+  };
+
+  const startWorkflow = async (workflowId: number, count: number) => {
+    const changed = await jobSteps.startWorkflow(workflowId, count);
+    if (changed) onJobUpdate(changed);
   };
 
   const act = (action: NeedAction) => {
@@ -149,8 +156,8 @@ export const JobOverview: React.FC<JobOverviewProps> = ({
       <S.Layout>
         {oneColumn && customerCard}
         <S.Column>
-          {!jobSteps.isLoading && <NextUp needs={needs} calmText={calmText} busy={savingStatus} onAct={act} />}
-          <StepsPanel jobSteps={jobSteps} now={now} phone={phone} openStepId={openStepId} onOpenStep={(id) => openStep(id)} renderDetails={details} />
+          {!jobSteps.isLoading && <NextUp needs={needs} calmText={calmText} calmNote={withoutSteps ? 'Choose a workflow and its steps appear here.' : undefined} busy={savingStatus} onAct={act} />}
+          <StepsPanel jobSteps={jobSteps} now={now} phone={phone} openStepId={openStepId} onOpenStep={(id) => openStep(id)} renderDetails={details} chooseWorkflow={withoutSteps && <ChooseWorkflow workflowId={job.workflowId ?? undefined} onStart={startWorkflow} />} />
         </S.Column>
         <S.Card as="aside" aria-label="Customer and job value">
           {!oneColumn && customerCard}

@@ -22,10 +22,10 @@ import { SideCard } from './SideCard';
 import { useLeave } from './useLeave';
 import { useNewJob } from './useNewJob';
 import { WorkersLine } from './WorkersLine';
+import { NEW_WORKFLOW_PATH } from '../../../workflows/paths';
 import * as S from './NewJob.styles';
 
 const JOBS = '/company/jobs';
-const NEW_WORKFLOW = '/company/workflows?openAddModal=true';
 const NEW_TEMPLATE = '/company/jobs/templates?openAddModal=true';
 
 /** Add a job: six lines, and a panel that says what to do next. Looks like the page of the job it makes. */
@@ -99,7 +99,7 @@ export const NewJob: React.FC = () => {
             </S.Option>
           );
         })}
-        <S.Option onClick={() => leave(NEW_WORKFLOW)}>
+        <S.Option onClick={() => leave(NEW_WORKFLOW_PATH)}>
           <AddRoundedIcon />
           <span className="words">
             <b>Make a new workflow</b>

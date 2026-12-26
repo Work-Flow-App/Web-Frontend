@@ -12,6 +12,7 @@ import {
   sortSteps,
   stepTiming,
   type NeedsInput,
+  workflowChoices,
 } from './jobRules';
 
 const NOW = new Date(2026, 11, 22, 14, 0).getTime();
@@ -160,4 +161,20 @@ describe('wording', () => {
     expect(joinNames(['Robert'])).toBe('Robert');
     expect(joinNames(['Robert', 'Andrew', 'Maya'])).toBe('Robert, Andrew and Maya');
   });
+});
+
+describe('choosing a workflow', () => {
+  const flows = [{ id: 1, name: 'Boiler' }, { id: 2, name: '' }, { id: 3, name: 'Quote' }, { name: 'No id' }];
+  const steps = [{ id: 12, workflowId: 1, orderIndex: 2 }, { id: 11, workflowId: 1, orderIndex: 1 }, { id: 31, workflowId: 3, orderIndex: 1 }];
+  it('puts the default first and the steps in order', () => {
+    const choices = workflowChoices(flows, steps, 3);
+    expect(choices.map(({ id, name, isDefault }) => [id, name, isDefault])).toEqual([[3, 'Quote', true], [1, 'Boiler', false], [2, 'No name', false]]);
+    expect(choices[1].steps.map(({ id }) => id)).toEqual([11, 12]);
+    expect(choices[2].steps).toEqual([]);
+  });
+  it('offers only the one the job already has', () => expect(workflowChoices(flows, steps, 3, 1).map(({ id }) => id)).toEqual([1]));
+});
+
+describe('how long a step may take', () => {
+  it('does not round half an hour up to an hour', () => expect([undefined, 10, 30, 60, 90, 1440, 1500, 2879].map(formatAllowed)).toEqual(['', '10 minutes', '30 minutes', '1 hour', '1 hour 30 minutes', '1 day', '1 day 1 hour', '2 days']));
 });

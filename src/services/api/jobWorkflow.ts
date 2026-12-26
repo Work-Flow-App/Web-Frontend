@@ -29,6 +29,14 @@ export const jobWorkflowService = {
     return await getJobWorkflowApi().jobWorkflowGetJobWorkflow(jobId);
   },
 
+  /**
+   * Makes the steps of a job's own workflow. It doesn't tell the job which workflow it uses,
+   * so a job that has none yet gets one with jobService.patchJob, which makes the steps too.
+   */
+  async startWorkflow(jobId: number, workflowId: number) {
+    return await getJobWorkflowApi().jobWorkflowStartWorkflow(jobId, workflowId);
+  },
+
   async addStep(jobWorkflowId: number, data: JobWorkflowStepCreateRequest) {
     return await getJobWorkflowApi().jobWorkflowAddStep(jobWorkflowId, data);
   },

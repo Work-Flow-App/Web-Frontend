@@ -7,11 +7,11 @@ import type {
   WorkerResponse,
 } from '../../../../services/api';
 import type { JobWorkflowStepCreateRequest } from '../../../../../workflow-api';
-import { jobWorkflowService } from '../../../../services/api';
+import { jobService, jobWorkflowService } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { orderChanges, sortSteps } from './jobRules';
+import { orderChanges, plural, sortSteps } from './jobRules';
 
 export interface JobSteps {
   steps: JobWorkflowStepResponse[];
@@ -26,6 +26,8 @@ export interface JobSteps {
   savingId: number | null;
   /** Saves a change to a step. Resolves false (after telling the user) when it failed. */
   saveStep: (stepId: number, change: JobWorkflowStepUpdateRequest, done: string) => Promise<boolean>;
+  /** Gives a job without steps a workflow. The job comes back changed; null when it failed. */
+  startWorkflow: (workflowId: number, steps: number) => Promise<JobResponse | null>;
   /** Rejects when it failed, so the form can stay open with what was typed. */
   addStep: (data: JobWorkflowStepCreateRequest) => Promise<void>;
   saveOrder: (steps: JobWorkflowStepResponse[]) => Promise<void>;
@@ -67,6 +69,23 @@ export function useJobSteps(job: JobResponse, onChange?: () => void): JobSteps {
     }
   };
 
+  const startWorkflow: JobSteps['startWorkflow'] = async (workflowId, count) => {
+    try {
+      let changed = job;
+      if (job.workflowId) await jobWorkflowService.startWorkflow(jobId, workflowId);
+      // Only the workflow: an update (PUT) would empty the job's own answers
+      else changed = (await jobService.patchJob(jobId, { workflowId })).data;
+      await refresh();
+      showSuccess(count ? `${plural(count, 'step')} added` : 'Workflow chosen');
+      return changed;
+    } catch (error) {
+      showError(extractErrorMessage(error, "The steps weren't added. Try again."));
+      // Someone else may have chosen one meanwhile
+      await refresh();
+      return null;
+    }
+  };
+
   const addStep: JobSteps['addStep'] = async (data) => {
     if (!workflow?.id) return;
     try {
@@ -104,6 +123,7 @@ export function useJobSteps(job: JobResponse, onChange?: () => void): JobSteps {
     workerOf,
     savingId,
     saveStep,
+    startWorkflow,
     addStep,
     saveOrder,
   };

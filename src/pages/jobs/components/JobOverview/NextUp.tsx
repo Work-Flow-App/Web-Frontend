@@ -7,12 +7,13 @@ interface NextUpProps {
   needs: Need[];
   /** Said when there is nothing to do */
   calmText: string;
+  calmNote?: string;
   busy: boolean;
   onAct: (action: NeedAction) => void;
 }
 
 /** The one thing to do next, with anything else a tap away. */
-export const NextUp: React.FC<NextUpProps> = ({ needs, calmText, busy, onAct }) => {
+export const NextUp: React.FC<NextUpProps> = ({ needs, calmText, calmNote, busy, onAct }) => {
   const [showAll, setShowAll] = useState(false);
   const [first, ...rest] = needs;
 
@@ -20,6 +21,7 @@ export const NextUp: React.FC<NextUpProps> = ({ needs, calmText, busy, onAct }) 
     return (
       <S.NextPanel aria-label="Do next">
         <S.NeedTitle>{calmText}</S.NeedTitle>
+        {calmNote && <S.NeedText>{calmNote}</S.NeedText>}
       </S.NextPanel>
     );
   }
