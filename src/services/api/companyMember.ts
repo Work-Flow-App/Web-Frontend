@@ -1,4 +1,4 @@
-import { CompanyMembersApi, Configuration } from '../../../workflow-api';
+import { CompanyMembersApi, Configuration, WorkerUpgradeRequestCompanyRoleEnum } from '../../../workflow-api';
 import type {
   MemberResponse,
   MemberInvitationStatusResponse,
@@ -11,6 +11,8 @@ import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
 export type CompanyRole = MemberResponseCompanyRoleEnum;
+/** A worker can't be made an admin; the backend refuses it */
+export type UpgradeWorkerRole = Exclude<WorkerUpgradeRequestCompanyRoleEnum, typeof WorkerUpgradeRequestCompanyRoleEnum.CompanyAdmin>;
 
 export type {
   MemberResponse,
@@ -47,5 +49,10 @@ export const companyMemberService = {
 
   async removeMember(id: number) {
     return getCompanyMembersApi().companyMemberRemoveMember(id);
+  },
+
+  /** The worker keeps their login and becomes a team member. They have to sign in again. */
+  async upgradeWorker(workerId: number, companyRole: UpgradeWorkerRole) {
+    return getCompanyMembersApi().companyMemberUpgradeWorkerToMember(workerId, { companyRole });
   },
 };

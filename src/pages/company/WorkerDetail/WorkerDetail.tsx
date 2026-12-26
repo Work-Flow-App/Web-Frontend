@@ -4,7 +4,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import { TextField } from '@mui/material';
+import { TextField, Typography } from '@mui/material';
 import Table from '../../../components/UI/Table/Table';
 import type { ITableAction } from '../../../components/UI/Table/ITable';
 import { Button, IconButton } from '../../../components/UI/Button';
@@ -24,6 +24,7 @@ import { workerService, certificateService } from '../../../services/api';
 import { useCompanyRole } from '../../../contexts/CompanyRoleContext';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
+import { httpStatusOf } from '../../../utils/httpStatus';
 import { useFetch } from '../../../hooks';
 import * as S from './WorkerDetail.styles';
 import { LoadFailed } from '../../../components/UI/LoadFailed';
@@ -39,15 +40,23 @@ export const WorkerDetail: React.FC = () => {
   const [adding, setAdding] = useState(false);
 
   const numericWorkerId = Number(workerId);
+  const validWorkerId = Number.isInteger(numericWorkerId) && numericWorkerId > 0;
 
   const {
     data: worker,
     loading: loadingWorker,
+    error: workerError,
     refetch: refetchWorker,
   } = useFetch(
     () => workerService.getWorkerById(numericWorkerId),
     [numericWorkerId],
-    { onError: (err) => showError(extractErrorMessage(err, 'Failed to load worker')) }
+    {
+      skip: !validWorkerId,
+      onError: (err) => {
+        // The page says it when the worker is gone
+        if (httpStatusOf(err) !== 404) showError(extractErrorMessage(err, 'Failed to load worker'));
+      },
+    }
   );
 
   const handlePhotoUpload = useCallback(
@@ -114,7 +123,12 @@ export const WorkerDetail: React.FC = () => {
   } = useFetch(
     () => certificateService.getWorkerCertificates(numericWorkerId),
     [numericWorkerId],
-    { onError: (err) => showError(extractErrorMessage(err, 'Failed to load certificates')) }
+    {
+      skip: !validWorkerId,
+      onError: (err) => {
+        if (httpStatusOf(err) !== 404) showError(extractErrorMessage(err, 'Failed to load certificates'));
+      },
+    }
   );
 
   const certificates = useMemo((): CertificateTableRow[] => {
@@ -167,6 +181,22 @@ export const WorkerDetail: React.FC = () => {
 
   if (loadingWorker && !worker) {
     return <Loader />;
+  }
+
+  if (!validWorkerId || httpStatusOf(workerError) === 404) {
+    return (
+      <S.PageContent>
+        <S.ProfileHeaderCard>
+          <S.HeaderTitle>This worker isn’t here any more</S.HeaderTitle>
+          <Typography variant="body2" sx={{ margin: '8px 0 20px' }}>
+            They may have been deleted, or moved to your office team.
+          </Typography>
+          <Button variant="contained" color="primary" startIcon={<ArrowBackIcon fontSize="small" />} onClick={() => navigate('/company/workers', { replace: true })}>
+            Back to workers
+          </Button>
+        </S.ProfileHeaderCard>
+      </S.PageContent>
+    );
   }
 
   if (!worker) {

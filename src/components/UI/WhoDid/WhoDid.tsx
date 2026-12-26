@@ -6,7 +6,7 @@ import { shortDate } from '../../../utils/shortDate';
 interface WhoDidProps {
   /** "Added by" */
   did: string;
-  username?: string;
+  username?: string | null;
   on?: string;
 }
 

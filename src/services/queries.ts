@@ -172,7 +172,6 @@ export const queries = {
       staleTime: 0,
     }),
 
-  /** Every worker in the company. */
   /** The office team. The app reads it at the start to know what you may do, so other places get it for free. */
   members: () =>
     queryOptions({
@@ -181,6 +180,15 @@ export const queries = {
       staleTime: 60_000,
     }),
 
+  /** Invitations to the office team that were sent. */
+  invitations: () =>
+    queryOptions({
+      queryKey: ['company', 'invitations'],
+      queryFn: async () => (await companyMemberService.getInvitations()).data ?? [],
+      staleTime: 0,
+    }),
+
+  /** Every worker in the company. */
   workers: () =>
     queryOptions({
       queryKey: ['workers', 'list'],
