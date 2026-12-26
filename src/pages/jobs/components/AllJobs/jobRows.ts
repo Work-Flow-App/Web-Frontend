@@ -59,6 +59,11 @@ const isOpen = (job: JobResponse) => job.status !== 'COMPLETED' && job.status !=
 const stepOf = (job: JobResponse, workflow: StepsOf, now: number): Pick<Row, 'step' | 'needs' | 'workerIds'> => {
   const plain = { loading: false, total: 0, done: 0, says: '', tone: 'plain' as StepTone };
   const everyone = job.assignedWorkerIds ?? [];
+  // Nobody looks up the steps of a job that's over from the list, so they aren't asked for until it is opened
+  if (workflow === 'loading' && !isOpen(job)) {
+    const finished = !job.archived && job.status === 'COMPLETED';
+    return { step: { ...plain, ...(finished && { total: 1, done: 1 }), name: job.archived ? 'Archived' : finished ? 'Finished' : 'Cancelled' }, needs: [], workerIds: everyone };
+  }
   if (workflow === 'loading') return { step: { ...plain, loading: true, name: '' }, needs: [], workerIds: everyone };
   if (workflow === 'failed') return { step: { ...plain, name: 'Couldn’t load the steps' }, needs: [], workerIds: everyone };
   const steps = workflow === 'none' ? [] : sortSteps(workflow.steps);

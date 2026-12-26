@@ -164,7 +164,7 @@ export const StepAttachmentsSection: React.FC<StepAttachmentsSectionProps> = ({
   const handleDownload = (attachment: StepAttachmentResponse, e: React.MouseEvent) => {
     e.stopPropagation();
     if (attachment.fileUrl) {
-      window.open(attachment.fileUrl, '_blank');
+      window.open(attachment.fileUrl, '_blank', 'noopener,noreferrer');
     }
   };
 

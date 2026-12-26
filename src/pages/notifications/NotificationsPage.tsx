@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { PageWrapper } from '../../components/UI/PageWrapper';
@@ -77,12 +77,16 @@ export const NotificationsPage: React.FC = () => {
     loadCounts();
   }, [readFilter, loadFirstPage, loadCounts]);
 
+  const counted = useRef<number>(undefined);
   // Pushed notifications land in the context's `recent` list; prepend any that are newer
   // than what this page has loaded so the page updates live instead of needing a reload.
   useEffect(() => {
     if (loading || recent.length === 0) return;
     setItems((prev) => mergePushedNotifications(prev, recent, readFilter === 'unread'));
-    loadCounts();
+    // Counted when the page opened; only something new changes that
+    const newest = recent[0].id;
+    if (counted.current !== undefined && counted.current !== newest) loadCounts();
+    counted.current = newest;
   }, [recent, loading, readFilter, loadCounts]);
 
   const loadMore = useCallback(async () => {

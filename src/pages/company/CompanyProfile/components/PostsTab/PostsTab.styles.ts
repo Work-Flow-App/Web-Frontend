@@ -128,10 +128,11 @@ export const ManageGroupsButton = styled('button')(({ theme }) => ({
   border: 'none',
   background: 'none',
   color: theme.palette.primary.main,
-  fontSize: rem(13),
+  fontSize: rem(14.5),
   fontWeight: 600,
   fontFamily: 'inherit',
   cursor: 'pointer',
+  minHeight: rem(44),
   '& svg': {
     fontSize: rem(16),
   },

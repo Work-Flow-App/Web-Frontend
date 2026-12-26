@@ -20,6 +20,7 @@ import {
 } from './api';
 import { assetService } from './api/asset';
 import { certificateService } from './api/certificate';
+import { companyMemberService } from './api/companyMember';
 import { assetGroupService } from './api/assetGroup';
 import type { JobResponse } from './api';
 import type { AssetAssignmentResponse } from './api/asset';
@@ -172,6 +173,14 @@ export const queries = {
     }),
 
   /** Every worker in the company. */
+  /** The office team. The app reads it at the start to know what you may do, so other places get it for free. */
+  members: () =>
+    queryOptions({
+      queryKey: ['company', 'members'],
+      queryFn: async () => (await companyMemberService.getMembers()).data ?? [],
+      staleTime: 60_000,
+    }),
+
   workers: () =>
     queryOptions({
       queryKey: ['workers', 'list'],

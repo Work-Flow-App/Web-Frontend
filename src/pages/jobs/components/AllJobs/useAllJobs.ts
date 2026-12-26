@@ -12,7 +12,7 @@ const AT_FIRST = 50;
 const NO_JOBS: never[] = [];
 
 /** Which jobs are shown, in what order, and what each one says. */
-export const useAllJobs = () => {
+export const useAllJobs = (openId: number | null) => {
   const [params, setParams] = useSearchParams();
   const view = useMemo(() => viewFrom(params), [params]);
   const { tab, search, today, added, worth, filters } = view;
@@ -58,9 +58,10 @@ export const useAllJobs = () => {
     return found.filter((job) => (!today || isToday(job, now)) && isChosen(job, { added, worth, filters }));
   }, [found, today, added, worth, filters]);
 
-  // The counts need the steps of every active job, and choosing something in the filter must not load them again. Elsewhere only what's on screen matters.
+  // The counts need the steps of every active job, and choosing something in the filter must not load them again.
+  // On the other tabs only the job that is opened needs its steps: asking for each row was 50 requests.
   const needsAll = tab === 'active';
-  const withSteps = useMemo(() => (needsAll ? found : jobs.slice(0, limit)), [found, jobs, needsAll, limit]);
+  const withSteps = useMemo(() => (needsAll ? found : jobs.filter((job) => job.id === openId)), [found, jobs, needsAll, openId]);
   const stepsOf = useStepsOf(withSteps, all.dataUpdatedAt);
 
   // "2 hours late" has to grow while the page stays open

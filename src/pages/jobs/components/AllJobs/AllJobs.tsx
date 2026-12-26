@@ -62,11 +62,11 @@ const JobsPage: React.FC = () => {
   const { formatCurrency } = useCurrency();
   const { showSuccess, showError } = useSnackbar();
   const { canMutate, reason } = useCanMutate();
-  const list = useAllJobs();
+  const [openId, setOpenId] = useState<number | null>(null);
+  const list = useAllJobs(openId);
   const { view, picked, counts, need } = list;
   const [look, setLook] = useState<'cards' | 'table'>(savedLook);
   const [marked, setMarked] = useState<number>();
-  const [openId, setOpenId] = useState<number | null>(null);
   const [filterAt, setFilterAt] = useState<HTMLElement | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
 

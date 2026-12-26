@@ -165,4 +165,6 @@ export const RateEditRow = styled(Box)(() => ({
   display: 'flex',
   alignItems: 'center',
   gap: rem(8),
+  // Big enough for a finger
+  '@media (hover: none)': { '& button': { minWidth: rem(44), minHeight: rem(44) } },
 }));

@@ -4,8 +4,8 @@ import { queries } from '../../../../services/queries';
 import type { Tool } from './holdings';
 
 const JOBS_LOADED = 100;
-/** The API tells who has a tool one tool at a time, so a big yard is checked in parts */
-const CHECKED = 100;
+/** The API tells who has a tool one tool at a time, so a big yard is checked in parts: about a screen full */
+const CHECKED = 40;
 
 /** All equipment with who has it. Tools show at once; who has them follows a moment later. */
 export const useTools = (text = '') => {

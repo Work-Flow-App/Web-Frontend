@@ -348,6 +348,8 @@ export const MarkReadButton = styled('button')(() => ({
     pointerEvents: 'auto',
     outline: `2px solid ${floowColors.blue.main}`,
   },
+  // A finger can't hover, so it's always there, and big enough to press
+  '@media (hover: none)': { opacity: 1, pointerEvents: 'auto', minHeight: rem(44), margin: `${rem(-12)} 0 ${rem(-12)} auto`, padding: `0 ${rem(8)}`, fontSize: rem(14) },
 }));
 
 // Divider between notifications

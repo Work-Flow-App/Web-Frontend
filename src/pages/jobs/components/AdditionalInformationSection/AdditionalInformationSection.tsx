@@ -194,7 +194,7 @@ export const AdditionalInformationSection: React.FC<AdditionalInformationSection
     }
   };
   const handleDownload = (item: StepTimelineItemResponse) => {
-    if (item.fileUrl) window.open(item.fileUrl, '_blank');
+    if (item.fileUrl) window.open(item.fileUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleSaveAttachmentEdit = async (newDescription: string) => {

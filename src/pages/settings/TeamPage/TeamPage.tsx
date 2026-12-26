@@ -11,6 +11,8 @@ import { ChangeMemberRoleForm } from './components/ChangeMemberRoleForm';
 import { companyMemberService } from '../../../services/api/companyMember';
 import type { MemberResponse, MemberInvitationStatusResponse } from '../../../services/api/companyMember';
 import { MemberResponseCompanyRoleEnum } from '../../../../workflow-api';
+import { useQueryClient } from '@tanstack/react-query';
+import { queries } from '../../../services/queries';
 import { useCompanyRole } from '../../../contexts/CompanyRoleContext';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
@@ -24,6 +26,7 @@ import {
 
 export const TeamPage: React.FC = () => {
   const theme = useTheme();
+  const queryClient = useQueryClient();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showSuccess, showError } = useSnackbar();
   const { canInviteMembers, canManageRoles, isLoading: isRoleLoading } = useCompanyRole();
@@ -40,8 +43,7 @@ export const TeamPage: React.FC = () => {
     try {
       setLoadingMembers(true);
       setMembersFailed(false);
-      const response = await companyMemberService.getMembers();
-      const data = Array.isArray(response.data) ? response.data : [];
+      const data = await queryClient.fetchQuery(queries.members());
       setMembers(
         data.map((m: MemberResponse) => ({
           id: m.memberId ?? 0,
@@ -60,7 +62,7 @@ export const TeamPage: React.FC = () => {
     } finally {
       setLoadingMembers(false);
     }
-  }, [showError]);
+  }, [showError, queryClient]);
 
   const fetchInvitations = useCallback(async () => {
     try {

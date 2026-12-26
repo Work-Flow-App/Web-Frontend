@@ -23,7 +23,10 @@ import { NotificationResponseTypeEnum } from '../../workflow-api';
 import { useAuth } from './AuthContext';
 import { useSnackbar } from './SnackbarContext';
 
-const RECONCILE_INTERVAL_MS = 120_000;
+/** New ones are pushed; this only puts a count right that went wrong. Not while the tab is hidden. */
+const RECONCILE_INTERVAL_MS = 5 * 60_000;
+/** Coming back to the tab sooner than this doesn't ask again */
+const COUNT_FRESH_MS = 60_000;
 const INITIAL_FETCH_SIZE = 20;
 
 export interface NotificationContextValue {
@@ -135,8 +138,14 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       })
       .catch(listeners.onError);
 
-    const reconcileTimer = setInterval(() => reconcileUnreadCount(dispatch), RECONCILE_INTERVAL_MS);
-    const handleFocus = () => reconcileUnreadCount(dispatch);
+    let countedAt = Date.now();
+    const recount = (fresh: number) => {
+      if (document.hidden || Date.now() - countedAt < fresh) return;
+      countedAt = Date.now();
+      void reconcileUnreadCount(dispatch);
+    };
+    const reconcileTimer = setInterval(() => recount(0), RECONCILE_INTERVAL_MS);
+    const handleFocus = () => recount(COUNT_FRESH_MS);
     window.addEventListener('focus', handleFocus);
 
     return () => {

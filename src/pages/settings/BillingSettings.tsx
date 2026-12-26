@@ -212,7 +212,7 @@ export const BillingSettings: React.FC = () => {
     setLoadingPortal(true);
     try {
       const { data } = await subscriptionService.getPortalUrl();
-      window.open((data as Record<string, string>).portalUrl, '_blank');
+      window.open((data as Record<string, string>).portalUrl, '_blank', 'noopener,noreferrer');
     } catch (error) {
       showError(extractErrorMessage(error, 'Failed to open billing portal. Please try again.'));
     } finally {
