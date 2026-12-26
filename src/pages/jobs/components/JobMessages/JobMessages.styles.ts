@@ -264,6 +264,7 @@ export const PhotoTag = styled('span')({
 // ── Writing ──────────────────────────────────────────────────────────────────
 
 export const Write = styled(Box)(({ theme }) => ({
+  position: 'relative',
   flex: 'none',
   padding: `${rem(6)} ${rem(18)} ${rem(18)}`,
   borderTop: `1px solid ${theme.palette.divider}`,
@@ -283,13 +284,14 @@ export const WriteAbout = styled(Box)(({ theme }) => ({
 
 export const WriteRow = styled(Box)({ display: 'flex', alignItems: 'flex-end', gap: rem(8) });
 
+export const WriteField = styled(Box)({ position: 'relative', flex: 1, minWidth: 0, display: 'flex' });
 export const WriteBox = styled('textarea')(({ theme }) => ({
   flex: 1,
   minWidth: 0,
   boxSizing: 'border-box',
   minHeight: rem(50),
   maxHeight: rem(160),
-  padding: `${rem(13)} ${rem(18)}`,
+  padding: `${rem(13)} ${rem(52)} ${rem(13)} ${rem(18)}`,
   border: 0,
   borderRadius: rem(16),
   resize: 'none',
@@ -304,6 +306,64 @@ export const WriteBox = styled('textarea')(({ theme }) => ({
   fieldSizing: 'content',
   '&::placeholder': { color: muted(theme), opacity: 1 },
   '&:focus': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 1 },
+}));
+
+/** Inside the box, where a name can be added without knowing about @ */
+export const AtButton = styled(ButtonBase)(({ theme }) => ({
+  position: 'absolute',
+  right: rem(3),
+  bottom: rem(3),
+  width: rem(44),
+  height: rem(44),
+  borderRadius: rem(13),
+  color: muted(theme),
+  '&:hover': { color: theme.palette.text.primary },
+  ...focusRing(theme),
+}));
+
+/** Opens above the box, like the keyboard's own suggestions */
+export const Names = styled(Box)(({ theme }) => ({
+  position: 'absolute',
+  zIndex: 3,
+  left: rem(76),
+  bottom: `calc(100% - ${rem(44)})`,
+  width: `min(${rem(360)}, calc(100% - ${rem(90)}))`,
+  maxHeight: rem(300),
+  overflowY: 'auto',
+  boxSizing: 'border-box',
+  padding: rem(7),
+  borderRadius: rem(20),
+  backgroundColor: theme.palette.colors.white,
+  backgroundImage: isDark(theme) ? 'linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05))' : 'none',
+  color: theme.palette.text.primary,
+  boxShadow: `0 0 0 1px ${alpha(theme.palette.text.primary, 0.12)}, 0 30px 50px -24px rgba(20,23,28,.55)`,
+  '& p': { margin: 0, padding: `${rem(13)} ${rem(12)}`, color: muted(theme), fontSize: rem(15.5) },
+  [theme.breakpoints.down('sm')]: { left: rem(10), right: rem(10), width: 'auto', maxHeight: rem(270) },
+}));
+export const Name = styled(ButtonBase)(({ theme }) => ({
+  justifyContent: 'flex-start',
+  gap: rem(12),
+  width: '100%',
+  minHeight: rem(54),
+  padding: `${rem(5)} ${rem(11)}`,
+  borderRadius: rem(13),
+  fontFamily: 'inherit',
+  textAlign: 'left',
+  '&[aria-selected=true]': { backgroundColor: soft(theme) },
+  '& > span:first-of-type': { flex: 'none', width: rem(36), height: rem(36), fontSize: rem(14) },
+  '& > span:last-child': { minWidth: 0 },
+  '& b': { display: 'block', fontSize: rem(16), lineHeight: 1.3, fontWeight: Bold._600, letterSpacing: '-0.02em', overflowWrap: 'anywhere' },
+  '& small': { display: 'block', color: muted(theme), fontSize: rem(14.5), lineHeight: 1.3 },
+}));
+/** Someone named in a message */
+export const Named = styled('b', { shouldForwardProp: (p) => p !== '$mine' })<{ $mine: boolean }>(({ theme, $mine }) => ({
+  padding: `${rem(1)} ${rem(5)}`,
+  margin: `0 ${rem(-1)}`,
+  borderRadius: rem(6),
+  backgroundColor: $mine ? LIME : alpha(LIME, isDark(theme) ? 0.24 : 0.42),
+  color: $mine ? INK : 'inherit',
+  fontWeight: Bold._600,
+  boxDecorationBreak: 'clone',
 }));
 
 export const RoundButton = styled(ButtonBase, { shouldForwardProp: (p) => p !== '$main' })<{ $main?: boolean }>(({ theme, $main }) => ({

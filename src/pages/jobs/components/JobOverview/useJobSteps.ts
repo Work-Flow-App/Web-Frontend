@@ -12,6 +12,7 @@ import { queries } from '../../../../services/queries';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { orderChanges, plural, sortSteps } from './jobRules';
+import { stepsToSend, type TeamChange } from './teamRules';
 
 export interface JobSteps {
   steps: JobWorkflowStepResponse[];
@@ -31,6 +32,8 @@ export interface JobSteps {
   /** Rejects when it failed, so the form can stay open with what was typed. */
   addStep: (data: JobWorkflowStepCreateRequest) => Promise<void>;
   saveOrder: (steps: JobWorkflowStepResponse[]) => Promise<void>;
+  /** Puts people on steps and takes them off, all in one go. Resolves with what went wrong, or '' when it's saved. */
+  saveTeam: (changes: TeamChange[]) => Promise<string>;
 }
 
 /** A job's steps and the changes an admin can make to them. */
@@ -113,6 +116,21 @@ export function useJobSteps(job: JobResponse, onChange?: () => void): JobSteps {
     }
   };
 
+  const saveTeam: JobSteps['saveTeam'] = async (changes) => {
+    const failed = "The team wasn't saved. Try again.";
+    if (!workflow?.id) return failed;
+    try {
+      // Read again first: a step a colleague just added would be removed if it were missing
+      const { data: latest } = await jobWorkflowService.getJobWorkflowByJobId(jobId);
+      await jobWorkflowService.updateWorkflow(workflow.id, { steps: stepsToSend(latest.steps ?? [], changes) });
+    } catch (error) {
+      return extractErrorMessage(error, failed);
+    }
+    showSuccess('Team saved');
+    await refresh();
+    return '';
+  };
+
   return {
     steps,
     hasWorkflow: Boolean(workflow?.id),
@@ -126,5 +144,6 @@ export function useJobSteps(job: JobResponse, onChange?: () => void): JobSteps {
     startWorkflow,
     addStep,
     saveOrder,
+    saveTeam,
   };
 }

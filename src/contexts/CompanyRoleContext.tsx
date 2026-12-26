@@ -7,6 +7,8 @@ import { useAuth } from './AuthContext';
 
 export interface CompanyRoleContextValue {
   companyRole: CompanyRole | null;
+  /** The office team. The owner isn't always in it. */
+  members: MemberResponse[];
   isLoading: boolean;
   canEdit: boolean;
   canDelete: boolean;
@@ -40,11 +42,13 @@ const MANAGER_ROLES: CompanyRole[] = [
 export const CompanyRoleProvider = ({ children }: { children: ReactNode }) => {
   const { accessToken, userRole } = useAuth();
   const [companyRole, setCompanyRole] = useState<CompanyRole | null>(null);
+  const [members, setMembers] = useState<MemberResponse[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const refresh = useCallback(async (): Promise<void> => {
     if (!accessToken || (userRole !== 'ROLE_COMPANY' && userRole !== 'COMPANY')) {
       setCompanyRole(null);
+      setMembers([]);
       return;
     }
 
@@ -54,6 +58,7 @@ export const CompanyRoleProvider = ({ children }: { children: ReactNode }) => {
     try {
       const { data } = await companyMemberService.getMembers();
       const members = data as MemberResponse[];
+      setMembers(members);
 
       let currentMember: MemberResponse | undefined;
 
@@ -90,6 +95,7 @@ export const CompanyRoleProvider = ({ children }: { children: ReactNode }) => {
     <CompanyRoleContext.Provider
       value={{
         companyRole,
+        members,
         isLoading,
         canEdit: has(EDIT_ROLES),
         canDelete: has(MANAGER_ROLES),

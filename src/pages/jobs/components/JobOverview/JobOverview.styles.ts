@@ -14,7 +14,7 @@ const hairline = (theme: Theme) => `0 0 0 1px ${alpha(theme.palette.text.primary
 const lift = (theme: Theme) =>
   isDark(theme) ? hairline(theme) : `${hairline(theme)}, 0 1px 2px rgba(20,23,28,.04), 0 18px 40px -28px rgba(20,23,28,.28)`;
 /** The dark "do next" panel. A little lighter in dark mode, so it stands off the page. */
-const inkSurface = (theme: Theme) => ({
+export const inkSurface = (theme: Theme) => ({
   backgroundColor: isDark(theme) ? '#20252C' : INK,
   color: floowColors.white,
 });
@@ -280,7 +280,11 @@ export const SectionTitle = styled('h2')(({ theme }) => ({
   letterSpacing: '-0.02em',
 }));
 
-export const Progress = styled('span')({ flex: 'none', display: 'flex', gap: rem(3), width: 'min(200px, 34%)' });
+/** Next to the title; what's beside it moves to the other end */
+export const TeamButton = styled(QuietButton)({ flex: 'none', minHeight: rem(44), marginRight: 'auto', padding: `0 ${rem(15)} 0 ${rem(12)}` });
+
+/** A phone keeps the count and leaves the bar out */
+export const Progress = styled('span')(({ theme }) => ({ flex: 'none', display: 'flex', gap: rem(3), width: 'min(200px, 30%)', [theme.breakpoints.down('sm')]: { display: 'none' } }));
 
 export const ProgressPart = styled('span', { shouldForwardProp: (p) => p !== '$state' })<{ $state: 'done' | 'now' | 'next' }>(
   ({ theme, $state }) => ({

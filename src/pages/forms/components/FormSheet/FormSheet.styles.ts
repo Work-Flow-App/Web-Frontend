@@ -164,6 +164,40 @@ export const Choice = styled(ButtonBase, { shouldForwardProp: (p) => p !== '$on'
   '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 2 },
 }));
 
+/** All the files together, above the paper */
+export const Files = styled('section')(({ theme }) => ({
+  marginBottom: rem(16),
+  padding: `${rem(17)} ${rem(20)} ${rem(20)}`,
+  borderRadius: rem(20),
+  backgroundColor: theme.palette.colors.white,
+  color: theme.palette.text.primary,
+  boxShadow: `0 0 0 1px ${alpha(theme.palette.text.primary, isDark(theme) ? 0.14 : 0.06)}, 0 24px 36px -30px rgba(20,23,28,.5)`,
+  '& h2': { margin: `0 0 ${rem(12)}`, fontSize: rem(17.5), lineHeight: 1.3, fontWeight: Bold._700, letterSpacing: '-0.025em' },
+  '& ul': { listStyle: 'none', display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${rem(170)}, 1fr))`, gap: rem(12), margin: 0, padding: 0 },
+  [theme.breakpoints.down('sm')]: { padding: `${rem(14)} ${rem(14)} ${rem(16)}`, '& ul': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: rem(8) } },
+}));
+export const FileTile = styled(ButtonBase)(({ theme }) => ({
+  flexDirection: 'column',
+  alignItems: 'stretch',
+  justifyContent: 'flex-start',
+  width: '100%',
+  height: '100%',
+  borderRadius: rem(15),
+  overflow: 'hidden',
+  boxShadow: `0 0 0 1px ${alpha(theme.palette.text.primary, 0.14)}`,
+  fontFamily: 'inherit',
+  textAlign: 'left',
+  transition: 'transform .2s, box-shadow .2s',
+  '& .picture': { display: 'grid', placeItems: 'center', height: rem(104), overflow: 'hidden', backgroundColor: alpha(theme.palette.text.primary, 0.05), color: muted(theme) },
+  '& .picture img': { width: '100%', height: '100%', objectFit: 'cover' },
+  '& .picture svg': { fontSize: rem(42) },
+  '& .label': { padding: `${rem(9)} ${rem(11)} ${rem(11)}`, fontSize: rem(15), lineHeight: 1.3, fontWeight: Bold._600, letterSpacing: '-0.015em', overflowWrap: 'anywhere' },
+  '@media (hover: hover)': { '&:hover': { transform: 'translateY(-3px)', boxShadow: `0 0 0 1px ${alpha(theme.palette.text.primary, 0.14)}, 0 18px 26px -18px rgba(20,23,28,.55)` } },
+  '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 3 },
+  '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  [theme.breakpoints.down('sm')]: { '& .picture': { height: rem(82) }, '& .label': { padding: `${rem(7)} ${rem(8)} ${rem(9)}`, fontSize: rem(14) } },
+}));
+
 export const FileLink = styled('a')(({ theme }) => ({
   display: 'inline-flex',
   alignItems: 'center',

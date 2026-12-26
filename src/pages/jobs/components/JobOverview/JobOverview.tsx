@@ -157,7 +157,7 @@ export const JobOverview: React.FC<JobOverviewProps> = ({
         {oneColumn && customerCard}
         <S.Column>
           {!jobSteps.isLoading && <NextUp needs={needs} calmText={calmText} calmNote={withoutSteps ? 'Choose a workflow and its steps appear here.' : undefined} busy={savingStatus} onAct={act} />}
-          <StepsPanel jobSteps={jobSteps} now={now} phone={phone} openStepId={openStepId} onOpenStep={(id) => openStep(id)} renderDetails={details} chooseWorkflow={withoutSteps && <ChooseWorkflow workflowId={job.workflowId ?? undefined} onStart={startWorkflow} />} />
+          <StepsPanel job={job} jobSteps={jobSteps} now={now} phone={phone} openStepId={openStepId} onOpenStep={(id) => openStep(id)} renderDetails={details} chooseWorkflow={withoutSteps && <ChooseWorkflow workflowId={job.workflowId ?? undefined} onStart={startWorkflow} />} />
         </S.Column>
         <S.Card as="aside" aria-label="Customer and job value">
           {!oneColumn && customerCard}

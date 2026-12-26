@@ -39,6 +39,7 @@ export interface CertificateResponse {
   thumbnailUrl?: string;
   expiringSoon?: boolean;
   daysUntilExpiry?: number;
+  uploadedByUsername?: string;
   createdAt?: string;
 }
 

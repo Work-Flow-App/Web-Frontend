@@ -3,11 +3,13 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import GroupRoundedIcon from '@mui/icons-material/GroupRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import DragIndicatorRoundedIcon from '@mui/icons-material/DragIndicatorRounded';
-import type { JobWorkflowStepResponse } from '../../../../services/api';
+import type { JobResponse, JobWorkflowStepResponse } from '../../../../services/api';
 import { Loader } from '../../../../components/UI/Loader/Loader';
 import { AddStepModal } from '../JobWorkflowStages/AddStepModal';
+import { ChooseTeam } from './ChooseTeam';
 import { WorkerFace } from './WorkerFace';
 import {
   canMoveStep,
@@ -24,6 +26,7 @@ import type { JobSteps } from './useJobSteps';
 import * as S from './JobOverview.styles';
 
 interface StepsPanelProps {
+  job: JobResponse;
   jobSteps: JobSteps;
   now: number;
   phone: boolean;
@@ -123,9 +126,10 @@ const StepLine: React.FC<StepLineProps> = ({ step, index, steps, current, jobSte
 };
 
 /** The job's steps in order. */
-export const StepsPanel: React.FC<StepsPanelProps> = ({ jobSteps, now, phone, openStepId, onOpenStep, renderDetails, chooseWorkflow }) => {
+export const StepsPanel: React.FC<StepsPanelProps> = ({ job, jobSteps, now, phone, openStepId, onOpenStep, renderDetails, chooseWorkflow }) => {
   const { steps, workers, hasWorkflow, isLoading, isError, reload, addStep, saveOrder } = jobSteps;
   const [adding, setAdding] = useState(false);
+  const [choosingTeam, setChoosingTeam] = useState(false);
   // The new order while steps are being moved; null when they aren't
   const [draft, setDraft] = useState<JobWorkflowStepResponse[] | null>(null);
   const [savingOrder, setSavingOrder] = useState(false);
@@ -143,6 +147,8 @@ export const StepsPanel: React.FC<StepsPanelProps> = ({ jobSteps, now, phone, op
 
   // Phone: the finished steps at the top fold into one line, so the current step is right there
   const folded = phone && !showFinished ? (current < 0 ? 0 : shown.slice(0, current).filter(isFinished).length === current ? current : 0) : 0;
+
+  const canChooseTeam = !draft && workers.length > 0 && steps.some((step) => !isFinished(step));
 
   const finishMoving = async () => {
     if (!draft) return;
@@ -214,7 +220,13 @@ export const StepsPanel: React.FC<StepsPanelProps> = ({ jobSteps, now, phone, op
   return (
     <section aria-label="Steps">
       <S.StepsHead>
-        <S.SectionTitle>Steps</S.SectionTitle>
+        <S.SectionTitle style={canChooseTeam ? { flex: 'none' } : undefined}>Steps</S.SectionTitle>
+        {canChooseTeam && (
+          <S.TeamButton onClick={() => setChoosingTeam(true)}>
+            <GroupRoundedIcon />
+            Choose team
+          </S.TeamButton>
+        )}
         {steps.length > 0 && (
           <>
             <S.Progress aria-hidden="true">
@@ -281,6 +293,7 @@ export const StepsPanel: React.FC<StepsPanelProps> = ({ jobSteps, now, phone, op
         </S.UnderList>
       )}
 
+      {choosingTeam && <ChooseTeam job={job} jobSteps={jobSteps} onClose={() => setChoosingTeam(false)} />}
       <AddStepModal
         open={adding}
         onClose={() => setAdding(false)}

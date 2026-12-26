@@ -1,6 +1,7 @@
 import React from 'react';
 import dayjs from 'dayjs';
 import { FileThumbnail } from '../../../../components/UI/FileThumbnail';
+import { openOnPlainClick } from '../../../../components/UI/FileViewer';
 import { FormFieldDtoTypeEnum } from '../../../../services/api';
 import type { FormFieldValueResponse } from '../../../../services/api';
 import { extractFieldValue } from '../../../../utils/fieldValueHelper';
@@ -17,6 +18,8 @@ interface SheetQuestionProps {
   finished: boolean;
   uploading: boolean;
   onUpload: (file: File) => void;
+  /** Opens its file full size */
+  onOpen: () => void;
 }
 
 const answerBox = (value: FormFieldValueResponse) => {
@@ -36,7 +39,7 @@ const answerText = (value: FormFieldValueResponse) => {
 };
 
 /** One question on the paper: its answer in blue pen, a "No" circled in red, or a box to answer it. */
-export const SheetQuestion: React.FC<SheetQuestionProps> = ({ value, editable, finished, uploading, onUpload }) => {
+export const SheetQuestion: React.FC<SheetQuestionProps> = ({ value, editable, finished, uploading, onUpload, onOpen }) => {
   if (value.fieldType === FormFieldDtoTypeEnum.Section) {
     return (
       <S.Heading>
@@ -60,7 +63,7 @@ export const SheetQuestion: React.FC<SheetQuestionProps> = ({ value, editable, f
       {isFile ? (
         <div className="files">
           {value.fileUrl ? (
-            <S.FileLink href={value.fileUrl} target="_blank" rel="noreferrer">
+            <S.FileLink href={value.fileUrl} target="_blank" rel="noreferrer" onClick={openOnPlainClick(onOpen)}>
               <FileThumbnail src={value.thumbnailUrl} fallback={null} />
               {value.fileName || 'Open the file'}
             </S.FileLink>

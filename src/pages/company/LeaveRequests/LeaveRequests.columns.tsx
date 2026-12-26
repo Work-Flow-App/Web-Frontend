@@ -1,5 +1,6 @@
 import { shortDate } from '../../../utils/shortDate';
 import type { ITableColumn } from '../../../components/UI/Table/ITable';
+import { WhoDid } from '../../../components/UI/WhoDid';
 import { Badge } from '../../../components/UI/Badge';
 import type { BadgeVariant } from '../../../components/UI/Badge/Badge.types';
 import { LEAVE_TYPE_OPTIONS } from '../../../services/api';
@@ -67,9 +68,12 @@ export const createLeaveRequestColumns = (): ITableColumn<LeaveRequestTableRow>[
     label: 'Status',
     width: 'auto',
     render: (row) => (
-      <Badge variant={LEAVE_STATUS_VARIANT[row.status] ?? 'default'} size="small">
-        {row.status}
-      </Badge>
+      <>
+        <Badge variant={LEAVE_STATUS_VARIANT[row.status] ?? 'default'} size="small">
+          {row.status}
+        </Badge>
+        <WhoDid did="by" username={row.raw.decisionByUsername} on={row.raw.decisionAt} />
+      </>
     ),
   },
 ];

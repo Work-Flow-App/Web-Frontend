@@ -5,6 +5,7 @@ import { StepCommentCreateRequestTypeEnum } from '../../../../../workflow-api';
 import type { JobResponse } from '../../../../services/api';
 import { stepActivityService } from '../../../../services/api';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
+import { useCompanyRole } from '../../../../contexts/CompanyRoleContext';
 import { useCurrentMinute } from '../../../../hooks/useCurrentMinute';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { Loader } from '../../../../components/UI/Loader/Loader';
@@ -26,6 +27,7 @@ import { QuietButton } from '../JobOverview/JobOverview.styles';
 import { MessageLine, PhotoTile, type MessageActions } from './MessageLine';
 import { WriteMessage } from './WriteMessage';
 import { TYPE_NAMES, buildEntries, fileNameOf, isFile, isPhoto, timeLabel, typeOf, type Message } from './messages';
+import { mentionables } from './mentions';
 import { useJobMessages } from './useJobMessages';
 import * as S from './JobMessages.styles';
 
@@ -72,7 +74,9 @@ export const JobMessages: React.FC<{ job: JobResponse }> = ({ job }) => {
   const chosen = view !== 'all' ? view : about;
   const target = open.some((step) => step.id === chosen) ? chosen! : usual;
   const targetStep = steps.find((step) => step.id === target);
-  const told = targetStep ? workerIdsOf(targetStep).flatMap((id) => workerOf(id)?.name ?? []).map(firstName) : [];
+  const { members } = useCompanyRole();
+  const onTarget = targetStep ? workerIdsOf(targetStep).join() : '';
+  const people = useMemo(() => mentionables({ workers, members, messages, onStep: onTarget.split(',').map(Number), isMe }), [workers, members, messages, onTarget, isMe]);
 
   // ── Stay at the newest message, unless someone has scrolled up to read ──
   const feed = useRef<HTMLDivElement>(null);
@@ -238,6 +242,7 @@ export const JobMessages: React.FC<{ job: JobResponse }> = ({ job }) => {
                   entry={entry}
                   mine={isMe(first.actorUsername)}
                   person={personOf(workers, first.actorUsername)}
+                  people={people}
                   now={now}
                   actions={actions}
                 />
@@ -261,7 +266,7 @@ export const JobMessages: React.FC<{ job: JobResponse }> = ({ job }) => {
               // Writing about another step than the one on show moves there too
               if (view !== 'all') look(id);
             }}
-            told={told.length ? `Tells ${told.length > 2 ? `${told.length} workers` : joinNames(told)}` : 'No worker on this step yet'}
+            people={people}
             type={type}
             onType={setType}
             phone={phone}

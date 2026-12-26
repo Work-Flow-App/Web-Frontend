@@ -15,6 +15,7 @@ import { queries } from '../../../../services/queries';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { buildFieldDefaultValues, getMissingRequiredFieldLabels } from '../../utils/formFieldRender';
 import { changedAnswers, untouchedTicks } from '../../utils/changedAnswers';
+import { useFileViewer } from '../../../../components/UI/FileViewer';
 import { AskDialog } from '../../../../components/UI/AskDialog';
 import { FormFace } from '../TrafficLight/FormFace';
 import { PickList } from '../TrafficLight/PickList';
@@ -22,7 +23,9 @@ import { useCheckForm } from '../TrafficLight/useCheckForm';
 import { useSendForm } from '../TrafficLight/useSendForm';
 import { checkedByField, firstNameOf, isFinished, lightOf, officeCanAnswer, problemsOf, sentenceOf, stepsOf, titleOf } from '../TrafficLight/lights';
 import { Plain, Strong } from '../TrafficLight/TrafficLight.styles';
+import { FormFiles } from './FormFiles';
 import { SheetQuestion } from './SheetQuestion';
+import { FILES_FROM, filesOf, filesTitle } from './files';
 import * as S from './FormSheet.styles';
 
 const FORMS = '/company/forms';
@@ -57,6 +60,8 @@ export const FormSheet: React.FC<{ form: FormSubmissionResponse }> = ({ form }) 
   const needsLook = lightOf(form, checkedHere) === 'look';
   const wasNo = problemsOf(form).length > 0;
   const { names, reached } = stepsOf(form, checkedHere);
+  const files = useMemo(() => filesOf(form), [form]);
+  const { openFile, viewer } = useFileViewer(files);
   const refresh = () => client.invalidateQueries({ queryKey: queries.formSubmissions().queryKey });
 
   /** Saves what changed. Answers whether it is safe to carry on. */
@@ -215,6 +220,8 @@ export const FormSheet: React.FC<{ form: FormSubmissionResponse }> = ({ form }) 
         })}
       </S.Steps>
 
+      {files.length >= FILES_FROM && <FormFiles files={files} title={filesTitle(form, files)} onOpen={openFile} />}
+
       <FormProvider {...methods}>
         <S.Paper aria-label="Answers">
           {values.length === 0 && <S.Note>This form has no questions yet. Add some in My forms.</S.Note>}
@@ -226,6 +233,7 @@ export const FormSheet: React.FC<{ form: FormSubmissionResponse }> = ({ form }) 
               finished={isFinished(form)}
               uploading={uploading === value.fieldId}
               onUpload={(file) => void upload(value.fieldId!, file)}
+              onOpen={() => openFile(files.findIndex((file) => file.fieldId === value.fieldId))}
             />
           ))}
           {wasNo && !needsLook && isFinished(form) && <S.Stamp>Checked</S.Stamp>}
@@ -301,6 +309,7 @@ export const FormSheet: React.FC<{ form: FormSubmissionResponse }> = ({ form }) 
         ]}
         onClose={() => setDeleting(false)}
       />
+      {viewer}
     </S.Page>
   );
 };

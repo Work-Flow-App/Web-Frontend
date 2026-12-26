@@ -7,6 +7,7 @@ import { StandaloneRichTextEditor } from '../../../../components/UI/Forms/RichTe
 import { Ask, MainButton, QuietButton, Row, TextField } from '../JobOverview/JobOverview.styles';
 import { WorkerFace } from '../JobOverview/WorkerFace';
 import type { Person } from '../JobOverview/people';
+import { withNames, type Mentionable } from './mentions';
 import { TYPE_NAMES, fileNameOf, isFile, isFormatted, photoTag, timeLabel, typeOf, type Entry, type Message } from './messages';
 import * as S from './JobMessages.styles';
 
@@ -22,6 +23,8 @@ interface MessageLineProps {
   entry: Exclude<Entry, { kind: 'step' }>;
   mine: boolean;
   person: Person;
+  /** Everyone whose @username is shown as their name */
+  people: Mentionable[];
   now: number;
   actions: MessageActions;
 }
@@ -100,7 +103,7 @@ export const PhotoTile: React.FC<{ message: Message; onOpen: () => void; childre
 };
 
 /** One message, file, or set of photos, with who sent it and when. */
-export const MessageLine: React.FC<MessageLineProps> = ({ entry, mine, person, now, actions }) => {
+export const MessageLine: React.FC<MessageLineProps> = ({ entry, mine, person, people, now, actions }) => {
   const [removing, setRemoving] = useState<Message | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -147,7 +150,13 @@ export const MessageLine: React.FC<MessageLineProps> = ({ entry, mine, person, n
           <S.Bubble $mine={mine} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }} />
         ) : (
           <S.Bubble $mine={mine} className="plain">
-            {content}
+            {withNames(content, people).map((part, index) =>
+              typeof part === 'string' ? part : (
+                <S.Named key={index} $mine={mine}>
+                  {part.name}
+                </S.Named>
+              )
+            )}
           </S.Bubble>
         )}
         <MoreMenu

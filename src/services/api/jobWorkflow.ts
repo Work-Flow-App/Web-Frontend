@@ -4,6 +4,7 @@ import type {
   JobWorkflowStepResponse,
   JobWorkflowStepUpdateRequest,
   JobWorkflowStepCreateRequest,
+  JobWorkflowUpdateRequest,
 } from '../../../workflow-api';
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
@@ -43,6 +44,11 @@ export const jobWorkflowService = {
 
   async updateStep(jobWorkflowId: number, stepId: number, data: JobWorkflowStepUpdateRequest) {
     return await getJobWorkflowApi().jobWorkflowUpdateStep(jobWorkflowId, stepId, data);
+  },
+
+  /** Changes several steps at once. Steps missing from `steps` are removed from the job, so send them all. */
+  async updateWorkflow(jobWorkflowId: number, data: JobWorkflowUpdateRequest) {
+    return await getJobWorkflowApi().jobWorkflowUpdateJobWorkflow(jobWorkflowId, data);
   },
 
   async assignWorkerToAllSteps(jobWorkflowId: number, workerId: number) {
