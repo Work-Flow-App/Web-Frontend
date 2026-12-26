@@ -5,7 +5,7 @@ import { formatAddress } from '../../../../utils/googleGeocoding';
 import type { Box } from '../../../templates/components/JobForm/boxes';
 import { currentStepIndex, isFinished, isInProgress, sortSteps, stepTiming, workerIdsOf, type StepTone } from '../JobOverview/jobRules';
 import { saidIn, valuesOfJob } from '../NewJob/newJob';
-import { readAdded, readWorth, writeRange, type Added, type Worth } from './priceAndDate';
+import { isWorth, readAdded, readWorth, wasAdded, writeRange, type Added, type Worth } from './priceAndDate';
 
 export type JobTab = 'active' | 'completed' | 'cancelled' | 'archived';
 export type Need = 'late' | 'nobody' | 'done';
@@ -182,7 +182,7 @@ export const factsOf = (boxes: Box[], job: JobResponse) => {
 
 // ── The address bar. Keeping the view there means Back returns to the same list. ─────────────
 
-const FILTERS: { param: string; key: keyof JobFilters; name: string }[] = [
+const FILTERS: { param: string; key: NameKey; name: string }[] = [
   { param: 'status', key: 'status', name: 'Status' },
   { param: 'template', key: 'templateName', name: 'Template' },
   { param: 'customer', key: 'customerName', name: 'Customer' },
@@ -197,11 +197,29 @@ export interface View {
   worth?: Worth;
   filters: JobFilters;
 }
+
+/** What the list can be narrowed by, one line each in the filter */
+type NameKey = 'status' | 'templateName' | 'customerName' | 'clientName' | 'workflowName';
+export type FilterKey = 'added' | 'worth' | NameKey;
+const sameName = (a?: string | null, b?: string) => (a ?? '').trim() === (b ?? '').trim();
+/** Everything that is chosen, apart from one: how many jobs would each choice of that one give? */
+export const isChosen = (job: JobResponse, { added, worth, filters }: Pick<View, 'added' | 'worth' | 'filters'>, apart?: FilterKey) =>
+  (apart === 'added' || !added || wasAdded(job, added)) && (apart === 'worth' || !worth || isWorth(job, worth)) && FILTERS.every(({ key }) => key === apart || !filters[key] || sameName(job[key], filters[key]));
+/** The names in these jobs, with how many jobs each has */
+export const namesIn = (jobs: JobResponse[], key: NameKey) => {
+  const counts = new Map<string, number>();
+  for (const job of jobs) {
+    const name = job[key]?.trim();
+    if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+};
+
 export const viewFrom = (params: URLSearchParams): View => {
   const tab = TABS.find((one) => one.key === params.get('tab'))?.key ?? 'active';
   const filters: JobFilters = {};
-  // Archived jobs can't be filtered, and only active ones have more than one status
-  if (tab !== 'archived') for (const { param, key } of FILTERS) if (params.get(param) && (key !== 'status' || tab === 'active')) filters[key] = params.get(param)!;
+  // Only active jobs have more than one status
+  for (const { param, key } of FILTERS) if (params.get(param) && (key !== 'status' || tab === 'active')) filters[key] = params.get(param)!;
   const added = readAdded(params.get('added'));
   const worth = readWorth(params.get('worth'));
   return { tab, search: params.get('search') ?? '', today: params.get('created') === 'today', ...(added && { added }), ...(worth && { worth }), filters };

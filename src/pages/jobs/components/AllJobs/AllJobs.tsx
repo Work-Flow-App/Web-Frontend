@@ -67,7 +67,7 @@ const JobsPage: React.FC = () => {
   const [look, setLook] = useState<'cards' | 'table'>(savedLook);
   const [marked, setMarked] = useState<number>();
   const [openId, setOpenId] = useState<number | null>(null);
-  const [filtering, setFiltering] = useState(false);
+  const [filterAt, setFilterAt] = useState<HTMLElement | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
 
   useEffect(() => {
@@ -154,8 +154,6 @@ const JobsPage: React.FC = () => {
     ...filterNames(view.filters).map(({ key, text }) => ({ key, text, off: () => list.setFilters({ ...view.filters, [key]: undefined }) })),
   ];
   const filterCount = filterNames(view.filters).length + Number(Boolean(view.added)) + Number(Boolean(view.worth));
-  /** On a computer the filter takes the place of what it says itself */
-  const inPlace = filtering && !narrow;
   const narrowed = chips.length > 0 || need !== null;
   const clear = () => {
     setTyped('');
@@ -186,16 +184,16 @@ const JobsPage: React.FC = () => {
             {name}
           </S.TabButton>
         ))}
-        <S.FilterButton $on={inPlace} aria-expanded={filtering} onClick={() => setFiltering(!filtering)} aria-label={filterCount ? `Filter, ${filterCount} on` : 'Filter'}>
+        <S.FilterButton $on={filterAt !== null} aria-haspopup="dialog" aria-expanded={filterAt !== null} onClick={(event) => setFilterAt(event.currentTarget)} aria-label={filterCount ? `Filter, ${filterCount} on` : 'Filter'}>
           <TuneRoundedIcon fontSize="small" />
           {!phone && 'Filter'}
           {filterCount > 0 && <i>{filterCount}</i>}
         </S.FilterButton>
       </S.TabRow>
 
-      <JobFilter list={list} open={filtering} sheet={narrow} money={money} onClose={() => setFiltering(false)} />
+      <JobFilter list={list} anchor={filterAt} phone={phone} money={money} onClose={() => setFilterAt(null)} />
 
-      {chips.length > 0 && !inPlace && (
+      {chips.length > 0 && (
         <S.Chips>
           {chips.map(({ key, text, off }) => (
             <S.Chip key={key} onClick={off} aria-label={`Remove ${text}`}>
@@ -206,7 +204,7 @@ const JobsPage: React.FC = () => {
         </S.Chips>
       )}
 
-      {view.tab === 'active' && (!inPlace || need !== null) && !list.loading && !list.failed && list.total > 0 && (
+      {view.tab === 'active' && !list.loading && !list.failed && list.total > 0 && (
         <S.Counts role="group" aria-label="Show only">
           <S.CountButton $on={need === null} $tone="plain" aria-pressed={need === null} onClick={() => list.setNeed(null)}>
             <b>{list.total}</b>

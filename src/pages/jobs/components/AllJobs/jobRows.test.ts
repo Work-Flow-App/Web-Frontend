@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { JobResponse, JobWorkflowResponse } from '../../../../services/api';
 import { boxesFrom } from '../../../templates/components/JobForm/boxes';
-import { factsOf, inTab, jobsOfWorker, nextSort, paramsFrom, rowOf, searchJobs, sortRows, viewFrom, worthOf, NEWEST_FIRST, readTogether } from './jobRows';
+import { factsOf, inTab, isChosen, namesIn, jobsOfWorker, nextSort, paramsFrom, rowOf, searchJobs, sortRows, viewFrom, worthOf, NEWEST_FIRST, readTogether } from './jobRows';
 
 const NOW = new Date('2026-12-24T12:00:00').getTime();
 const job = (more: object = {}) =>
@@ -57,9 +57,20 @@ describe('the list', () => {
     const view = { tab: 'completed' as const, search: 'pr9', today: true, added: { from: '2026-10-01' }, worth: { min: 250.01, max: 500 }, filters: { templateName: 'Drainage' } };
     expect(viewFrom(paramsFrom(view))).toEqual(view);
     expect(viewFrom(new URLSearchParams('status=NEW'))).toMatchObject({ tab: 'active', filters: { status: 'NEW' } });
-    expect(viewFrom(new URLSearchParams('tab=archived&status=NEW&template=X')).filters).toEqual({});
+    expect(viewFrom(new URLSearchParams('tab=archived&status=NEW&template=X')).filters).toEqual({ templateName: 'X' });
     expect(viewFrom(new URLSearchParams('tab=nonsense')).tab).toBe('active');
   });
+});
+
+describe('the filter', () => {
+  const jobs = [job(), job({ customerName: ' Priya Shah ', estimateTotalNet: 90 }), job({ customerName: null, status: 'NEW' }), job({ customerName: 'Ben', createdAt: '2026-10-02T09:00:00' })];
+  it('keeps the jobs that fit everything', () => {
+    expect(jobs.map((one) => isChosen(one, { filters: { customerName: 'Priya Shah' } }))).toEqual([true, true, false, false]);
+    expect(jobs.map((one) => isChosen(one, { filters: { customerName: 'Priya Shah' }, worth: { min: 1000 } }))).toEqual([true, false, false, false]);
+    expect(jobs.map((one) => isChosen(one, { filters: { status: 'NEW' }, added: { from: '2026-12-01' } }))).toEqual([false, false, true, false]);
+  });
+  it('can leave one out, to count its other choices', () => expect(jobs.filter((one) => isChosen(one, { filters: { customerName: 'Ben' }, added: { from: '2026-12-01' } }, 'customerName'))).toHaveLength(3));
+  it('lists each name once with its jobs', () => expect(namesIn(jobs, 'customerName')).toEqual([{ name: 'Ben', count: 1 }, { name: 'Priya Shah', count: 2 }]));
 });
 
 describe('readTogether', () => {

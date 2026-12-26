@@ -4,8 +4,8 @@ import { useSearchParams } from 'react-router-dom';
 import type { JobFilters } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { boxesFrom } from '../../../templates/components/JobForm/boxes';
-import { NEEDS, NEWEST_FIRST, inTab, isToday, jobsOfWorker, nextSort, paramsFrom, rowOf, searchJobs, sortRows, viewFrom, worthOf, type JobTab, type Need, type Row, type Sort, type SortKey, type View } from './jobRows';
-import { isWorth, wasAdded, type Added, type Worth } from './priceAndDate';
+import { NEEDS, NEWEST_FIRST, inTab, isChosen, isToday, jobsOfWorker, nextSort, paramsFrom, rowOf, searchJobs, sortRows, viewFrom, worthOf, type JobTab, type Need, type Row, type Sort, type SortKey, type View } from './jobRows';
+import type { Added, Worth } from './priceAndDate';
 import { useStepsOf } from './useJobSteps';
 
 const AT_FIRST = 50;
@@ -28,20 +28,20 @@ export const useAllJobs = () => {
   };
 
   const shared = { placeholderData: keepPreviousData };
-  const all = useQuery({ ...queries.jobList(tab, filters), ...shared });
+  // Every job of the tab is read anyway, so the filter needs no request of its own
+  const all = useQuery({ ...queries.jobList(tab), ...shared });
   const searching = tab !== 'archived' && search !== '';
-  const searched = useQuery({ ...queries.jobList(tab, { ...filters, search }), ...shared, enabled: searching });
+  const searched = useQuery({ ...queries.jobList(tab, search), ...shared, enabled: searching });
   const { data: workers = NO_JOBS } = useQuery(queries.workers());
   const { data: customers = NO_JOBS } = useQuery(queries.customers());
   const { data: clients = NO_JOBS } = useQuery(queries.clients());
   const { data: templates = NO_JOBS } = useQuery(queries.jobTemplates());
-  const { data: workflows = NO_JOBS } = useQuery(queries.workflows());
 
   const templateId = templates.find((one) => one.name === filters.templateName)?.id;
   const { data: fields = NO_JOBS } = useQuery({ ...queries.jobTemplateFields(templateId ?? 0), enabled: templateId != null });
   const boxes = useMemo(() => (templateId == null ? [] : boxesFrom(fields)), [templateId, fields]);
 
-  /** Before the price and the date, so the filter can say how many each choice would give */
+  /** Before the filter, so it can say how many each choice would give */
   const found = useMemo(() => {
     const every = all.data ?? NO_JOBS;
     let some = every;
@@ -55,10 +55,10 @@ export const useAllJobs = () => {
   }, [all.data, searched.data, searching, search, tab, workers]);
   const jobs = useMemo(() => {
     const now = Date.now();
-    return found.filter((job) => (!today || isToday(job, now)) && (!added || wasAdded(job, added)) && (!worth || isWorth(job, worth)));
-  }, [found, today, added, worth]);
+    return found.filter((job) => (!today || isToday(job, now)) && isChosen(job, { added, worth, filters }));
+  }, [found, today, added, worth, filters]);
 
-  // The counts need the steps of every active job, and choosing a price or a date must not load them again. Elsewhere only what's on screen matters.
+  // The counts need the steps of every active job, and choosing something in the filter must not load them again. Elsewhere only what's on screen matters.
   const needsAll = tab === 'active';
   const withSteps = useMemo(() => (needsAll ? found : jobs.slice(0, limit)), [found, jobs, needsAll, limit]);
   const stepsOf = useStepsOf(withSteps, all.dataUpdatedAt);
@@ -76,7 +76,7 @@ export const useAllJobs = () => {
   const rows = useMemo(() => sortRows(need && tab === 'active' ? everyRow.filter((row) => row.needs.includes(need)) : everyRow, sort), [everyRow, need, tab, sort]);
 
   return {
-    view, need, sort, picked, found, workers, customers, clients, templates, workflows, boxes, counts,
+    view, need, sort, picked, found, workers, customers, clients, boxes, counts,
     total: everyRow.length,
     rows: rows.slice(0, limit),
     matching: rows,
@@ -93,7 +93,7 @@ export const useAllJobs = () => {
     more: () => setLimit((now) => now + AT_FIRST),
     setTab: (next: JobTab) => {
       setNeed(null);
-      change({ tab: next, today: false, filters: next === 'archived' ? {} : { ...filters, status: undefined } });
+      change({ tab: next, today: false, filters: { ...filters, status: undefined } });
     },
     setSearch: (next: string) => change({ search: next }),
     setFilters: (next: JobFilters) => change({ filters: next }),

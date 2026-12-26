@@ -33,90 +33,43 @@ export const isWorth = (job: Job, { min, max }: Worth) => {
   return (min === undefined || price >= min) && (max === undefined || price <= max);
 };
 
-// ── Bars ─────────────────────────────────────────────────────────────────────
+// ── Ready-made choices ───────────────────────────────────────────────────────
 
-export interface Bar<Range> {
-  /** Under the bar, on one line or two */
-  label: string[];
-  /** Read out to people who can't see the bar */
-  name: string;
-  range: Range;
-}
-
-const MONTHS = 12;
-/** The last 12 months. With older jobs, the first bar holds everything before the other 11. */
-export const monthBars = (jobs: Job[], now: number): Bar<Added>[] => {
-  const months = Array.from({ length: MONTHS }, (_, i) => dayjs(now).startOf('month').subtract(MONTHS - 1 - i, 'month'));
-  const bars = months.map((month): Bar<Added> => ({ label: [month.format('MMM')], name: month.format('MMMM YYYY'), range: { from: month.format(DAY), to: month.endOf('month').format(DAY) } }));
-  const first = months[0].format(DAY);
-  if (!jobs.some((job) => dayOf(job) !== '' && dayOf(job) < first)) return bars;
-  const before = months[1].subtract(1, 'day');
-  return [{ label: ['Older'], name: `Until ${before.format('MMMM YYYY')}`, range: { to: before.format(DAY) } }, ...bars.slice(1)];
-};
+const monthsAgo = (first: number, last: number, now: number): Added => ({ from: dayjs(now).startOf('month').subtract(first, 'month').format(DAY), to: dayjs(now).subtract(last, 'month').endOf('month').format(DAY) });
+export const ADDED_CHOICES: { name: string; range: (now: number) => Added }[] = [
+  { name: 'This month', range: (now) => monthsAgo(0, 0, now) },
+  { name: 'Last month', range: (now) => monthsAgo(1, 1, now) },
+  { name: 'Last 3 months', range: (now) => monthsAgo(2, 0, now) },
+  { name: 'Last 6 months', range: (now) => monthsAgo(5, 0, now) },
+];
 
 const STEPS = [
-  [100, 250, 500, 1000],
-  [250, 500, 1000, 2500],
-  [1000, 2500, 5000, 10000],
-  [5000, 10000, 25000, 50000],
-  [25000, 50000, 100000, 250000],
+  [100, 500],
+  [250, 1000],
+  [1000, 5000],
+  [5000, 25000],
+  [25000, 100000],
 ];
 /** Small prices for a company with small jobs, large ones for a company with large jobs */
-const stepsFor = (jobs: Job[]) => {
+export const worthChoices = (jobs: Job[]): Worth[] => {
   const prices = jobs.map(priceOf).filter((price) => price > 0).sort((a, b) => a - b);
-  if (!prices.length) return STEPS[1];
-  const most = prices[Math.floor((prices.length - 1) * 0.8)];
-  return STEPS.find((steps) => steps[3] >= most) ?? STEPS[STEPS.length - 1];
-};
-/** `short` is for the little room under a bar: £25K */
-export const priceBars = (jobs: Job[], money: (value: number) => string, short = money): Bar<Worth>[] => {
-  const steps = stepsFor(jobs);
-  const last = steps[steps.length - 1];
+  const middle = prices[Math.floor((prices.length - 1) / 2)] ?? STEPS[1][1];
+  const [low, high] = STEPS.find((steps) => steps[1] >= middle) ?? STEPS[STEPS.length - 1];
   return [
-    { label: ['No', 'price'], name: 'No price yet', range: { min: 0, max: 0 } },
-    ...steps.map((max, i): Bar<Worth> => {
-      const words = (say: typeof money) => (i === 0 ? ['Up to', say(max)] : [`${say(steps[i - 1])} to`, say(max)]);
-      return { label: words(short), name: words(money).join(' '), range: { min: (steps[i - 1] ?? 0) + PENNY, max } };
-    }),
-    { label: ['Over', short(last)], name: `Over ${money(last)}`, range: { min: last + PENNY } },
+    { min: 0, max: 0 },
+    { min: PENNY, max: low },
+    { min: low + PENNY, max: high },
+    { min: high + PENNY },
   ];
 };
-
-export const countIn = <Range>(jobs: Job[], bars: Bar<Range>[], fits: (job: Job, range: Range) => boolean) => {
-  const counts = bars.map(() => 0);
-  for (const job of jobs) {
-    const at = bars.findIndex(({ range }) => fits(job, range));
-    if (at >= 0) counts[at] += 1;
-  }
-  return counts;
-};
-
-type Ends = [first: number, last: number];
-const overlap = <T extends string | number>(from: T | undefined, to: T | undefined, a: T | undefined, b: T | undefined) =>
-  (to === undefined || a === undefined || a <= to) && (from === undefined || b === undefined || b >= from);
-const endsOf = (lit: boolean[]): Ends | null => (lit.includes(true) ? [lit.indexOf(true), lit.lastIndexOf(true)] : null);
-
-export const litMonths = (bars: Bar<Added>[], { from, to }: Added) => endsOf(bars.map(({ range }) => overlap(from, to, range.from, range.to)));
-export const litPrices = (bars: Bar<Worth>[], { min, max }: Worth) => endsOf(bars.map(({ range }) => overlap(min, max, range.min, range.max)));
-
-/** One press takes a bar, a press on another one takes everything up to it, a press on the only one lets go. */
-export const pressBar = (lit: Ends | null, at: number): Ends | null => {
-  if (!lit) return [at, at];
-  const [first, last] = lit;
-  if (at < first) return [at, last];
-  if (at > last) return [first, at];
-  return first === last ? null : [at, at];
-};
-export const addedFrom = (bars: Bar<Added>[], [first, last]: Ends): Added => ({ from: bars[first].range.from, to: bars[last].range.to });
-export const worthFrom = (bars: Bar<Worth>[], [first, last]: Ends): Worth => ({ min: bars[first].range.min, max: bars[last].range.max });
-
-export const lastMonths = (count: number, now: number): Added => ({ from: dayjs(now).startOf('month').subtract(count - 1, 'month').format(DAY), to: dayjs(now).endOf('month').format(DAY) });
 export const sameAdded = (a: Added | undefined, b: Added) => a?.from === b.from && a?.to === b.to;
 export const sameWorth = (a: Worth | undefined, b: Worth) => a?.min === b.min && a?.max === b.max;
 
 // ── In words ─────────────────────────────────────────────────────────────────
 
 export const addedSays = ({ from, to }: Added, now: number): string => {
+  const ready = ADDED_CHOICES.find(({ range }) => sameAdded({ from, to }, range(now)));
+  if (ready) return ready.name;
   const [a, b] = [dayjs(from), dayjs(to)];
   const thisYear = dayjs(now).year();
   const old = (from !== undefined && a.year() !== thisYear) || (to !== undefined && b.year() !== thisYear);

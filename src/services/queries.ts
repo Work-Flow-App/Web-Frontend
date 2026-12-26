@@ -21,7 +21,7 @@ import {
 import { assetService } from './api/asset';
 import { certificateService } from './api/certificate';
 import { assetGroupService } from './api/assetGroup';
-import type { JobFilters, JobResponse } from './api';
+import type { JobResponse } from './api';
 import type { AssetAssignmentResponse } from './api/asset';
 import { getAiStatus } from './ai/aiApi';
 import { fewAtATime } from '../utils/fewAtATime';
@@ -390,15 +390,15 @@ export const queries = {
       staleTime: 60_000,
     }),
 
-  /** Everything under one tab of the jobs list, newest first. The API can't filter or search archived jobs. */
-  jobList: (tab: 'active' | 'completed' | 'cancelled' | 'archived', filters: JobFilters) =>
+  /** Everything under one tab of the jobs list, newest first. The API can't search archived jobs. */
+  jobList: (tab: 'active' | 'completed' | 'cancelled' | 'archived', search?: string) =>
     queryOptions({
-      queryKey: ['jobs', 'all', tab, filters],
+      queryKey: ['jobs', 'all', tab, search ?? ''],
       queryFn: async (): Promise<JobResponse[]> => {
         if (tab === 'archived') return (await jobService.getArchivedJobs()).data ?? [];
-        if (tab === 'active' && !filters.status) return jobService.getOpenJobs(filters);
-        const status = tab === 'completed' ? 'COMPLETED' : tab === 'cancelled' ? 'CANCELLED' : filters.status;
-        return jobService.getEveryJob({ ...filters, status });
+        const filters = search ? { search } : {};
+        if (tab === 'active') return jobService.getOpenJobs(filters);
+        return jobService.getEveryJob({ ...filters, status: tab === 'completed' ? 'COMPLETED' : 'CANCELLED' });
       },
       staleTime: 0,
     }),
