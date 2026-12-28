@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Circle, GoogleMap as GoogleMapComponent, Polyline, useJsApiLoader } from '@react-google-maps/api';
-import { Alert, Box, CircularProgress, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Box, CircularProgress, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { GOOGLE_MAPS_CONFIG } from '../../../../../config/googleMaps';
 import { MAP_CONTAINER_STYLE } from '../../../../../components/UI/GoogleMap/GoogleMapConst';
 import type { PlaceDetails } from '../../../../../components/UI/GoogleMap/GoogleMap.types';
@@ -29,6 +29,8 @@ import {
   buildWorkerElement,
 } from './radarElements';
 import * as S from './DispatchRadar.styles';
+import { MapFailed, MapLoading } from '../shared/MapParts';
+import { firstName } from '../../../../../utils/words';
 
 export interface DispatchRadarProps {
   jobs: JobResponse[];
@@ -47,8 +49,6 @@ const DASHED_LINE_ICON = {
   offset: '0',
   repeat: '14px',
 };
-
-const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 const describeCandidate = (c: WorkerCandidate): string => {
   if (c.distanceMetres == null) return 'No location yet';
@@ -174,16 +174,8 @@ export const DispatchRadar: React.FC<DispatchRadarProps> = ({
   const jobElement = useMemo(() => (selected ? buildJobElement(selected.number) : null), [selected]);
   const ringLabels = useMemo(() => RING_MINUTES.map((m) => buildRingLabel(`${m} min`)), []);
 
-  if (loadError) {
-    return <Alert severity="error">Google Maps could not load. Check the map key and try again.</Alert>;
-  }
-  if (!isLoaded) {
-    return (
-      <S.Root sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <CircularProgress />
-      </S.Root>
-    );
-  }
+  if (loadError) return <MapFailed />;
+  if (!isLoaded) return <MapLoading />;
 
   const mapOptions: google.maps.MapOptions = {
     ...GOOGLE_MAPS_CONFIG.mapOptions,
@@ -198,7 +190,7 @@ export const DispatchRadar: React.FC<DispatchRadarProps> = ({
 
   return (
     <S.Root>
-      <S.MapArea>
+      <S.MapArea $phoneHeight="52dvh">
       <GoogleMapComponent
         mapContainerStyle={MAP_CONTAINER_STYLE}
         center={selected?.location ?? GOOGLE_MAPS_CONFIG.defaultCenter}

@@ -3,17 +3,14 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
+import { calm, hide$, isDark, muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
 /** The price tag stays dark in both modes */
 const NIGHT = 'radial-gradient(120% 70% at 100% 0, #38424B 0, #1C2127 48%, #14171C 100%)';
 const ON_DARK = '#B9C1C6';
 
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const muted = (theme: Theme) => (isDark(theme) ? '#AEB4BA' : '#5A6165');
 const line = (theme: Theme) => alpha(theme.palette.text.primary, isDark(theme) ? 0.2 : 0.1);
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
 const limeFocus = { '&:focus-visible': { outline: `2px solid ${LIME}`, outlineOffset: 2 } };
 const glow = keyframes`from { background-color: ${LIME}; } to { background-color: transparent; }`;
 
@@ -46,6 +43,8 @@ export const Tools = styled(Box)(({ theme }) => ({
   fontSize: rem(16),
   fontWeight: Bold._600,
   '& > span': { flex: 1, minWidth: rem(70) },
+  // The three choices share one line, under how many there are
+  [theme.breakpoints.down('sm')]: { gap: rem(4), '& > span': { flex: '1 0 100%' } },
 }));
 
 export const Sort = styled(ButtonBase, hide$)<{ $on: boolean }>(({ theme, $on }) => ({
@@ -58,7 +57,7 @@ export const Sort = styled(ButtonBase, hide$)<{ $on: boolean }>(({ theme, $on })
   fontSize: rem(15.5),
   fontWeight: Bold._600,
   '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 2 },
-  [theme.breakpoints.down('sm')]: { padding: `0 ${rem(11)}` },
+  [theme.breakpoints.down('sm')]: { flex: '1 1 auto', padding: `0 ${rem(8)}`, whiteSpace: 'nowrap' },
 }));
 
 export const List = styled('ul')(({ theme }) => ({

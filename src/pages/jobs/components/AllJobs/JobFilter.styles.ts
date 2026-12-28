@@ -3,13 +3,10 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { muted } from '../JobOverview/JobOverview.styles';
+import { cut, isDark, muted, soft } from '../../../../theme/styleHelpers';
 
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const soft = (theme: Theme) => (isDark(theme) ? 'rgba(255,255,255,.07)' : '#F3F5F0');
 const green = (theme: Theme) => (isDark(theme) ? '#B7F25A' : '#3F6B0B');
 const focus = (theme: Theme) => ({ '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: -2 } });
-const cut = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 const slide = keyframes`from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; }`;
 
 const surface = (theme: Theme) => ({ backgroundColor: theme.palette.colors.white, backgroundImage: 'none', color: theme.palette.text.primary });

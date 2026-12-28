@@ -12,13 +12,14 @@ import { CertificateType, certificateService } from '../../../../services/api';
 import type { CertificateResponse, WorkerResponse } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { Action } from '../../../assets/components/Equipment/Equipment.styles';
-import { Sheet } from '../../../assets/components/Equipment/Sheet';
-import { FormFace } from '../../../forms/components/TrafficLight/FormFace';
+import { Action } from '../../../../components/UI/Sheet/Sheet.styles';
+import { Sheet } from '../../../../components/UI/Sheet/Sheet';
+import { FormFace } from '../../../../components/UI/FormFace/FormFace';
 import { LONGEST, NO_ANSWERS, answersOf, fileProblem, isRealDate, longDate, nextNeed, peopleOf, withEnd, withStart, withYears, type CertificateAnswers, type Part, type Person } from './certificateRules';
 import { KINDS, kindOf } from './kinds';
 import { WhoPicker } from './WhoPicker';
 import * as S from './AddCertificate.styles';
+import { firstName } from '../../../../utils/words';
 
 interface AddCertificateProps {
   /** Whose it is, when that is already known. Without one it is asked. */
@@ -73,7 +74,7 @@ export const AddCertificate: React.FC<AddCertificateProps> = ({ worker, self = f
   const set = (change: Partial<CertificateAnswers>) => setAnswers((now) => ({ ...now, ...change }));
   const who = worker ?? person?.worker;
   const whoName = worker?.name || person?.name || '';
-  const first = whoName.split(/\s+/)[0];
+  const first = firstName(whoName);
   const need = nextNeed({ answers, hasWorker: !choose || Boolean(person), hasFile: Boolean(certificate || file), before: certificate });
   const kind = kindOf(answers.type);
   const ends = isRealDate(answers.end);

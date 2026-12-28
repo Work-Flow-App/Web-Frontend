@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { GoogleMap as GoogleMapComponent, useJsApiLoader } from '@react-google-maps/api';
-import { Alert, Button, CircularProgress, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Alert, Button, Typography, useMediaQuery, useTheme } from '@mui/material';
 import WrongLocationOutlinedIcon from '@mui/icons-material/WrongLocationOutlined';
 import { GOOGLE_MAPS_CONFIG } from '../../../../../config/googleMaps';
 import { MAP_CONTAINER_STYLE } from '../../../../../components/UI/GoogleMap/GoogleMapConst';
@@ -27,6 +27,7 @@ import { getPanelMapOptions } from '../shared/panelMapOptions';
 import { revealPin } from '../shared/revealPin';
 import { PANEL_PADDING, useFrameMap } from '../shared/useFrameMap';
 import { PLACE_COLORS, buildEquipmentPin } from './equipmentPin';
+import { FilterButtons, MapFailed, MapLoading, NothingOnMap } from '../shared/MapParts';
 
 const PLACE_TYPES = Object.keys(PLACE_LABELS) as EquipmentPlaceType[];
 const FILTERS: { value: EquipmentFilter; label: string; dot?: string }[] = [
@@ -95,7 +96,7 @@ export const EquipmentMap: React.FC = () => {
     [places, selected, selectedKey]
   );
 
-  if (loadError) return <Alert severity="error">Google Maps could not load. Check the map key and try again.</Alert>;
+  if (loadError) return <MapFailed />;
   if (assetsQuery.isError) {
     return (
       <Alert severity="error" action={<Button onClick={() => void assetsQuery.refetch()}>Try again</Button>}>
@@ -103,13 +104,7 @@ export const EquipmentMap: React.FC = () => {
       </Alert>
     );
   }
-  if (!isLoaded || !items) {
-    return (
-      <S.Root sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <CircularProgress aria-label="Loading your equipment" />
-      </S.Root>
-    );
-  }
+  if (!isLoaded || !items) return <MapLoading label="Loading your equipment" />;
 
   const openAsset = (id: number) => navigate(`/company/assets/${id}/history`);
   const card = selected && (
@@ -175,27 +170,17 @@ export const EquipmentMap: React.FC = () => {
                 setMissingOpen(false);
               }}
             />
-            <S.StatusGrid role="group" aria-label="Filter equipment by place">
-              {FILTERS.map((f) => (
-                <S.StatusButton
-                  key={f.value}
-                  type="button"
-                  active={filter === f.value}
-                  aria-pressed={filter === f.value}
-                  onClick={() => {
-                    setFilter(f.value);
-                    setSelectedKey(null);
-                    setMissingOpen(false);
-                  }}
-                >
-                  <span className="count">{onMap.filter((item) => matchesEquipment(item, f.value, '')).length}</span>
-                  <span className="label">
-                    {f.dot && <S.Dot dot={f.dot} />}
-                    {f.label}
-                  </span>
-                </S.StatusButton>
-              ))}
-            </S.StatusGrid>
+            <FilterButtons
+              label="Filter equipment by place"
+              options={FILTERS}
+              chosen={filter}
+              countOf={(value) => onMap.filter((item) => matchesEquipment(item, value, '')).length}
+              onPick={(value) => {
+                setFilter(value);
+                setSelectedKey(null);
+                setMissingOpen(false);
+              }}
+            />
             {missing.length > 0 && (
               <S.TodoRow sx={{ gridTemplateColumns: '1fr' }}>
                 <S.TodoButton
@@ -231,14 +216,10 @@ export const EquipmentMap: React.FC = () => {
         )}
 
         {places.length === 0 && (
-          <S.Card sx={{ left: '50%', bottom: 'auto', top: '55%', transform: 'translate(-50%, -50%)', textAlign: 'center' }}>
-            <Typography fontWeight={700}>{onMap.length === 0 ? 'No equipment on the map yet' : 'No equipment matches'}</Typography>
-            <Typography variant="body2" color="text.secondary">
-              {onMap.length === 0
-                ? 'Add a warehouse address to your equipment to see it here.'
-                : 'Try a different filter or clear the search.'}
-            </Typography>
-          </S.Card>
+          <NothingOnMap
+            title={onMap.length === 0 ? 'No equipment on the map yet' : 'No equipment matches'}
+            text={onMap.length === 0 ? 'Add a warehouse address to your equipment to see it here.' : 'Try a different filter or clear the search.'}
+          />
         )}
 
         {!isPhone && card}

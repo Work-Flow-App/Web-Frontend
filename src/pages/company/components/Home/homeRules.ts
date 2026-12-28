@@ -10,19 +10,18 @@ import type {
   WorkflowEventJobResponse,
   WorkflowEventsResponse,
 } from '../../../../services/api';
+import { hasNobody, isOpenJob } from '../../../../utils/openJobs';
+import { plural } from '../../../../utils/words';
 
 export const jobPath = (id?: number, tab = 'overview') => `/company/jobs/${id}/details?tab=${tab}`;
-export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 type Named = { customerName?: string; clientName?: string; jobRef?: number; templateName?: string; jobTitle?: string };
 /** Who a job is for, or its number when nobody was added */
 export const nameOfJob = (job: Named & { id?: number; jobId?: number }) =>
   job.customerName || job.clientName || `Job ${job.jobRef ?? job.id ?? job.jobId ?? ''}`.trim();
 
-export const isOpen = (job: JobResponse) => job.status !== 'COMPLETED' && job.status !== 'CANCELLED' && !job.archived;
 const hasPrice = (job: JobResponse) => (job.estimateTotalNet ?? 0) > 0;
 const hasAddress = (job: JobResponse) => Boolean(job.address?.street?.trim() || job.address?.postalCode?.trim());
-export const hasNobody = (job: JobResponse) => !job.assignedWorkerIds?.length;
 
 // ─── Missing details ──────────────────────────────────────────────────────────
 
@@ -35,7 +34,7 @@ export interface Missing {
 
 /** Open jobs with something left out, one line each: the most important thing first. */
 export const missingDetails = (jobs: JobResponse[]): Missing[] =>
-  jobs.filter(isOpen).flatMap((job): Missing[] => {
+  jobs.filter(isOpenJob).flatMap((job): Missing[] => {
     if (!job.customerName && !job.clientName) return [{ job, what: 'No customer', fix: 'Add customer', path: `/company/jobs/${job.id}/edit` }];
     if (!hasAddress(job)) return [{ job, what: 'No address', fix: 'Add address', path: jobPath(job.id) }];
     if (hasNobody(job)) return [{ job, what: 'Nobody is going', fix: 'Choose who', path: jobPath(job.id) }];
@@ -64,9 +63,9 @@ export const stagesOf = (events?: WorkflowEventsResponse): Stage[] =>
 export const howLong = (since?: string, now = Date.now()) => {
   if (!since) return '';
   const minutes = Math.max(0, Math.floor((now - new Date(since).getTime()) / 60_000));
-  if (minutes < 60) return count(minutes, 'minute');
+  if (minutes < 60) return plural(minutes, 'minute');
   const hours = Math.floor(minutes / 60);
-  return hours < 24 ? count(hours, 'hour') : count(Math.floor(hours / 24), 'day');
+  return hours < 24 ? plural(hours, 'hour') : plural(Math.floor(hours / 24), 'day');
 };
 
 // ─── The team today ───────────────────────────────────────────────────────────
@@ -150,11 +149,11 @@ export function teamToday(
 
       const when = next && (hasTime(next.job, next.date) ? `at ${clock(next.date)}` : 'today');
       const says = doing.length
-        ? `${nameOfJob(doing[0])}, ${doing[0].currentStepName ?? 'working'}${doing.length > 1 ? ` and ${count(doing.length - 1, 'more job')}` : ''}`
+        ? `${nameOfJob(doing[0])}, ${doing[0].currentStepName ?? 'working'}${doing.length > 1 ? ` and ${plural(doing.length - 1, 'more job')}` : ''}`
         : next
           ? `Next, ${nameOfJob(next.job)} ${when}`
           : running.length
-            ? `On ${running.length === 1 ? nameOfJob(running[0]) : count(running.length, 'job')}`
+            ? `On ${running.length === 1 ? nameOfJob(running[0]) : plural(running.length, 'job')}`
             : 'Nothing booked today';
       return { worker, says, late, free: !doing.length && !booked.length && !running.length, bars, jobId: doing[0]?.jobId ?? next?.job.jobId ?? running[0]?.id };
     });
@@ -178,7 +177,7 @@ export interface Attention {
 export function thingsToDo(stages: Stage[], jobs: JobResponse[], leave: LeaveRequestResponse[], certificates: ExpiringCertificateResponse[]): Attention[] {
   const list: Attention[] = [];
   const late = stages.flatMap((stage) => stage.jobs).filter((job) => job.currentStepSlaBreached);
-  const nobody = jobs.filter((job) => isOpen(job) && hasNobody(job));
+  const nobody = jobs.filter((job) => isOpenJob(job) && hasNobody(job));
   const asking = leave.filter((request) => request.status === 'PENDING');
   const ending = [...certificates].sort((a, b) => a.daysUntilExpiry - b.daysUntilExpiry)[0];
 
@@ -189,7 +188,7 @@ export function thingsToDo(stages: Stage[], jobs: JobResponse[], leave: LeaveReq
   if (asking.length) list.push({ id: 'leave', title: asking.length === 1 ? (asking[0].workerName ?? 'Someone') : `${asking.length} people`, detail: 'Asking for time off', button: 'Answer', box: 'off' });
   if (ending) {
     const over = ending.daysUntilExpiry < 0;
-    list.push({ id: 'certificate', title: ending.workerName, detail: over ? `${ending.name} has ended` : `${ending.name} ends ${ending.daysUntilExpiry === 0 ? 'today' : `in ${count(ending.daysUntilExpiry, 'day')}`}`, button: 'See it', box: 'certificates' });
+    list.push({ id: 'certificate', title: ending.workerName, detail: over ? `${ending.name} has ended` : `${ending.name} ends ${ending.daysUntilExpiry === 0 ? 'today' : `in ${plural(ending.daysUntilExpiry, 'day')}`}`, button: 'See it', box: 'certificates' });
   }
   return list;
 }

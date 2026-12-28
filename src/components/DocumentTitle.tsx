@@ -23,6 +23,7 @@ const ROUTE_TITLES: Array<[string, string]> = [
   ['/company/customers', 'Customers'],
   ['/company/settings', 'Settings'],
   ['/company/jobs/templates', 'Job templates'],
+  ['/company/jobs/new', 'New job'],
   ['/company/jobs', 'Jobs'],
   ['/company/workflows', 'Workflows'],
   ['/company/assets', 'Equipment'],
@@ -43,6 +44,7 @@ const ROUTE_TITLES: Array<[string, string]> = [
 ];
 
 const getTitleForPath = (pathname: string): string => {
+  if (/^\/company\/jobs\/\d+\/edit/.test(pathname)) return `Edit job | ${SITE_NAME}`;
   if (/^\/company\/jobs\/\d+/.test(pathname)) return `Job details | ${SITE_NAME}`;
   const match = ROUTE_TITLES.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
   return match ? `${match[1]} | ${SITE_NAME}` : DEFAULT_TITLE;

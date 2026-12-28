@@ -9,7 +9,7 @@ import type { CompanyPostResponse } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { formatRelativeTime } from '../../../../utils/formatRelativeTime';
 import { getInitials } from '../../../../utils/getInitials';
-import { LoadFailed, Loading } from './homeParts';
+import { BoxFailed, Loading } from './homeParts';
 import { newsOf } from '../../../../utils/companyPosts';
 import { PostReader, Seen } from './PostReader';
 import * as N from './News.styles';
@@ -78,7 +78,7 @@ export const News: React.FC = () => {
       {isLoading ? (
         <Loading rows={3} />
       ) : isError && !data ? (
-        <LoadFailed onRetry={() => void refetch()} />
+        <BoxFailed onRetry={() => void refetch()} />
       ) : newest ? (
         <>
           <Lead post={newest} onOpen={() => read(newest)} />

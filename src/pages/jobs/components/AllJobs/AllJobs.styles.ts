@@ -3,16 +3,15 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { Card, muted } from '../JobOverview/JobOverview.styles';
+import { Card } from '../JobOverview/JobOverview.styles';
+import { cut, isDark, muted } from '../../../../theme/styleHelpers';
 import type { StepTone } from '../JobOverview/jobRules';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const focusRing = (theme: Theme) => ({ '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 2 } });
 const strong = (theme: Theme) => (isDark(theme) ? { back: LIME, front: INK } : { back: INK, front: floowColors.white });
 const tones = (theme: Theme): Record<StepTone, string> =>
   isDark(theme) ? { late: '#FF9A8F', soon: '#F6C56B', plain: muted(theme) } : { late: '#B42318', soon: '#8A4B00', plain: muted(theme) };
-const cut = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 
 // ── Top ──
 export const Top = styled('header')(({ theme }) => ({

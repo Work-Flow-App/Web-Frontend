@@ -6,7 +6,7 @@ import { queries } from '../../../../services/queries';
 import type { PartyKind } from '../JobDetailsSection/party';
 import { isApproved } from '../JobDetailsTabs/tabs/invoiceRules';
 import { useCreateInvoice } from './useCreateInvoice';
-import { useMoney } from './useMoney';
+import { useMoney } from '../../../../hooks/useMoney';
 import * as S from './JobOverview.styles';
 
 interface JobMoneyProps {

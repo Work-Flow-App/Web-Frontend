@@ -14,6 +14,7 @@ import { parseAddressFieldValue, type StructuredAddressFieldValue } from '../../
 import { extractFieldValue } from '../../../../utils/fieldValueHelper';
 import { formatAddress } from '../../../../utils/googleGeocoding';
 import type { Box } from '../../../templates/components/JobForm/boxes';
+import { firstName } from '../../../../utils/words';
 
 export type JobAddress = StructuredAddressFieldValue;
 /** A customer or client: one that exists has an id, a new one is made together with the job */
@@ -66,14 +67,13 @@ export interface JobInProgress {
 
 export const namesOf = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? ''));
 
-const firstOf = (name = '') => name.trim().split(/\s+/)[0];
 /** "Robert and Maya". Two with the same first name keep their whole name. */
 export const shortNames = (workers: WorkerResponse[], ids: number[] = []) =>
   namesOf(
     ids.flatMap((id) => {
       const name = workers.find((worker) => worker.id === id)?.name;
       if (!name) return [];
-      return [workers.filter((worker) => firstOf(worker.name) === firstOf(name)).length > 1 ? name : firstOf(name)];
+      return [workers.filter((worker) => firstName(worker.name) === firstName(name)).length > 1 ? name : firstName(name)];
     })
   );
 
@@ -242,8 +242,3 @@ export const addressRequest = ({ latitude, longitude, ...words }: JobAddress): N
 
 export const addressFromJob = (job: JobResponse) => addressOf(job.address);
 
-export const shortDate = (date?: string) => {
-  const day = dayjs(date);
-  if (!date || !day.isValid()) return '';
-  return day.format(day.year() === dayjs().year() ? 'D MMMM' : 'D MMMM YYYY');
-};

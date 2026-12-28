@@ -17,7 +17,7 @@ import { formatAddress } from '../../../../utils/googleGeocoding';
 import LocationMapField from '../../../jobs/components/JobFormFields/LocationMapField';
 import { PICTURE_NAME, freeName, ownNotes, pictureOf, storageKeyOf, worthAfter } from './holdings';
 import { placeAddress, placeValues, type PlaceValues } from './placeAddress';
-import { Sheet } from './Sheet';
+import { Sheet } from '../../../../components/UI/Sheet/Sheet';
 import { ToolDrawing } from './ToolPicture';
 import { SHAPES, SHAPE_NAMES, iconFile, iconIn, shapeOf, type ToolShape } from './toolShapes';
 import * as S from './Equipment.styles';

@@ -30,7 +30,8 @@ export const Loading: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
   </div>
 );
 
-export const LoadFailed: React.FC<{ onRetry?: () => void }> = ({ onRetry }) => (
+/** Inside one box of the dashboard, light or dark. A whole page uses the shared LoadFailed. */
+export const BoxFailed: React.FC<{ onRetry?: () => void }> = ({ onRetry }) => (
   <S.Empty role="alert">
     This didn’t load. Check your connection.
     {onRetry && (

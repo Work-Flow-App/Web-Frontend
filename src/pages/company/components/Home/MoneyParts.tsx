@@ -4,7 +4,7 @@ import { queries } from '../../../../services/queries';
 import type { HomeData } from './useHome';
 import { PairBars, PairLines, MoneyRiver } from './charts';
 import { invoicedByMonth, invoicedThisMonth, runningTotal } from './homeRules';
-import { Compared, LoadFailed, Loading } from './homeParts';
+import { Compared, BoxFailed, Loading } from './homeParts';
 import { useMoney } from './useMoney';
 import * as S from './Home.styles';
 
@@ -35,7 +35,7 @@ export const Invoiced: React.FC<{ now: Date; short?: boolean; more?: boolean }> 
           <S.SwitchButton type="button" $on={month} aria-pressed={month} onClick={() => setMonth(true)}>Month</S.SwitchButton>
         </S.Switch>
       </S.Title>
-      {invoices.isLoading ? <Loading /> : invoices.isError && !invoices.data ? <LoadFailed onRetry={() => void invoices.refetch()} /> : !invoices.data?.length ? (
+      {invoices.isLoading ? <Loading /> : invoices.isError && !invoices.data ? <BoxFailed onRetry={() => void invoices.refetch()} /> : !invoices.data?.length ? (
         <S.Empty>No invoices yet. When you make one, you will see each month here next to last year.</S.Empty>
       ) : (
         <>
@@ -56,7 +56,7 @@ export const MoneyYear: React.FC<{ now: Date; short?: boolean }> = ({ now, short
   return (
     <>
       <S.Title><h2>Money through the year</h2></S.Title>
-      {invoices.isLoading ? <Loading /> : invoices.isError && !invoices.data ? <LoadFailed onRetry={() => void invoices.refetch()} /> : !invoices.data?.length ? (
+      {invoices.isLoading ? <Loading /> : invoices.isError && !invoices.data ? <BoxFailed onRetry={() => void invoices.refetch()} /> : !invoices.data?.length ? (
         <S.Empty>No invoices yet. This adds up your invoices as the year goes on.</S.Empty>
       ) : (
         <>
@@ -70,7 +70,7 @@ export const MoneyYear: React.FC<{ now: Date; short?: boolean }> = ({ now, short
 
 export const Quotes: React.FC<{ money: HomeData['money']; failed: boolean }> = ({ money, failed }) => {
   const say = useMoney();
-  if (!money) return failed ? <LoadFailed /> : <Loading />;
+  if (!money) return failed ? <BoxFailed /> : <Loading />;
   const parts = [
     { label: 'Waiting for a yes', value: money.waitingApprovalValue ?? 0 },
     { label: 'Ready to invoice', value: money.approvedValue ?? 0 },

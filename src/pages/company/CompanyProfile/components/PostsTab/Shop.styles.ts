@@ -3,17 +3,14 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../../theme/colors';
-import { muted } from '../../../../jobs/components/JobOverview/JobOverview.styles';
+import { calm, danger, hide$, isDark, muted } from '../../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const edge = (theme: Theme) => `0 0 0 1px ${alpha(theme.palette.text.primary, isDark(theme) ? 0.16 : 0.1)}`;
 const tint = (theme: Theme) => alpha(theme.palette.text.primary, isDark(theme) ? 0.1 : 0.06);
 const focus = (theme: Theme) => ({ '&:focus-visible': { outline: `3px solid ${brandFocusColor(theme)}`, outlineOffset: 2 } });
 const onNight = { '&:focus-visible': { outline: `3px solid ${LIME}`, outlineOffset: 2 } };
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
 const lines = (number: number) => ({ display: '-webkit-box', WebkitBoxOrient: 'vertical' as const, WebkitLineClamp: number, overflow: 'hidden' });
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
 const words = { fontFamily: 'inherit', fontWeight: Bold._600, letterSpacing: '-0.025em' };
 
 const put = keyframes`0% { opacity: 0; transform: scale(.9) translateY(14px); } 60% { transform: scale(1.015); } 100% { opacity: 1; transform: none; }`;
@@ -125,8 +122,8 @@ export const Tool = styled(ButtonBase, hide$)<{ $on: boolean }>(({ theme, $on })
 
 export const Choices = styled('div')(({ theme }) => ({
   '& h3': { margin: `${rem(20)} ${rem(2)} ${rem(10)}`, fontSize: rem(17), fontWeight: Bold._600, letterSpacing: '-0.035em' }, '& h3:first-of-type': { marginTop: rem(2) }, '& .who': { display: 'grid', gap: rem(9), [theme.breakpoints.between('sm', 'lg')]: { gridTemplateColumns: '1fr 1fr' } }, '& .kinds': { display: 'flex', flexWrap: 'wrap', gap: rem(8) },
-  '& > p': { margin: `${rem(14)} ${rem(2)}`, fontSize: rem(15), lineHeight: 1.4, color: muted(theme) }, '& > p.wrong': { color: isDark(theme) ? '#FF9A8F' : '#B42318', fontWeight: Bold._600 },
-  '& > .save': { width: '100%', minHeight: rem(60), borderRadius: rem(20), fontSize: rem(18) }, '& > .delete': { width: '100%', marginTop: rem(10), color: isDark(theme) ? '#FF9A8F' : '#B42318' },
+  '& > p': { margin: `${rem(14)} ${rem(2)}`, fontSize: rem(15), lineHeight: 1.4, color: muted(theme) }, '& > p.wrong': { color: danger(theme), fontWeight: Bold._600 },
+  '& > .save': { width: '100%', minHeight: rem(60), borderRadius: rem(20), fontSize: rem(18) }, '& > .delete': { width: '100%', marginTop: rem(10), color: danger(theme) },
 }));
 export const Choice = styled(ButtonBase, hide$)<{ $on: boolean }>(({ theme, $on }) => ({
   minHeight: rem(82), justifyContent: 'flex-start', gap: rem(14), padding: `${rem(12)} ${rem(16)}`, borderRadius: rem(21), backgroundColor: $on ? INK : theme.palette.colors.white, color: $on ? '#fff' : theme.palette.text.primary, boxShadow: $on ? `0 0 0 3px ${LIME}` : edge(theme), fontFamily: 'inherit', textAlign: 'left', transition: 'background-color .15s, box-shadow .15s', ...focus(theme),

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { GOOGLE_MAPS_CONFIG } from '../../../../config/googleMaps';
 import type { Location, PlaceDetails } from '../../../../components/UI/GoogleMap/GoogleMap.types';
 import { geocodeAddress } from '../../../../utils/googleGeocoding';
-import { QuietButton } from '../JobOverview/JobOverview.styles';
+import { QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import * as S from './JobDetailsSection.styles';
 
 interface AddressPickerProps {

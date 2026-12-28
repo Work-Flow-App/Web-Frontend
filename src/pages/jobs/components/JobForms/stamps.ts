@@ -1,5 +1,6 @@
 import type { FormSubmissionResponse, FormTemplateRequest, WorkerResponse } from '../../../../services/api';
 import { isFinished, lightOf } from '../../../forms/components/TrafficLight/lights';
+import { plural } from '../../../../utils/words';
 
 /** All versions of a form share the first version's id. */
 export const rootOf = (template: FormTemplateRequest) => template.parentTemplateId ?? template.id;
@@ -16,7 +17,7 @@ export const missingForms = (templates: FormTemplateRequest[], forms: FormSubmis
 
 /** One line that says where the job's forms stand, and what to do about it. */
 export const summaryOf = (forms: FormSubmissionResponse[], missing: number, checkedHere: ReadonlySet<number>) => {
-  const count = (n: number) => (n === 1 ? '1 form' : `${n} forms`);
+  const count = (n: number) => plural(n, 'form');
   const look = forms.filter((f) => lightOf(f, checkedHere) === 'look').length;
   const waiting = forms.filter((f) => !isFinished(f)).length;
   if (look > 0) return { title: `${count(look)} ${look === 1 ? 'needs' : 'need'} a look.`, hint: 'Tap the red circle to see what is wrong.', complete: false };

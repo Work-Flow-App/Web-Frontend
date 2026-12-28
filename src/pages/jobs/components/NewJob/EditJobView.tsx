@@ -15,7 +15,7 @@ import { namesOf } from './newJob';
 import { NextPanel, type NextStep } from './NextPanel';
 import { SideCard } from './SideCard';
 import { useEditJob } from './useEditJob';
-import { useLeave } from './useLeave';
+import { useLeave } from '../../../../hooks/useLeave';
 import * as S from './NewJob.styles';
 
 const JOBS = '/company/jobs';

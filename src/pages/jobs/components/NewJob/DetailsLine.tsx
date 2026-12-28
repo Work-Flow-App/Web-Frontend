@@ -2,7 +2,7 @@ import React from 'react';
 import { Loader } from '../../../../components/UI/Loader/Loader';
 import { formatAddress } from '../../../../utils/googleGeocoding';
 import type { Box } from '../../../templates/components/JobForm/boxes';
-import { Field, QuietButton } from '../JobOverview/JobOverview.styles';
+import { Field, QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import { AddressPicker } from './AddressPicker';
 import type { JobInProgress } from './newJob';
 import * as S from './NewJob.styles';

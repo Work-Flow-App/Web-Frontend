@@ -9,7 +9,7 @@ import { AskDialog } from '../../../../components/UI/AskDialog';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { workflowService, type WorkflowWithStepsResponse } from '../../../../services/api';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { Page } from '../../../forms/components/TrafficLight/TrafficLight.styles';
+import { Page } from '../../../../components/UI/WidePage/WidePage.styles';
 import { StartSteps } from './StartSteps';
 import { StepRow } from './StepRow';
 import { newStep, stepsFrom, toRequest, type Step } from './steps';

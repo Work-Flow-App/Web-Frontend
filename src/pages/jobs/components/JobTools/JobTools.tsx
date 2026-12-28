@@ -7,12 +7,14 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import type { AssetResponse, JobResponse } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { EquipmentForm } from '../../../assets/components/Equipment/EquipmentForm';
-import { daysLate, dueText, isOpenJob, lengthOf, searchTools, span, type Tool } from '../../../assets/components/Equipment/holdings';
+import { daysLate, dueText, lengthOf, searchTools, span, type Tool } from '../../../assets/components/Equipment/holdings';
+import { isOpenJob } from '../../../../utils/openJobs';
 import { MoveSheet } from '../../../assets/components/Equipment/MoveSheet';
 import { ToolPicture } from '../../../assets/components/Equipment/ToolPicture';
 import { useMoveTool } from '../../../assets/components/Equipment/useMoveTool';
-import { Action, Card, Foot, Quiet, TextButton, Tool as ToolButton, Tools } from '../../../assets/components/Equipment/Equipment.styles';
-import { FormFace } from '../../../forms/components/TrafficLight/FormFace';
+import { Tool as ToolButton, Tools } from '../../../assets/components/Equipment/Equipment.styles';
+import { Action, Card, Foot, Quiet, TextButton } from '../../../../components/UI/Sheet/Sheet.styles';
+import { FormFace } from '../../../../components/UI/FormFace/FormFace';
 import * as S from './JobTools.styles';
 
 const JOBS_OFFERED = 100;

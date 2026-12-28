@@ -3,11 +3,9 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { muted } from './JobOverview.styles';
+import { isDark, muted, soft } from '../../../../theme/styleHelpers';
 
 const { lime: LIME } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const soft = (theme: Theme) => (isDark(theme) ? 'rgba(255,255,255,.05)' : '#F7F9F4');
 const green = (theme: Theme) => (isDark(theme) ? '#B7F25A' : '#3F6B0B');
 const appear = keyframes`from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; }`;
 

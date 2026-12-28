@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { WorkerResponse } from '../../../../services/api';
 import { getInitials } from '../../../../utils/getInitials';
-import { faceColor } from './people';
+import { faceColor } from '../../../../utils/faceColor';
 import * as S from './JobOverview.styles';
 
 interface WorkerFaceProps {

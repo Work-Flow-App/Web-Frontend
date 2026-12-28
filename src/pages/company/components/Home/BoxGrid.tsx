@@ -9,11 +9,12 @@ import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
 import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded';
 import BeachAccessRoundedIcon from '@mui/icons-material/BeachAccessRounded';
 import { boxOf, type BoxId, type WidgetConfig, type WidgetId } from '../../dashboardPreferences';
-import { busiestDay, count } from './homeRules';
+import { busiestDay } from './homeRules';
 import { WorkerFace } from './homeParts';
 import type { HomeData } from './useHome';
 import { useMoney } from './useMoney';
 import * as S from './Home.styles';
+import { plural } from '../../../../utils/words';
 
 /** Tiny bars, only to show the shape. The numbers are in the box when it opens. */
 const Spark: React.FC<{ values: number[] }> = ({ values }) => {
@@ -43,8 +44,8 @@ function useBoxFacts(home: HomeData): Record<BoxId, { value: string; small: Reac
   return {
     team: { value: team ? (team.length ? `${working.length} of ${team.length} busy` : 'Nobody yet') : none, small: <S.Faces>{team?.slice(0, 4).map((row) => <WorkerFace key={row.worker.id} worker={row.worker} size={28} />)}</S.Faces> },
     jobs: { value: stats ? `${stats.inProgress ?? 0} running` : none, small: <Split values={[stats?.newJobs ?? 0, stats?.inProgress ?? 0, stats?.completed ?? 0]} /> },
-    flow: { value: home.events ? count(stages.reduce((sum, stage) => sum + stage.count, 0), 'job') : none, small: <Spark values={stages.slice(0, 8).map((stage) => stage.count)} /> },
-    map: { value: places ? count(pinned, 'job') : none, small: <MapRoundedIcon /> },
+    flow: { value: home.events ? plural(stages.reduce((sum, stage) => sum + stage.count, 0), 'job') : none, small: <Spark values={stages.slice(0, 8).map((stage) => stage.count)} /> },
+    map: { value: places ? plural(pinned, 'job') : none, small: <MapRoundedIcon /> },
     invoiced: { value: say(money?.invoicedValue), small: <ReceiptLongRoundedIcon /> },
     quotes: { value: money ? say(parts[0] + parts[1] + parts[2]) : '—', small: <Split values={parts} /> },
     days: { value: jobs ? (day ?? 'None yet') : none, small: <Spark values={perDay} /> },

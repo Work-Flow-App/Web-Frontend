@@ -2,6 +2,7 @@ import { FormFieldDtoRoleTargetEnum, FormFieldDtoTypeEnum } from '../../../../se
 import type { FormFieldValueResponse, FormSubmissionResponse } from '../../../../services/api';
 import { extractFieldValue } from '../../../../utils/fieldValueHelper';
 import { formatFieldValueDisplay } from '../../utils/formFieldRender';
+import { firstName } from '../../../../utils/words';
 
 /** Red: a finished form with a "No". Yellow: not finished yet. Green: finished. */
 export type Light = 'look' | 'wait' | 'done';
@@ -69,11 +70,10 @@ export const officeQuestionsLeft = (form: FormSubmissionResponse) =>
   (form.values ?? []).filter((v) => isQuestion(v) && v.required && v.roleTarget === FormFieldDtoRoleTargetEnum.Company && !isAnswered(v)).length;
 
 export const isFinished = (form: FormSubmissionResponse) => FINISHED.includes((form.status ?? '').toUpperCase());
-export const firstNameOf = (name?: string) => name?.trim().split(/\s+/)[0] || 'Someone';
 
 /** What happened, in one sentence, for the top of a form's page. */
 export const sentenceOf = (form: FormSubmissionResponse, checkedHere: ReadonlySet<number>) => {
-  const who = firstNameOf(form.workerName);
+  const who = firstName(form.workerName, 'Someone');
   if (isFinished(form)) {
     const problems = problemsOf(form);
     if (problems.length === 0) return `${who} finished this form.`;

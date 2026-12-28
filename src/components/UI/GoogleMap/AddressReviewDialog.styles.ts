@@ -3,9 +3,9 @@ import { Box, ButtonBase, Dialog } from '@mui/material';
 import { rem, Bold } from '../Typography/utility';
 import { brandFocusColor } from '../../../theme/brandSurfaces';
 import { floowColors } from '../../../theme/colors';
+import { isDark } from '../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const line = (theme: Theme, strength: number) => alpha(theme.palette.text.primary, strength);
 
 // GoogleMap (and this dialog with it) is often rendered inside the app's own GlobalModal

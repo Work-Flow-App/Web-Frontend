@@ -1,5 +1,6 @@
 import { styled } from '@mui/material';
 import { rem } from '../Typography/utility';
+import { muted } from '../../../theme/styleHelpers';
 
 export const Box = styled('div')(({ theme }) => ({
   display: 'flex',
@@ -10,6 +11,6 @@ export const Box = styled('div')(({ theme }) => ({
   textAlign: 'center',
   color: theme.palette.text.primary,
   '& strong': { fontSize: rem(18), fontWeight: 700, letterSpacing: '-0.02em' },
-  '& span': { fontSize: rem(16), color: theme.palette.mode === 'dark' ? '#AEB4BA' : '#5A6165' },
+  '& span': { fontSize: rem(16), color: muted(theme) },
   '& button': { marginTop: rem(12) },
 }));

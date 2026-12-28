@@ -7,6 +7,9 @@ import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { useCanMutate } from '../../../../hooks';
+import { useCompanyRole } from '../../../../contexts/CompanyRoleContext';
+import { useSubscription } from '../../../../contexts/SubscriptionContext';
+import { noJobsLeft } from '../../../../utils/planUsage';
 import { queries } from '../../../../services/queries';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { formatAddress } from '../../../../utils/googleGeocoding';
@@ -19,7 +22,7 @@ import { DoNext } from './DoNext';
 import { LineList } from './LineList';
 import { LINES, shortNames, type LineKey } from './newJob';
 import { SideCard } from './SideCard';
-import { useLeave } from './useLeave';
+import { useLeave } from '../../../../hooks/useLeave';
 import { useNewJob } from './useNewJob';
 import { WorkersLine } from './WorkersLine';
 import { NEW_WORKFLOW_PATH } from '../../../workflows/paths';
@@ -41,6 +44,12 @@ export const NewJob: React.FC = () => {
   // Only to say how many steps each workflow has
   const { data: steps } = useQuery(queries.workflowSteps());
   const { customer, payer, workers, workerIds, says, done, open, started } = job;
+  // Said before anything is filled in, not after pressing Create. The same request as the banner at the top.
+  const { status } = useSubscription();
+  const { canManageSubscription } = useCompanyRole();
+  const { data: usage } = useQuery({ ...queries.usage(), enabled: canManageSubscription && status?.status != null });
+  const full = noJobsLeft(usage);
+  const stop = !canMutate ? (reason ?? 'Your subscription is inactive.') : full ? `You’ve added all ${usage?.jobsLimit} jobs your plan has this month. Move to a bigger plan to add more now, or wait until next month.` : null;
 
   const { leave, question } = useLeave(started, 'Leave this job?', 'It isn’t created yet, so what you filled in will be gone.');
 
@@ -108,7 +117,7 @@ export const NewJob: React.FC = () => {
       </S.Options>
     ),
     address: () => <AddressLine job={job} phone={phone} />,
-    workers: () => <WorkersLine job={job} />,
+    workers: () => <WorkersLine job={job} onInvite={() => leave('/company/workers')} />,
     details: () => <DetailsLine job={job} />,
   };
 
@@ -122,8 +131,8 @@ export const NewJob: React.FC = () => {
     body: bodies[key],
   }));
   const doneCount = LINES.filter((line) => done[line.key]).length;
-  const canFill = !job.loading && !job.failed && job.templates.length > 0 && job.workflows.length > 0 && canMutate;
-  const panel = <DoNext job={job} blocked={canMutate ? null : (reason ?? 'Your subscription is inactive.')} onCreate={() => void create()} />;
+  const canFill = !job.loading && !job.failed && job.templates.length > 0 && job.workflows.length > 0 && !stop;
+  const panel = <DoNext job={job} blocked={stop} onCreate={() => void create()} />;
 
   return (
     <J.Page>

@@ -1,3 +1,4 @@
+import { hasNobody, isOpenJob } from '../../../../../utils/openJobs';
 import type { JobResponse, JobWorkflowResponse } from '../../../../../services/api';
 import type { Location, PlaceDetails } from '../../../../../components/UI/GoogleMap/GoogleMap.types';
 import { tidyAddress } from '../../../../../utils/dispatchRadar';
@@ -26,9 +27,6 @@ export interface MapJob {
   needsWorker: boolean;
   progress?: JobProgress;
 }
-
-/** A job nobody is assigned to that can still be given to someone. */
-const isOpen = (status: string) => status === 'NEW' || status === 'PENDING';
 
 const FINISHED_STEP = new Set(['COMPLETED', 'SKIPPED']);
 
@@ -67,7 +65,8 @@ export const buildMapJobs = (
     if (job?.archived) return;
     const status = data.status || job?.status || '';
     const number = job?.jobRef ?? data.jobRef ?? data.jobId;
-    const hasWorker = (job?.assignedWorkerIds ?? []).length > 0 || Boolean(data.workerName);
+    // The dashboard's small map has no jobs of its own, only what is on the pin
+    const nobody = job ? hasNobody(job) : !data.workerName;
     result.push({
       id: data.jobId,
       number,
@@ -78,7 +77,7 @@ export const buildMapJobs = (
       customerName: data.customerName ?? data.clientName,
       workerName: data.workerName,
       scheduledTime: data.scheduledTime,
-      needsWorker: isOpen(status) && !hasWorker,
+      needsWorker: nobody && isOpenJob({ status: status as JobResponse['status'] }),
       progress: progress.get(data.jobId),
     });
   });

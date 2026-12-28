@@ -30,6 +30,8 @@ const NOT_YET: Record<CardKey, string> = {
   web: 'Switch your page on first, then you can send it.',
 };
 
+const PLAN_FIRST = 'Your page is on, but your plan doesn’t include it. Move to the Professional plan to send it.';
+
 interface WalletProps {
   company: Company;
   /** Asks about what isn't saved before going on */
@@ -79,9 +81,12 @@ export const Wallet: React.FC<WalletProps> = ({ company, before, onAdd }) => {
     web: !on ? { says: 'Your page is hidden from customers', todo: 'Set up' } : { says: needsUpgrade ? 'Nobody can see your page on your plan' : 'Customers can see your page' },
   };
 
+  /** Why a card can't be sent yet */
+  const notYet = (key: CardKey) => (key === 'web' && on && needsUpgrade ? PLAN_FIRST : NOT_YET[key]);
+
   const send = async (key: CardKey) => {
     const text = messageOf(key, saved, web.link);
-    if (!text) return showError(NOT_YET[key]);
+    if (!text) return showError(notYet(key));
     const how = await sendText(text);
     if (how === 'copied') showSuccess('Copied. Paste it into a message to your customer.');
     if (how === 'failed') showError('Couldn’t copy it. Please try again.');
@@ -146,7 +151,7 @@ export const Wallet: React.FC<WalletProps> = ({ company, before, onAdd }) => {
           );
         })}
       </div>
-      {beside && <CardForm key={openKey} card={card} company={company} onSave={() => void save()} onCancel={stop} onSend={() => void send(openKey)} notYet={messageOf(openKey, saved, web.link) ? undefined : NOT_YET[openKey]} proof={proof} onAdd={onAdd} />}
+      {beside && <CardForm key={openKey} card={card} company={company} onSave={() => void save()} onCancel={stop} onSend={() => void send(openKey)} notYet={messageOf(openKey, saved, web.link) ? undefined : notYet(openKey)} proof={proof} onAdd={onAdd} />}
       {!beside && canChange && (
         <S.Sheet anchor="bottom" open={changing} onClose={() => before(stop)} slotProps={{ paper: { role: 'dialog', 'aria-label': `Change ${card.name}` } }}>
           <S.Close onClick={() => before(stop)} aria-label="Close">

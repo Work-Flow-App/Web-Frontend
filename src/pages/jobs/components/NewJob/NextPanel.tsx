@@ -1,5 +1,6 @@
 import React from 'react';
-import { InkButton, MainButton, NeedText, NeedTitle } from '../JobOverview/JobOverview.styles';
+import { InkButton, NeedText, NeedTitle } from '../JobOverview/JobOverview.styles';
+import { MainButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import * as S from './NewJob.styles';
 
 export interface NextStep {

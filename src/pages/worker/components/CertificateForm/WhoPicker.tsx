@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { ButtonBase } from '@mui/material';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import { FormFace } from '../../../forms/components/TrafficLight/FormFace';
+import { FormFace } from '../../../../components/UI/FormFace/FormFace';
 import type { Person } from './certificateRules';
 import * as S from './AddCertificate.styles';
+import { firstName } from '../../../../utils/words';
 
 interface WhoPickerProps {
   people: Person[];
@@ -12,7 +13,6 @@ interface WhoPickerProps {
 }
 
 const FACES = 5;
-const firstName = (name: string) => name.split(/\s+/)[0];
 
 /** A few faces to press, and a search for everyone else. */
 export const WhoPicker: React.FC<WhoPickerProps> = ({ people, picked, onPick }) => {

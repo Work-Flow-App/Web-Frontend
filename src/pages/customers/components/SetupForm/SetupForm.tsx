@@ -7,6 +7,7 @@ import { Loader } from '../../../../components/UI';
 import {
   customerService,
   type CustomerCreateRequest,
+  type CustomerUpdateRequest,
   type CustomerResponse,
 } from '../../../../services/api';
 import { LoadFailed } from '../../../../components/UI/LoadFailed';
@@ -67,7 +68,7 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, customerI
   });
 
   const updateCustomerMutation = useMutation({
-    mutationFn: (data: { customerId: number; requestData: CustomerCreateRequest }) =>
+    mutationFn: (data: { customerId: number; requestData: CustomerUpdateRequest }) =>
       customerService.updateCustomer(data.customerId, data.requestData),
     onSuccess: (response) => {
       showSuccess(

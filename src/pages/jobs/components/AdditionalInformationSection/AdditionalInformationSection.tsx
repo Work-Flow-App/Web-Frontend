@@ -21,7 +21,8 @@ import {
   type AttachmentUploadItem,
 } from '../../../../components/UI/AttachmentUploadDialog';
 import { Act, Groups, Hint, Rows } from '../JobDetailsSection/JobDetailsSection.styles';
-import { MainButton, Muted } from '../JobOverview/JobOverview.styles';
+import { Muted } from '../JobOverview/JobOverview.styles';
+import { MainButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import * as S from './AdditionalInformationSection.styles';
 
 interface AdditionalInformationSectionProps {

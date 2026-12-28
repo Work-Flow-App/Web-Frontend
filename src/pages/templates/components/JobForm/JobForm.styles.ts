@@ -3,22 +3,17 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
+import { calm, danger, hide$, isDark, muted, soft } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
 /** Stays dark in both modes */
 export const SHOWROOM = 'radial-gradient(90% 130% at 50% -30%, #3A424B 0, #1B2026 46%, #111418 100%)';
 const ON_DARK_MUTED = '#B4BEC5';
 
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const muted = (theme: Theme) => (isDark(theme) ? '#AEB4BA' : '#5A6165');
-const red = (theme: Theme) => (isDark(theme) ? '#FF9A8F' : '#B42318');
-const soft = (theme: Theme) => (isDark(theme) ? 'rgba(255,255,255,.07)' : '#F1F4EE');
 const line = (theme: Theme) => alpha(theme.palette.text.primary, isDark(theme) ? 0.2 : 0.12);
 const lift = (theme: Theme) => (isDark(theme) ? `0 0 0 1px ${line(theme)}` : '0 0 0 1px rgba(20,23,28,.05), 0 26px 44px -36px rgba(20,23,28,.5)');
 const focus = (theme: Theme, offset = 2) => ({ '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: offset } });
 const limeFocus = { '&:focus-visible': { outline: `2px solid ${LIME}`, outlineOffset: 3 } };
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
 const glow = keyframes`0% { opacity: 0; transform: translateY(10px); } 25% { opacity: 1; transform: none; } 45% { box-shadow: 0 0 0 5px ${LIME}; } 100% { box-shadow: 0 0 0 0 transparent; }`;
 const rise = keyframes`from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; }`;
 
@@ -128,7 +123,7 @@ export const OwnBox = styled('li', hide$)<{ $wide: boolean; $fresh: boolean }>((
   animation: $fresh ? `${glow} 1.8s ease-out` : undefined,
   '& header': { display: 'flex', alignItems: 'center', gap: rem(8), minHeight: rem(48) },
   '& header b': { flex: 1, minWidth: 0, fontSize: rem(16.5), lineHeight: 1.25, fontWeight: Bold._700, overflowWrap: 'anywhere' },
-  '& header small': { display: 'block', marginTop: rem(1), color: red(theme), fontSize: rem(15), fontWeight: Bold._600 },
+  '& header small': { display: 'block', marginTop: rem(1), color: danger(theme), fontSize: rem(15), fontWeight: Bold._600 },
   '& button': { flex: 'none', minHeight: rem(46), padding: `0 ${rem(5)}`, border: 0, borderRadius: rem(10), background: 'none', color: theme.palette.text.primary, cursor: 'pointer', fontFamily: 'inherit', fontSize: rem(16), fontWeight: Bold._700, textDecoration: 'underline', textUnderlineOffset: rem(4), ...focus(theme) },
   ...calm,
   [theme.breakpoints.down('sm')]: { gridColumn: 'auto', padding: `${rem(8)} ${rem(13)} ${rem(14)}` },
@@ -181,7 +176,7 @@ export const Says = styled('p', hide$)<{ $wrong?: boolean }>(({ theme, $wrong })
   gap: rem(8),
   minHeight: rem(24),
   margin: `${rem(12)} ${rem(2)} 0`,
-  color: $wrong ? red(theme) : theme.palette.text.primary,
+  color: $wrong ? danger(theme) : theme.palette.text.primary,
   fontSize: rem(16),
   lineHeight: 1.35,
   fontWeight: Bold._700,
@@ -227,7 +222,7 @@ export const KindPick = styled(ButtonBase, hide$)<{ $on: boolean }>(({ theme, $o
   '& svg': { fontSize: rem(23) },
   ...focus(theme),
 }));
-export const Note = styled('p')(({ theme }) => ({ margin: `${rem(12)} ${rem(2)} 0`, color: red(theme), fontSize: rem(16), lineHeight: 1.4, fontWeight: Bold._600 }));
+export const Note = styled('p')(({ theme }) => ({ margin: `${rem(12)} ${rem(2)} 0`, color: danger(theme), fontSize: rem(16), lineHeight: 1.4, fontWeight: Bold._600 }));
 export const Must = styled('label')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -237,7 +232,7 @@ export const Must = styled('label')(({ theme }) => ({
   '& > span:first-of-type': { flex: 1, color: muted(theme), fontSize: rem(15.5), lineHeight: 1.35, fontWeight: Bold._600 },
   '& b': { display: 'block', color: theme.palette.text.primary, fontSize: rem(17), fontWeight: Bold._700 },
 }));
-export const Tools = styled(Box)(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', gap: rem(8), '& > button': { flex: '1 1 auto', gap: rem(6), padding: `0 ${rem(14)}` }, '& .danger': { color: red(theme) } }));
+export const Tools = styled(Box)(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', gap: rem(8), '& > button': { flex: '1 1 auto', gap: rem(6), padding: `0 ${rem(14)}` }, '& .danger': { color: danger(theme) } }));
 
 // ── What work do you do ──────────────────────────────────────────────────────
 

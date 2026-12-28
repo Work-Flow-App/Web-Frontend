@@ -27,7 +27,7 @@ export { companyClientService } from './companyClient';
 export type { ClientResponse, ClientCreateRequest } from './companyClient';
 
 export { customerService } from './customer';
-export type { CustomerResponse, CustomerCreateRequest } from './customer';
+export type { CustomerResponse, CustomerCreateRequest, CustomerUpdateRequest } from './customer';
 
 export { jobTemplateService } from './jobTemplate';
 export type { JobTemplateResponse, JobTemplateFieldResponse, JobTemplateFieldCreateRequest } from './jobTemplate';

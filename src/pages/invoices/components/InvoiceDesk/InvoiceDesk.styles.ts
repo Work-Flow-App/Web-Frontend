@@ -3,17 +3,12 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
+import { calm, cut, hide$, isDark, muted, soft } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const muted = (theme: Theme) => (isDark(theme) ? '#AEB4BA' : '#5A6165');
-const soft = (theme: Theme) => (isDark(theme) ? 'rgba(255,255,255,.08)' : '#EFF2EB');
 const amber = (theme: Theme) => (isDark(theme) ? '#F6C56B' : '#8A4B00');
 const line = (theme: Theme) => alpha(theme.palette.text.primary, isDark(theme) ? 0.16 : 0.08);
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
 const focus = (theme: Theme) => ({ '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 3 } });
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
-const cut = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 const rise = keyframes`from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; }`;
 const grow = keyframes`from { opacity: 0; transform: scale(.92) translateY(18px); } to { opacity: 1; transform: none; }`;
 
@@ -124,7 +119,8 @@ export const Sheet = styled(ButtonBase)(({ theme }) => ({
   '@media (hover: hover)': { '&:hover': { transform: 'translateY(-6px) rotate(-.5deg)', boxShadow: `0 0 0 1px ${line(theme)}, 0 34px 44px -26px rgba(20,23,28,${isDark(theme) ? 1 : 0.42})` } },
   ...focus(theme),
   '& .head': { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: rem(8) },
-  '& .number': { ...cut, minWidth: 0, color: muted(theme), fontSize: rem(14.5) },
+  // The number is what people look for, so it takes a second line instead of losing its end
+  '& .number': { minWidth: 0, color: muted(theme), fontSize: rem(14.5), lineHeight: 1.2, textAlign: 'right', overflowWrap: 'anywhere' },
   '& .sum': { ...cut, marginTop: rem(17), fontSize: rem(28), lineHeight: 1.12, fontWeight: Bold._700, letterSpacing: '-0.05em' },
   '& .who': { ...cut, marginTop: rem(5), fontSize: rem(16.5), lineHeight: 1.35, fontWeight: Bold._600, letterSpacing: '-0.03em' },
   '& .lines': { marginTop: rem(12) },

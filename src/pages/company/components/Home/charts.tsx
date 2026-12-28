@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import * as S from './Home.styles';
-import { WEEKDAYS, count, type Pair, type Point, type Share, type Week } from './homeRules';
+import { WEEKDAYS, type Pair, type Point, type Share, type Week } from './homeRules';
+import { plural } from '../../../../utils/words';
 
 const STEPS = 4;
 /** A round number a little above the largest value, so the lines fall on easy figures */
@@ -139,8 +140,8 @@ export const ShareBars: React.FC<{ shares: Share[]; by: 'value' | 'jobs'; say: (
       <li key={share.name}>
         <p>
           <b>{share.name}</b>
-          <span>{by === 'value' ? count(share.jobs, 'job') : ''}</span>
-          <S.Amount>{by === 'value' ? say(share.value) : count(share.jobs, 'job')}</S.Amount>
+          <span>{by === 'value' ? plural(share.jobs, 'job') : ''}</span>
+          <S.Amount>{by === 'value' ? say(share.value) : plural(share.jobs, 'job')}</S.Amount>
         </p>
         <S.Meter><i style={{ width: `${(share[by] / shares[0][by]) * 100}%`, background: 'var(--now)', opacity: i ? 0.6 : 1 }} /></S.Meter>
       </li>
@@ -163,7 +164,7 @@ export const DayGrid: React.FC<{ weeks: Week[] }> = ({ weeks }) => {
           <span className="week">{week.label}</span>
           {week.days.map((n, d) =>
             n === null ? <span key={d} /> : (
-              <S.DayBox key={d} $level={n ? Math.max(1, Math.ceil((n / most) * 3)) : 0} $today={w === weeks.length - 1 && d === today} title={`${WEEKDAYS[d]}, week of ${week.label}: ${count(n, 'job')}`} style={{ animationDelay: `${(w + d) * 0.03}s` }}>
+              <S.DayBox key={d} $level={n ? Math.max(1, Math.ceil((n / most) * 3)) : 0} $today={w === weeks.length - 1 && d === today} title={`${WEEKDAYS[d]}, week of ${week.label}: ${plural(n, 'job')}`} style={{ animationDelay: `${(w + d) * 0.03}s` }}>
                 {n || ''}
               </S.DayBox>
             )

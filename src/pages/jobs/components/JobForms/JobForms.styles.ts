@@ -1,15 +1,12 @@
 import { Box, ButtonBase, alpha, keyframes, styled } from '@mui/material';
-import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { muted } from '../JobOverview/JobOverview.styles';
+import { danger, hide$, isDark, muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const RED = '#C93A2B';
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
+const RED = floowColors.ui.dangerFill;
 const appear = keyframes`from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; }`;
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
 
 /** Turns black once every form is in */
 export const Card = styled('section', hide$)<{ $complete: boolean }>(({ theme, $complete }) => ({
@@ -73,7 +70,7 @@ export const Stamp = styled(ButtonBase, hide$)<{ $open: boolean; $complete: bool
   '&:hover .circle': { transform: 'scale(1.05)' },
   '&:focus-visible': { outline: `2px solid ${$complete ? LIME : brandFocusColor(theme)}`, outlineOffset: -2 },
   '& b': { marginTop: rem(12), fontSize: rem(16), lineHeight: 1.25, fontWeight: Bold._700, letterSpacing: '-0.015em', overflowWrap: 'anywhere' },
-  '& small': { marginTop: rem(3), color: $bad ? (isDark(theme) ? '#FF9A8F' : '#B42318') : $complete ? '#B9C0C5' : muted(theme), fontSize: rem(14.5), lineHeight: 1.35, fontWeight: Bold._600, overflowWrap: 'anywhere' },
+  '& small': { marginTop: rem(3), color: $bad ? danger(theme) : $complete ? '#B9C0C5' : muted(theme), fontSize: rem(14.5), lineHeight: 1.35, fontWeight: Bold._600, overflowWrap: 'anywhere' },
 }));
 
 const circle = { display: 'grid', placeItems: 'center', flex: 'none', width: rem(100), height: rem(100), borderRadius: '50%', transition: 'transform .16s', '@media (prefers-reduced-motion: reduce)': { transition: 'none' } };

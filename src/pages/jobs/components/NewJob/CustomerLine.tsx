@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Label, Field, QuietButton } from '../JobOverview/JobOverview.styles';
+import { Label } from '../JobOverview/JobOverview.styles';
+import { Field, QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import { PartyPicker } from './PartyPicker';
 import type { JobInProgress } from './newJob';
 import * as S from './NewJob.styles';

@@ -3,9 +3,9 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { Card, muted } from '../JobOverview/JobOverview.styles';
+import { Card } from '../JobOverview/JobOverview.styles';
+import { danger, muted } from '../../../../theme/styleHelpers';
 
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const line = (theme: Theme) => `1px solid ${theme.palette.divider}`;
 const inset = (theme: Theme) => ({
   '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: -2 },
@@ -219,5 +219,5 @@ export const FormFoot = styled(Box)(({ theme }) => ({
   fontSize: rem(15),
   lineHeight: 1.45,
   '& strong': { display: 'block', color: theme.palette.text.primary, fontSize: rem(22), letterSpacing: '-0.02em' },
-  '& [role=alert]': { color: isDark(theme) ? '#FF9A8F' : '#B42318', fontWeight: Bold._600 },
+  '& [role=alert]': { color: danger(theme), fontWeight: Bold._600 },
 }));

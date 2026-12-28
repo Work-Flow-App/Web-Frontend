@@ -1,5 +1,6 @@
 import type { FormSubmissionResponse } from '../../../../services/api';
-import { firstNameOf, questionOf } from '../TrafficLight/lights';
+import { questionOf } from '../TrafficLight/lights';
+import { firstName } from '../../../../utils/words';
 
 /** With fewer than this, the answer itself already shows the file */
 export const FILES_FROM = 2;
@@ -16,7 +17,7 @@ export interface FormFile {
 /** "3 files from Andrew", or without a name when the office added one too */
 export const filesTitle = (form: FormSubmissionResponse, files: FormFile[]): string => {
   const office = files.some((file) => form.values?.find((value) => value.fieldId === file.fieldId)?.roleTarget === 'COMPANY');
-  return `${files.length} files${office || !form.workerName ? '' : ` from ${firstNameOf(form.workerName)}`}`;
+  return `${files.length} files${office || !form.workerName ? '' : ` from ${firstName(form.workerName, 'Someone')}`}`;
 };
 
 /** They come with the form's answers, so showing them asks the server for nothing. */

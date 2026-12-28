@@ -12,11 +12,13 @@ import { useCurrentMinute } from '../../../../hooks/useCurrentMinute';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { Loader } from '../../../../components/UI/Loader/Loader';
 import { rem } from '../../../../components/UI/Typography/utility';
-import { Ask, Card, MainButton, QuietButton, Row } from '../JobOverview/JobOverview.styles';
+import { Ask, Card, Row } from '../JobOverview/JobOverview.styles';
+import { MainButton, QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import { StepBar } from '../JobOverview/StepBar';
 import { WorkerFace } from '../JobOverview/WorkerFace';
-import { faceColor, personOf } from '../JobOverview/people';
-import { currentStepIndex, firstName, isSkipped } from '../JobOverview/jobRules';
+import { personOf } from '../JobOverview/people';
+import { faceColor } from '../../../../utils/faceColor';
+import { currentStepIndex, isSkipped } from '../JobOverview/jobRules';
 import { useJobSteps } from '../JobOverview/useJobSteps';
 import { HoursPanel } from './HoursPanel';
 import {
@@ -39,6 +41,7 @@ import {
   type Visit,
 } from './hours';
 import * as S from './JobHours.styles';
+import { firstName } from '../../../../utils/words';
 
 const byTime = (a: Visit, b: Visit) => (a.visitDate ?? '').localeCompare(b.visitDate ?? '') || (a.timeIn ?? '').localeCompare(b.timeIn ?? '');
 

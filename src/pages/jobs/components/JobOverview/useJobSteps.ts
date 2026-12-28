@@ -11,8 +11,9 @@ import { jobService, jobWorkflowService } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { orderChanges, plural, sortSteps } from './jobRules';
+import { orderChanges, sortSteps } from './jobRules';
 import { stepsToSend, type TeamChange } from './teamRules';
+import { plural } from '../../../../utils/words';
 
 export interface JobSteps {
   steps: JobWorkflowStepResponse[];

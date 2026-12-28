@@ -1,3 +1,4 @@
+import { isOpenJob } from '../../../../utils/openJobs';
 import dayjs from 'dayjs';
 import type {
   AddressResponse,
@@ -28,8 +29,6 @@ export interface Place {
 }
 
 const DAY = 'day';
-const CLOSED = new Set(['COMPLETED', 'CANCELLED']);
-export const isOpenJob = (job: JobResponse) => !job.archived && !CLOSED.has(job.status ?? '');
 
 /** Full days since a tool was handed out, counted the way the backend counts them. */
 export const daysOut = (assignment: AssetAssignmentResponse, now = dayjs()) => Math.max(0, now.diff(dayjs(assignment.assignedAt), DAY));

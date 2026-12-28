@@ -4,7 +4,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import { TextField, Typography } from '@mui/material';
+import { TextField } from '@mui/material';
 import Table from '../../../components/UI/Table/Table';
 import type { ITableAction } from '../../../components/UI/Table/ITable';
 import { Button, IconButton } from '../../../components/UI/Button';
@@ -188,9 +188,7 @@ export const WorkerDetail: React.FC = () => {
       <S.PageContent>
         <S.ProfileHeaderCard>
           <S.HeaderTitle>This worker isn’t here any more</S.HeaderTitle>
-          <Typography variant="body2" sx={{ margin: '8px 0 20px' }}>
-            They may have been deleted, or moved to your office team.
-          </Typography>
+          <S.NotHere>They may have been deleted, or moved to your office team.</S.NotHere>
           <Button variant="contained" color="primary" startIcon={<ArrowBackIcon fontSize="small" />} onClick={() => navigate('/company/workers', { replace: true })}>
             Back to workers
           </Button>

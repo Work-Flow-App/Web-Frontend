@@ -19,7 +19,8 @@ import { BusyDays, Certificates, FormsNow, Happened, JobsNow, MissingDetails, Ti
 import { CardInside } from './cards';
 import { ClockPanel } from './ClockPanel';
 import { FlowStage } from './Flow';
-import { hasNobody, isOpen, type Attention } from './homeRules';
+import { type Attention } from './homeRules';
+import { hasNobody, isOpenJob } from '../../../../utils/openJobs';
 import { Loading } from './homeParts';
 import { Invoiced, Quotes } from './MoneyParts';
 import { Organise } from './Organise';
@@ -55,7 +56,7 @@ export const Home: React.FC = () => {
   const firstBox = boxes.find((box) => box.visible);
   const open: Opened = opened ?? (firstBox ? boxOf(firstBox.id) : 'team');
   const failed = home.failed.length > 0;
-  const nobody = (home.jobs ?? []).filter((job) => isOpen(job) && hasNobody(job)).length;
+  const nobody = (home.jobs ?? []).filter((job) => isOpenJob(job) && hasNobody(job)).length;
   const late = home.stages.reduce((sum, one) => sum + one.late, 0);
 
   const show = (box: Opened) => {

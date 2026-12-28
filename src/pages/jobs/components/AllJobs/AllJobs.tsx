@@ -11,7 +11,8 @@ import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { useCanMutate } from '../../../../hooks';
 import { jobService } from '../../../../services/api';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { Field, InkButton, MainButton, Page, QuietButton, Title } from '../JobOverview/JobOverview.styles';
+import { InkButton } from '../JobOverview/JobOverview.styles';
+import { Field, MainButton, Page, QuietButton, Title } from '../../../../components/UI/PageParts/PageParts.styles';
 import { copyJob } from './copyJob';
 import { ViewSwitch } from '../../../../components/UI/ViewSwitch';
 import { JobCards } from './JobCards';
@@ -22,6 +23,7 @@ import { addedSays, worthSays } from './priceAndDate';
 import { QuickJob, type QuickAction } from './QuickJob';
 import { useAllJobs } from './useAllJobs';
 import * as S from './AllJobs.styles';
+import { plural } from '../../../../utils/words';
 
 const LOOK = 'jobs-look';
 const savedLook = () => {
@@ -41,7 +43,7 @@ const takeMarked = () => {
     return undefined;
   }
 };
-const jobs = (count: number) => (count === 1 ? '1 job' : `${count} jobs`);
+const jobs = (count: number) => plural(count, 'job');
 
 interface Question {
   title: string;
@@ -212,7 +214,7 @@ const JobsPage: React.FC = () => {
           </S.CountButton>
           {counts.map(({ key, name, count }) => (
             <S.CountButton key={key} $on={need === key} $tone={count === 0 ? 'plain' : key === 'done' ? 'soon' : 'late'} aria-pressed={need === key} onClick={() => list.setNeed(need === key ? null : key)}>
-              <b>{list.counting && !count ? '…' : count}</b>
+              <b>{list.counting && key !== 'nobody' ? '…' : count}</b>
               {name}
             </S.CountButton>
           ))}
@@ -261,7 +263,7 @@ const JobsPage: React.FC = () => {
 
           {!list.matching.length ? (
             <S.Nothing>
-              <h3>{need ? (list.counting ? 'Still checking' : 'Nothing here, all good') : narrowed ? 'No job found' : view.tab === 'active' ? 'No active jobs' : view.tab === 'completed' ? 'No finished jobs yet' : view.tab === 'cancelled' ? 'No cancelled jobs' : 'Nothing archived'}</h3>
+              <h3>{need ? (list.counting && need !== 'nobody' ? 'Still checking' : 'Nothing here, all good') : narrowed ? 'No job found' : view.tab === 'active' ? 'No active jobs' : view.tab === 'completed' ? 'No finished jobs yet' : view.tab === 'cancelled' ? 'No cancelled jobs' : 'Nothing archived'}</h3>
               <p>{narrowed ? 'Try another word or filter, or show all jobs again.' : view.tab === 'active' ? 'Add a job and it shows up here.' : 'They show up here.'}</p>
               {narrowed ? <QuietButton onClick={clear}>Show all jobs</QuietButton> : view.tab === 'active' && <MainButton onClick={newJob}>New job</MainButton>}
             </S.Nothing>

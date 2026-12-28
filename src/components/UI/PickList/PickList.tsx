@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Menu, MenuItem } from '@mui/material';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
-import * as S from './TrafficLight.styles';
+import * as S from './PickList.styles';
 
 const SEARCH_FROM = 8;
 const MOST_SHOWN = 60;

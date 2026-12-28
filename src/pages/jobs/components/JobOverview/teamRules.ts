@@ -1,7 +1,8 @@
 /** Who does which step, for the window that chooses a job's team. No React in here, so it can be tested on its own. */
 import type { JobWorkflowStepResponse, JobWorkflowStepUpdateRequest, WorkerResponse } from '../../../../services/api';
 import { toWorkerIdSet } from '../JobWorkflowStages/stepPayload';
-import { firstName, isFinished, joinNames, workerIdsOf } from './jobRules';
+import { isFinished, joinNames, workerIdsOf } from './jobRules';
+import { firstName } from '../../../../utils/words';
 
 /** Step id to worker ids. Finished steps are left out: who did them doesn't change any more. */
 export type Team = Record<number, number[]>;

@@ -1,6 +1,7 @@
 import { ButtonBase, keyframes, styled } from '@mui/material';
 import { rem, Bold } from '../../../components/UI/Typography/utility';
 import { floowColors } from '../../../theme/colors';
+import { calm, hide$ } from '../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
 /** The page looks the same for every customer, whatever their phone is set to. */
@@ -15,10 +16,8 @@ export const BESIDE = '@media (min-width: 1080px) and (min-height: 600px)';
 const PHONE = '@media (max-width: 599.98px)';
 /** A phone on its side has no room for a picture that stays in view */
 const LOW = '@media (max-height: 559.98px)';
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
 const focus = { '&:focus-visible': { outline: `3px solid ${INK}`, outlineOffset: 3 } };
 const lines = (number: number) => ({ display: '-webkit-box', WebkitBoxOrient: 'vertical' as const, WebkitLineClamp: number, overflow: 'hidden' });
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
 
 const wipe = keyframes`from { clip-path: inset(0 0 100% 0 round 34px); } to { clip-path: inset(0 0 0 0 round 34px); }`;
 const settle = keyframes`from { transform: scale(1.12); } to { transform: none; }`;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { localDateString } from '../JobDetailsTabs/tabs/invoiceRules';
-import { Field } from '../JobOverview/JobOverview.styles';
+import { Field } from '../../../../components/UI/PageParts/PageParts.styles';
 import * as S from './JobEstimate.styles';
 
 interface DueChoiceProps {

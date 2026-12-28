@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import type { LineItemResponse } from '../../../../services/api';
 import { useCurrency } from '../../../../contexts/CurrencyContext';
-import { useMoney } from '../../../jobs/components/JobOverview/useMoney';
+import { useMoney } from '../../../../hooks/useMoney';
 import { toNumber, totalOfForm } from '../../../jobs/components/JobEstimate/estimate';
 import { LONGEST, codeFor, priceProblem, type PriceForm } from './prices';
 import * as S from './PriceList.styles';

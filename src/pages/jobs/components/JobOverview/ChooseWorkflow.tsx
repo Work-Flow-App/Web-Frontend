@@ -7,9 +7,10 @@ import { Loader } from '../../../../components/UI/Loader/Loader';
 import { useCanMutate } from '../../../../hooks';
 import { queries } from '../../../../services/queries';
 import { NEW_WORKFLOW_PATH } from '../../../workflows/paths';
-import { formatAllowed, plural, workflowChoices } from './jobRules';
+import { formatAllowed, workflowChoices } from './jobRules';
 import * as C from './ChooseWorkflow.styles';
 import * as S from './JobOverview.styles';
+import { plural } from '../../../../utils/words';
 
 const FEW = 8;
 const MOST_DOTS = 10;

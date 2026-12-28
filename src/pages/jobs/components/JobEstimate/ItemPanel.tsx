@@ -8,8 +8,9 @@ import { useCurrency } from '../../../../contexts/CurrencyContext';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { SidePanel } from '../JobOverview/SidePanel';
-import { useMoney } from '../JobOverview/useMoney';
-import { Field, Label, MainButton, QuietButton, Row } from '../JobOverview/JobOverview.styles';
+import { useMoney } from '../../../../hooks/useMoney';
+import { Label, Row } from '../JobOverview/JobOverview.styles';
+import { Field, MainButton, QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import { emptyItem, formOf, isSame, itemProblem, stateOf, totalOfForm, usualVat, valuesOf, type ItemForm } from './estimate';
 import * as S from './JobEstimate.styles';
 

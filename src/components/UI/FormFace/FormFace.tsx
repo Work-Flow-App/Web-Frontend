@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { faceColor } from '../../../jobs/components/JobOverview/people';
-import type { WorkerResponse } from '../../../../services/api';
-import * as S from './TrafficLight.styles';
+import { faceColor } from '../../../utils/faceColor';
+import type { WorkerResponse } from '../../../services/api';
+import * as S from './FormFace.styles';
 
 interface FormFaceProps {
   worker?: WorkerResponse;

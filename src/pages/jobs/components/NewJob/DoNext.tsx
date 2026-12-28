@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NextPanel, type NextStep } from './NextPanel';
-import { shortDate, shortNames } from './newJob';
+import { shortNames } from './newJob';
+import { shortDate } from '../../../../utils/shortDate';
 import type { NewJobState } from './useNewJob';
 
 /** The dark panel: the one thing to do now, and the Create button once nothing is missing. */

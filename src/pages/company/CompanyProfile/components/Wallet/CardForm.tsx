@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import IosShareRoundedIcon from '@mui/icons-material/IosShareRounded';
-import { Field, MainButton, QuietButton, TextField } from '../../../../jobs/components/JobOverview/JobOverview.styles';
+import { Field, MainButton, QuietButton, TextField } from '../../../../../components/UI/PageParts/PageParts.styles';
 import { LogoUpload } from '../LogoUpload';
 import { CURRENCIES, sortCodeName, type Box, type CardInfo } from './company';
 import { shownText, type Proof } from './proof';

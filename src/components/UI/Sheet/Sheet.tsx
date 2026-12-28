@@ -1,6 +1,6 @@
 import React from 'react';
 import { Dialog } from '@mui/material';
-import * as S from './Equipment.styles';
+import * as S from './Sheet.styles';
 
 interface SheetProps {
   open: boolean;

@@ -14,12 +14,14 @@ import { sentenceOf, sortIntoLights, titleOf } from '../../../forms/components/T
 import { useRecentWorkflowActivity } from '../../dashboardQueries';
 import { htmlToPlainText } from '../../../../utils/htmlToPlainText';
 import { DayGrid } from './charts';
-import { busiestDay, count, isOpen, jobPath, nameOfJob, type Missing, type Week } from './homeRules';
-import { Compared, LoadFailed, Loading, WorkerFace } from './homeParts';
+import { busiestDay, jobPath, nameOfJob, type Missing, type Week } from './homeRules';
+import { isOpenJob } from '../../../../utils/openJobs';
+import { Compared, BoxFailed, Loading, WorkerFace } from './homeParts';
 import type { HomeData } from './useHome';
 import { NEWEST } from './useHome';
 import { useMoney } from './useMoney';
 import * as S from './Home.styles';
+import { plural } from '../../../../utils/words';
 
 export const FromNewest: React.FC<{ jobs?: JobResponse[] }> = ({ jobs }) =>
   (jobs?.length ?? 0) >= NEWEST ? <S.Note sx={{ mt: 'auto', pt: 2, mb: 0 }}>From your newest {NEWEST} jobs</S.Note> : null;
@@ -33,12 +35,12 @@ const FEW_JOBS = 7;
 export const JobsNow: React.FC<{ jobs?: JobResponse[]; running?: number; failed: boolean }> = ({ jobs, running, failed }) => {
   const navigate = useNavigate();
   const say = useMoney();
-  if (!jobs) return <><S.Title><h2>Jobs running</h2></S.Title>{failed ? <LoadFailed /> : <Loading />}</>;
+  if (!jobs) return <><S.Title><h2>Jobs running</h2></S.Title>{failed ? <BoxFailed /> : <Loading />}</>;
   const now = jobs.filter((job) => job.status === 'IN_PROGRESS' && !job.archived);
-  const list = (now.length ? now : jobs.filter(isOpen)).slice(0, FEW_JOBS);
+  const list = (now.length ? now : jobs.filter(isOpenJob)).slice(0, FEW_JOBS);
   return (
     <>
-      <S.Title><h2>{now.length ? 'Jobs running' : 'Newest jobs'}</h2>{now.length > 0 && <span>{count(running ?? now.length, 'job')}</span>}</S.Title>
+      <S.Title><h2>{now.length ? 'Jobs running' : 'Newest jobs'}</h2>{now.length > 0 && <span>{plural(running ?? now.length, 'job')}</span>}</S.Title>
       {list.length ? (
         <S.Rows>
           {list.map((job) => (
@@ -63,7 +65,7 @@ export const BusyDays: React.FC<{ weeks: Week[]; jobs?: JobResponse[]; failed?: 
   return (
     <>
       <S.Title><h2>Your busiest days</h2></S.Title>
-      {!jobs ? (failed ? <LoadFailed /> : <Loading />) : (
+      {!jobs ? (failed ? <BoxFailed /> : <Loading />) : (
         <>
           <S.Say>{day ? `Most jobs come on ${day}s` : 'No jobs added lately'}</S.Say>
           <S.Note sx={{ mt: 1 }}>Jobs added each day</S.Note>
@@ -82,7 +84,7 @@ export const Happened: React.FC = () => {
   return (
     <>
       <S.Title><h2>What happened</h2></S.Title>
-      {activity.isLoading ? <Loading /> : activity.isError && !activity.data ? <LoadFailed onRetry={() => void activity.refetch()} /> : activity.data?.length ? (
+      {activity.isLoading ? <Loading /> : activity.isError && !activity.data ? <BoxFailed onRetry={() => void activity.refetch()} /> : activity.data?.length ? (
         <S.Rows>
           {activity.data.map((one, i) => (
             <li key={one.id ?? i}>
@@ -103,12 +105,12 @@ export const Tools: React.FC<{ tools: HomeData['tools']; failed: boolean }> = ({
   return (
     <>
       <S.Title><h2>Equipment</h2></S.Title>
-      {!tools ? (failed ? <LoadFailed /> : <Loading rows={2} />) : tools.totalAssets ? (
+      {!tools ? (failed ? <BoxFailed /> : <Loading rows={2} />) : tools.totalAssets ? (
         <>
           <S.Number3><span><b>{tools.availableAssets ?? 0}</b>here</span><span><b>{tools.assetsInUse ?? 0}</b>out</span></S.Number3>
           <S.Rows>
             <li><S.RowLine><S.RowText><b>Worth today</b><small>After losing value with age</small></S.RowText><S.Amount>{say(tools.totalCurrentValue)}</S.Amount></S.RowLine></li>
-            <li><S.RowLine><S.RowText><b>What you paid</b><small>{count(tools.totalAssets, 'tool')}</small></S.RowText><S.Amount>{say(tools.totalPurchaseValue)}</S.Amount></S.RowLine></li>
+            <li><S.RowLine><S.RowText><b>What you paid</b><small>{plural(tools.totalAssets, 'tool')}</small></S.RowText><S.Amount>{say(tools.totalPurchaseValue)}</S.Amount></S.RowLine></li>
           </S.Rows>
         </>
       ) : <S.Empty>No equipment yet. Add your tools to see who has them.</S.Empty>}
@@ -126,7 +128,7 @@ export const FormsNow: React.FC = () => {
   return (
     <>
       <S.Title><h2>Forms</h2></S.Title>
-      {forms.isLoading ? <Loading /> : forms.isError && !forms.data ? <LoadFailed onRetry={() => void forms.refetch()} /> : (
+      {forms.isLoading ? <Loading /> : forms.isError && !forms.data ? <BoxFailed onRetry={() => void forms.refetch()} /> : (
         <>
           <S.Number3><span className={lights.look.length ? 'bad' : undefined}><b>{lights.look.length}</b>to look at</span><span><b>{lights.wait.length}</b>waiting</span><span><b>{lights.done.length}</b>done</span></S.Number3>
           {list.length ? (
@@ -144,13 +146,13 @@ export const Certificates: React.FC<{ list: HomeData['certificates']; failed: bo
   return (
     <>
       <S.Title><h2>Certificates</h2><span>Ending in the next 30 days</span></S.Title>
-      {!list ? (failed ? <LoadFailed /> : <Loading />) : list.length ? (
+      {!list ? (failed ? <BoxFailed /> : <Loading />) : list.length ? (
         <S.Rows>
           {[...list].sort((a, b) => a.daysUntilExpiry - b.daysUntilExpiry).slice(0, 8).map((one) => (
             <li key={one.certificateId}>
               <S.RowButton onClick={() => navigate(`/company/workers/${one.workerId}`)}>
                 <WorkerFace worker={{ id: one.workerId, name: one.workerName }} />
-                <S.RowText><b>{one.name}, {one.workerName}</b><small className={one.daysUntilExpiry <= 14 ? 'bad' : undefined}>{one.daysUntilExpiry < 0 ? 'Has ended' : one.daysUntilExpiry === 0 ? 'Ends today' : `Ends in ${count(one.daysUntilExpiry, 'day')}`}, {shortDate(one.expiryDate)}</small></S.RowText>
+                <S.RowText><b>{one.name}, {one.workerName}</b><small className={one.daysUntilExpiry <= 14 ? 'bad' : undefined}>{one.daysUntilExpiry < 0 ? 'Has ended' : one.daysUntilExpiry === 0 ? 'Ends today' : `Ends in ${plural(one.daysUntilExpiry, 'day')}`}, {shortDate(one.expiryDate)}</small></S.RowText>
                 <ChevronRightRoundedIcon />
               </S.RowButton>
             </li>
@@ -167,7 +169,7 @@ export const TimeOff: React.FC<{ leave: HomeData['leave']; failed: boolean; now:
   const navigate = useNavigate();
   const { showSuccess, showError } = useSnackbar();
   const [saving, setSaving] = useState<number>();
-  if (!leave) return <><S.Title><h2>Time off</h2></S.Title>{failed ? <LoadFailed /> : <Loading />}</>;
+  if (!leave) return <><S.Title><h2>Time off</h2></S.Title>{failed ? <BoxFailed /> : <Loading />}</>;
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const asking = leave.filter((one) => one.status === 'PENDING');
   const soon = leave.filter((one) => one.status === 'APPROVED' && one.endDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate));
@@ -217,7 +219,7 @@ export const MissingDetails: React.FC<{ missing: Missing[]; jobs?: JobResponse[]
   const [all, setAll] = useState(false);
   return (
     <>
-      <S.Title><h2>Missing details</h2><span>{count(missing.length, 'job')}</span></S.Title>
+      <S.Title><h2>Missing details</h2><span>{plural(missing.length, 'job')}</span></S.Title>
       {missing.length ? (
         <>
           <S.Note>Fill these in so nothing gets forgotten.</S.Note>

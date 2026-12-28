@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import CallRoundedIcon from '@mui/icons-material/CallRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import type { FormSubmissionResponse, WorkerResponse } from '../../../../services/api';
-import { FormFace } from './FormFace';
+import { FormFace } from '../../../../components/UI/FormFace/FormFace';
 import { checkedByField, otherAnswers, problemsOf, questionOf, titleOf } from './lights';
 import * as S from './TrafficLight.styles';
+import { firstName } from '../../../../utils/words';
 
 interface ProblemCardProps {
   form: FormSubmissionResponse;
@@ -18,7 +19,7 @@ interface ProblemCardProps {
 export const ProblemCard: React.FC<ProblemCardProps> = ({ form, worker, checking, onCheck }) => {
   const navigate = useNavigate();
   const phone = worker?.mobile || worker?.telephone;
-  const firstName = form.workerName?.trim().split(/\s+/)[0];
+  const who = firstName(form.workerName);
   return (
     <S.Problem aria-label={`${titleOf(form)}, ${form.workerName ?? ''}`}>
       <header>
@@ -52,7 +53,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({ form, worker, checking
         {phone && (
           <S.Plain href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
             <CallRoundedIcon />
-            Call {firstName}
+            Call {who}
           </S.Plain>
         )}
         <S.Plain onClick={() => navigate(`/company/forms/submissions/${form.id}`)}>Open the form</S.Plain>

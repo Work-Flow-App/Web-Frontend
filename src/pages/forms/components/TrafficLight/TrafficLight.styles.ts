@@ -4,13 +4,17 @@ import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
 import type { Light } from './lights';
+import { calm, isDark, muted } from '../../../../theme/styleHelpers';
+
+export { Page } from '../../../../components/UI/WidePage/WidePage.styles';
+
+
+
+
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const RED = '#C93A2B';
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const muted = (theme: Theme) => (isDark(theme) ? '#AEB4BA' : '#5A6165');
+const RED = floowColors.ui.dangerFill;
 const hairline = (theme: Theme) => `inset 0 0 0 1px ${alpha(theme.palette.text.primary, isDark(theme) ? 0.2 : 0.14)}`;
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
 const appear = keyframes`from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; }`;
 
 /** The colours stay the same in dark mode: they are the point of the page. */
@@ -27,14 +31,6 @@ const lightColors = (theme: Theme, light: Light, empty: boolean) =>
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
-export const Page = styled(Box)(({ theme }) => ({
-  width: '100%',
-  maxWidth: rem(1320),
-  margin: '0 auto',
-  boxSizing: 'border-box',
-  padding: `${rem(20)} ${rem(16)} ${rem(32)}`,
-  [theme.breakpoints.down('sm')]: { padding: `${rem(14)} ${rem(8)} ${rem(24)}` },
-}));
 
 export const Head = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -179,22 +175,6 @@ export const About = styled('span')(({ theme }) => ({
 
 export const State = styled('span')(({ theme }) => ({ flex: 'none', color: theme.palette.text.primary, fontSize: rem(16), fontWeight: Bold._700, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }));
 
-export const Face = styled('span', { shouldForwardProp: (p) => !String(p).startsWith('$') })<{ $bg?: string; $size?: number }>(({ theme, $bg, $size = 48 }) => ({
-  display: 'grid',
-  placeItems: 'center',
-  flex: 'none',
-  width: rem($size),
-  height: rem($size),
-  boxSizing: 'border-box',
-  overflow: 'hidden',
-  borderRadius: '50%',
-  backgroundColor: $bg,
-  border: $bg ? undefined : `2px dashed ${alpha(theme.palette.text.primary, 0.35)}`,
-  color: $bg ? floowColors.white : muted(theme),
-  fontSize: rem($size * 0.4),
-  fontWeight: Bold._700,
-  '& img': { width: '100%', height: '100%', objectFit: 'cover' },
-}));
 
 const button = (theme: Theme) => ({
   gap: rem(8),
@@ -329,18 +309,6 @@ export const BarButton = styled(ButtonBase)({
 
 // ── Lists to choose from ─────────────────────────────────────────────────────
 
-export const MenuSearch = styled(InputBase)(({ theme }) => ({
-  display: 'flex',
-  margin: `${rem(4)} ${rem(10)} ${rem(8)}`,
-  padding: `0 ${rem(14)}`,
-  minHeight: rem(46),
-  borderRadius: rem(12),
-  backgroundColor: alpha(theme.palette.text.primary, 0.06),
-  fontFamily: 'inherit',
-  fontSize: rem(16),
-  '&.Mui-focused': { outline: `2px solid ${brandFocusColor(theme)}` },
-}));
-export const MenuEmpty = styled('p')(({ theme }) => ({ margin: 0, padding: `${rem(10)} ${rem(18)} ${rem(14)}`, color: muted(theme), fontSize: rem(15.5), fontWeight: Bold._600 }));
 
 export const Problems = styled(Box)(({ theme }) => ({
   ...paper(theme),

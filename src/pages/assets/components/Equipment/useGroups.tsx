@@ -6,7 +6,7 @@ import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { assetGroupService, assetService } from '../../../../services/api';
 import type { AssetResponse } from '../../../../services/api';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { Sheet } from './Sheet';
+import { Sheet } from '../../../../components/UI/Sheet/Sheet';
 import * as S from './Equipment.styles';
 
 export interface GroupInfo {

@@ -15,8 +15,10 @@ import { Back, Bar } from '../FormSheet/FormSheet.styles';
 import { SaveButton } from '../FormEditor/FormEditor.styles';
 import { isHeading, toQuestions, versionsOf } from '../FormEditor/questions';
 import { READY_FORMS, type ReadyForm } from '../FormEditor/readyForms';
-import { Head, Page, Problems, Strong } from '../TrafficLight/TrafficLight.styles';
+import { Head, Problems, Strong } from '../TrafficLight/TrafficLight.styles';
+import { Page } from '../../../../components/UI/WidePage/WidePage.styles';
 import * as S from './MyForms.styles';
+import { plural } from '../../../../utils/words';
 
 const LINES = 3;
 const editPage = (id: number | string, query = '') => `/company/forms/templates/${id}/builder${query}`;
@@ -26,7 +28,7 @@ const taste = (ready: ReadyForm) => {
   const questions = ready.questions().filter((q) => q.who === FormFieldDtoRoleTargetEnum.Worker && q.kind !== FormFieldDtoTypeEnum.Date);
   return questions.slice(0, LINES).map((q) => q.text);
 };
-const count = (n: number) => (n === 1 ? '1 question' : `${n} questions`);
+const count = (n: number) => plural(n, 'question');
 
 /** The forms a company made, as sheets of paper, with ready-made ones to start from. */
 export const MyForms: React.FC<{ onBack: () => void }> = ({ onBack }) => {

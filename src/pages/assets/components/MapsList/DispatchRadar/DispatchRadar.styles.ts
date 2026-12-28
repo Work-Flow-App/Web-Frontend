@@ -1,43 +1,9 @@
+import { floowColors } from '../../../../../theme/colors';
 import { styled, Box, Button, Typography } from '@mui/material';
 
-export const LIME = '#A3E635';
-export const INK = '#0C0E0B';
+export { MapArea, Root } from '../shared/MapFrame.styles';
 
-export const Root = styled(Box)(({ theme }) => ({
-  position: 'relative',
-  height: 'calc(100vh - 200px)',
-  minHeight: 520,
-  borderRadius: 16,
-  overflow: 'hidden',
-  border: `1px solid ${theme.palette.divider}`,
-
-  // On a phone the map sits above the card, so nothing hides behind the app's bottom menu.
-  [theme.breakpoints.down('md')]: {
-    height: 'auto',
-    minHeight: 0,
-    overflow: 'visible',
-    border: 'none',
-    borderRadius: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(1.5),
-  },
-}));
-
-export const MapArea = styled(Box)(({ theme }) => ({
-  position: 'absolute',
-  inset: 0,
-
-  [theme.breakpoints.down('md')]: {
-    position: 'relative',
-    inset: 'auto',
-    height: '52dvh',
-    minHeight: 340,
-    borderRadius: 16,
-    overflow: 'hidden',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-}));
+export const { lime: LIME, ink: INK } = floowColors.brand;
 
 export const JobChipBar = styled(Box)(({ theme }) => ({
   position: 'absolute',

@@ -19,6 +19,9 @@ export interface PlanUsageSummary extends UsageSummaryResponse {
 export const seatsInUse = (usage: PlanUsageSummary | null | undefined): number =>
   usage?.seatsUsed ?? usage?.activeWorkers ?? 0;
 
+/** Every job of this month's plan is used, so the backend would refuse the next one. */
+export const noJobsLeft = (usage: PlanUsageSummary | null | undefined): boolean => Boolean(usage?.jobsLimit) && (usage?.jobsUsedThisMonth ?? 0) >= (usage?.jobsLimit ?? 0);
+
 export type MeterKind = 'jobs' | 'seats' | 'storage' | 'documents';
 export type MeterLevel = 'ok' | 'near' | 'full';
 

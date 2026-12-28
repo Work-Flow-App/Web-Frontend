@@ -3,10 +3,10 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { Card, muted } from '../JobOverview/JobOverview.styles';
+import { Card } from '../JobOverview/JobOverview.styles';
+import { danger, isDark, muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const focus = (theme: Theme, offset = 2) => ({
   '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: offset },
 });
@@ -206,7 +206,7 @@ export const Warning = styled('p')(({ theme }) => ({
   lineHeight: 1.45,
   fontWeight: Bold._500,
 }));
-export const Problem = styled('p')(({ theme }) => ({ margin: 0, color: isDark(theme) ? '#FF9A8F' : '#B42318', fontSize: rem(15), lineHeight: 1.4, fontWeight: Bold._600 }));
+export const Problem = styled('p')(({ theme }) => ({ margin: 0, color: danger(theme), fontSize: rem(15), lineHeight: 1.4, fontWeight: Bold._600 }));
 
 export const Pick = styled(ButtonBase)(({ theme }) => ({
   display: 'flex',

@@ -1,11 +1,9 @@
 import { Box, ButtonBase, alpha, styled } from '@mui/material';
-import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
+import { isDark, muted } from '../../../../theme/styleHelpers';
 
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const muted = (theme: Theme) => (isDark(theme) ? '#AEB4BA' : '#5A6165');
 const FOLD = 30;
 const FOLD_LIFTED = 48;
 const paperShape = (fold: number) => `polygon(0 0, calc(100% - ${fold}px) 0, 100% ${fold}px, 100% 100%, 0 100%)`;

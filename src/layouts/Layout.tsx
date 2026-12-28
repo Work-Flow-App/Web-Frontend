@@ -414,7 +414,7 @@ export const Layout: React.FC = () => {
           icon: <DescriptionIcon />,
           href: '/company/jobs/templates',
         },
-        { id: 'workflows', label: 'Workfloow', icon: <AccountTreeIcon />, href: '/company/workflows' },
+        { id: 'workflows', label: 'Workflows', icon: <AccountTreeIcon />, href: '/company/workflows' },
       ],
     },
     {

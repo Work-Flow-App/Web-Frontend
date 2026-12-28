@@ -4,7 +4,9 @@ import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import GoogleMap from '../../../../components/UI/GoogleMap/GoogleMap';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { Card, Field, muted } from '../JobOverview/JobOverview.styles';
+import { Card } from '../JobOverview/JobOverview.styles';
+import { Field } from '../../../../components/UI/PageParts/PageParts.styles';
+import { muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
 const ON_INK = '#B9C0C6';

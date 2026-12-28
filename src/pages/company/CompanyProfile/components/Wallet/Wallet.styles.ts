@@ -3,12 +3,11 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../../theme/colors';
-import { Page as BasePage, Tab as BaseTab, Tabs as BaseTabs, muted } from '../../../../jobs/components/JobOverview/JobOverview.styles';
+import { Page as BasePage, Tab as BaseTab, Tabs as BaseTabs } from '../../../../../components/UI/PageParts/PageParts.styles';
 import type { CardKey } from './company';
+import { calm, danger, isDark, muted } from '../../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
 
 /** Paper, words, and the colour that stands out on each card */
 const look = (theme: Theme, card: CardKey) =>
@@ -280,8 +279,8 @@ export const BoxLabel = styled('label', { shouldForwardProp: (p) => p !== '$half
   fontSize: rem(15),
   lineHeight: 1.35,
   fontWeight: Bold._600,
-  '& em': { color: isDark(theme) ? '#FF9A8F' : '#B42318', fontStyle: 'normal' },
-  '& input, & select, & textarea': { fontFamily: 'inherit', fontSize: rem(16.5), '&[aria-invalid="true"]': { boxShadow: `0 0 0 2px ${isDark(theme) ? '#FF9A8F' : '#B42318'}` } },
+  '& em': { color: danger(theme), fontStyle: 'normal' },
+  '& input, & select, & textarea': { fontFamily: 'inherit', fontSize: rem(16.5), '&[aria-invalid="true"]': { boxShadow: `0 0 0 2px ${danger(theme)}` } },
 }));
 export const LogoRow = styled(Box)(({ theme }) => ({ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: rem(16), color: muted(theme), fontSize: rem(15.5), fontWeight: Bold._500 }));
 export const MoreButton = styled(ButtonBase)(({ theme }) => ({

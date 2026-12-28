@@ -2,10 +2,9 @@ import { Box, ButtonBase, InputBase, keyframes, styled } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import { Bold, rem } from '../../../../components/UI/Typography/utility';
 import { floowColors } from '../../../../theme/colors';
+import { calm, hide$ } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none' } };
 const focus = { '&:focus-visible': { outline: '2px solid var(--focus)', outlineOffset: 2 } };
 const SMOOTH = 'cubic-bezier(.2,.8,.2,1)';
 /** The dark panels look the same in both modes */
@@ -83,7 +82,8 @@ export const QuickButton = styled(ButtonBase)({
   justifyContent: 'flex-start', gap: rem(11), minWidth: 0, minHeight: rem(60), padding: `${rem(8)} ${rem(6)}`, borderRadius: rem(16), fontSize: rem(15.5), lineHeight: 1.2, fontWeight: 650, letterSpacing: '-0.025em', textAlign: 'left',
   '& > span:first-of-type': { position: 'relative', flex: 'none', display: 'grid', placeItems: 'center', width: rem(44), height: rem(44), borderRadius: rem(14), backgroundColor: 'var(--pick)', transition: 'background-color .2s, color .2s' },
   '&:hover > span:first-of-type': { backgroundColor: LIME, color: INK }, '& svg': { fontSize: rem(23) }, ...focus,
-  '@container home (min-width: 940px) and (max-width: 1179.98px)': { gap: rem(8), fontSize: rem(14.5), '& > span:first-of-type': { width: rem(38), height: rem(38) } },
+  // Eight in a row on a laptop: beside the picture the words would need three lines
+  '@container home (min-width: 940px) and (max-width: 1239.98px)': { flexDirection: 'column', gap: rem(5), padding: `${rem(5)} ${rem(2)}`, fontSize: rem(14.5), textAlign: 'center', '& > span:first-of-type': { width: rem(38), height: rem(38) } },
   [PHONE]: { flexDirection: 'column', justifyContent: 'flex-start', gap: rem(8), padding: `${rem(4)} 0`, fontSize: rem(14.5), textAlign: 'center' },
 });
 export const Badge = styled('em')({ position: 'absolute', top: rem(-7), right: rem(-9), minWidth: rem(22), height: rem(22), boxSizing: 'border-box', padding: `0 ${rem(5)}`, display: 'grid', placeItems: 'center', borderRadius: rem(11), backgroundColor: 'var(--strong)', color: 'var(--on-strong)', boxShadow: '0 0 0 2px var(--paper)', fontSize: rem(14), fontStyle: 'normal', fontWeight: Bold._700 });
@@ -136,7 +136,7 @@ export const Tile = styled(ButtonBase, hide$)<{ $on: boolean; $off: boolean }>((
   position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'flex-start', minWidth: 0, minHeight: rem(94), padding: `${rem(9)} ${rem(14)}`, overflow: 'hidden', borderRadius: rem(22), textAlign: 'left',
   backgroundColor: $on ? LIME : 'var(--paper)', color: $on ? INK : 'var(--ink)', boxShadow: 'var(--edge)', transition: 'background-color .25s, color .25s, transform .2s', '&:hover': { transform: 'translateY(-2px)' }, ...focus,
   '& > *:not(em)': { opacity: $off ? 0.4 : 1 },
-  '& .name': { fontSize: rem(15.5), fontWeight: 600, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }, '& .value': { maxWidth: '100%', marginTop: rem(2), fontSize: rem(20.5), lineHeight: 1.15, fontWeight: Bold._700, letterSpacing: '-0.045em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  '& .name': { fontSize: rem(15.5), fontWeight: 600, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }, '& .value': { maxWidth: '100%', marginTop: rem(2), fontSize: rem(20.5), lineHeight: 1.1, fontWeight: Bold._700, letterSpacing: '-0.045em', overflowWrap: 'anywhere' },
   '& .small': { display: 'flex', alignItems: 'flex-end', height: rem(28), marginTop: 'auto', paddingTop: rem(3) },
 }));
 export const Mark = styled('em', hide$)<{ $add: boolean }>(({ $add }) => ({ position: 'absolute', zIndex: 1, top: rem(7), right: rem(7), display: 'grid', placeItems: 'center', width: rem(28), height: rem(28), borderRadius: '50%', backgroundColor: $add ? '#5C9110' : '#8E1F14', color: '#fff', '& svg': { fontSize: rem(18) } }));
@@ -206,7 +206,7 @@ export const StageButton = styled(ButtonBase, hide$)<{ $on: boolean; $some: bool
   position: 'relative', minWidth: 0, flexDirection: 'column', justifyContent: 'flex-start', padding: `${rem(14)} ${rem(3)} ${rem(13)}`, borderRadius: rem(22), fontSize: rem(15), lineHeight: 1.2, fontWeight: 600, letterSpacing: '-0.035em', textAlign: 'center', overflowWrap: 'anywhere', ...focus,
   '&::before': { content: $edge === 'only' ? 'none' : '""', position: 'absolute', top: rem(37), height: rem(3), left: $edge === 'first' ? '50%' : 0, right: $edge === 'last' ? '50%' : 0, backgroundColor: 'var(--line)' },
   '& > b': { position: 'relative', display: 'grid', placeItems: 'center', width: rem(50), height: rem(50), marginBottom: rem(10), borderRadius: '50%', fontSize: rem(21), letterSpacing: '-0.04em', transition: 'background-color .3s, color .3s, box-shadow .3s', boxShadow: `0 0 0 5px ${$on ? 'transparent' : 'var(--paper)'}`, backgroundColor: $on ? INK : $some ? LIME : 'color-mix(in srgb, var(--then) 45%, var(--paper))', color: $on ? LIME : $some ? INK : 'var(--mut)' },
-  '& > b > i': { position: 'absolute', top: rem(-2), right: rem(-2), width: rem(13), height: rem(13), borderRadius: '50%', backgroundColor: '#D13A2C', boxShadow: '0 0 0 2.5px var(--paper)' },
+  '& > b > i': { position: 'absolute', top: rem(-2), right: rem(-2), width: rem(13), height: rem(13), borderRadius: '50%', backgroundColor: floowColors.ui.dangerFill, boxShadow: '0 0 0 2.5px var(--paper)' },
   [PHONE]: { padding: `${rem(12)} ${rem(1)} ${rem(11)}`, fontSize: rem(14), '&::before': { top: rem(30) }, '& > b': { width: rem(39), height: rem(39), fontSize: rem(17) } },
 }));
 export const FlowJobs = styled('ul')({ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: rem(6) });

@@ -11,14 +11,15 @@ import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { isMissingRecordError } from '../../../../utils/httpStatus';
 import { Loader } from '../../../../components/UI/Loader/Loader';
-import { Ask, Card, Chevron, Empty, MainButton, QuietButton, Row } from '../JobOverview/JobOverview.styles';
-import { plural } from '../JobOverview/jobRules';
-import { useMoney } from '../JobOverview/useMoney';
+import { Ask, Card, Chevron, Empty, Row } from '../JobOverview/JobOverview.styles';
+import { MainButton, QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
+import { useMoney } from '../../../../hooks/useMoney';
 import { InvoiceMaker } from './InvoiceMaker';
 import { ItemPanel } from './ItemPanel';
 import { PdfPanel } from './PdfPanel';
 import { GROUPS, dateText, stateOf, totalsOf, type ItemState } from './estimate';
 import * as S from './JobEstimate.styles';
+import { plural } from '../../../../utils/words';
 
 type Panel = { kind: 'add' } | { kind: 'change'; item: EstimateLineItemResponse } | { kind: 'invoice' } | { kind: 'estimate' };
 type Paper = { key: string; invoice: boolean; number?: string; sum?: number; made?: string; until?: string; open: () => Promise<string | undefined> };

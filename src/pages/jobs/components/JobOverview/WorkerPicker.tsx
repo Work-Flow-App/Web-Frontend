@@ -26,7 +26,12 @@ export const WorkerPicker: React.FC<WorkerPickerProps> = ({ workers, chosen, sav
   const shown = listed.filter((worker) => !wanted || worker.name?.toLowerCase().includes(wanted));
   const changed = ids.length !== chosen.length || ids.some((id) => !chosen.includes(id));
 
-  if (!listed.length) return <S.Muted>You have no workers yet. Invite them from the Workers page.</S.Muted>;
+  if (!listed.length) 
+    return (
+      <S.Muted>
+        You have no workers yet. <S.InText to="/company/workers">Invite your first worker</S.InText>
+      </S.Muted>
+    );
 
   return (
     <div>

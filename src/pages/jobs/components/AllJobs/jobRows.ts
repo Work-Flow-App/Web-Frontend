@@ -1,6 +1,7 @@
 /** What the list of all jobs says about each job. No React in here, so every rule can be tested on its own. */
 import dayjs from 'dayjs';
 import type { JobFilters, JobResponse, JobWorkflowResponse, WorkerResponse } from '../../../../services/api';
+import { hasNobody, isOpenJob } from '../../../../utils/openJobs';
 import { formatAddress } from '../../../../utils/googleGeocoding';
 import type { Box } from '../../../templates/components/JobForm/boxes';
 import { currentStepIndex, isFinished, isInProgress, sortSteps, stepTiming, workerIdsOf, type StepTone } from '../JobOverview/jobRules';
@@ -54,43 +55,42 @@ const MOST_EXTRA = 20;
 /** Is it better to read every job's steps in one request than these ones one by one? */
 export const readTogether = (wanted: number, total: number) => wanted > FEW && total <= wanted * MOST_EXTRA;
 
-const isOpen = (job: JobResponse) => job.status !== 'COMPLETED' && job.status !== 'CANCELLED' && !job.archived;
-
 const stepOf = (job: JobResponse, workflow: StepsOf, now: number): Pick<Row, 'step' | 'needs' | 'workerIds'> => {
   const plain = { loading: false, total: 0, done: 0, says: '', tone: 'plain' as StepTone };
   const everyone = job.assignedWorkerIds ?? [];
+  // Known without the steps, so its count is right at once
+  const nobody: Need[] = isOpenJob(job) && hasNobody(job) ? ['nobody'] : [];
   // Nobody looks up the steps of a job that's over from the list, so they aren't asked for until it is opened
-  if (workflow === 'loading' && !isOpen(job)) {
+  if (workflow === 'loading' && !isOpenJob(job)) {
     const finished = !job.archived && job.status === 'COMPLETED';
     return { step: { ...plain, ...(finished && { total: 1, done: 1 }), name: job.archived ? 'Archived' : finished ? 'Finished' : 'Cancelled' }, needs: [], workerIds: everyone };
   }
-  if (workflow === 'loading') return { step: { ...plain, loading: true, name: '' }, needs: [], workerIds: everyone };
-  if (workflow === 'failed') return { step: { ...plain, name: 'Couldn’t load the steps' }, needs: [], workerIds: everyone };
+  if (workflow === 'loading') return { step: { ...plain, loading: true, name: '' }, needs: nobody, workerIds: everyone };
+  if (workflow === 'failed') return { step: { ...plain, name: 'Couldn’t load the steps' }, needs: nobody, workerIds: everyone };
   const steps = workflow === 'none' ? [] : sortSteps(workflow.steps);
   if (!steps.length) {
-    const nobody = isOpen(job) && !everyone.length;
-    return { step: { ...plain, name: 'No steps', ...(nobody && { says: 'Nobody going', tone: 'late' as StepTone }) }, needs: nobody ? ['nobody'] : [], workerIds: everyone };
+    return { step: { ...plain, name: 'No steps', ...(nobody.length && { says: 'Nobody going', tone: 'late' as StepTone }) }, needs: nobody, workerIds: everyone };
   }
 
   const total = steps.length;
   const index = currentStepIndex(steps);
   if (index < 0) {
-    return { step: { ...plain, total, done: total, name: 'All steps done', says: isOpen(job) ? 'Ready to finish' : '', tone: isOpen(job) ? 'soon' : 'plain' }, needs: isOpen(job) ? ['done'] : [], workerIds: everyone };
+    return { step: { ...plain, total, done: total, name: 'All steps done', says: isOpenJob(job) ? 'Ready to finish' : '', tone: isOpenJob(job) ? 'soon' : 'plain' }, needs: isOpenJob(job) ? ['done', ...nobody] : [], workerIds: everyone };
   }
   const step = steps[index];
   const done = steps.filter(isFinished).length;
   const base = { ...plain, total, done, name: step.name || 'No name' };
   const workerIds = workerIdsOf(step);
   // Lateness means nothing once a job is finished, cancelled or put away
-  if (!isOpen(job)) return { step: { ...base, says: `${done} of ${total} done` }, needs: [], workerIds };
+  if (!isOpenJob(job)) return { step: { ...base, says: `${done} of ${total} done` }, needs: [], workerIds };
 
   const timing = isInProgress(step) ? stepTiming(step, now, []) : { text: done ? 'Waiting to start' : 'Not started', tone: 'plain' as StepTone };
   const late = timing.tone === 'late';
-  const nobody = !workerIds.length;
+  const empty = !workerIds.length;
   return {
     // Late comes first: someone is needed, but the customer is already waiting
-    step: { ...base, ...(nobody && !late ? { says: 'Nobody going', tone: 'late' as StepTone } : { says: timing.text, tone: timing.tone }) },
-    needs: [...(late ? (['late'] as const) : []), ...(nobody ? (['nobody'] as const) : [])],
+    step: { ...base, ...(empty && !late ? { says: nobody.length ? 'Nobody going' : 'Nobody on this step', tone: 'late' as StepTone } : { says: timing.text, tone: timing.tone }) },
+    needs: late ? ['late', ...nobody] : nobody,
     workerIds,
   };
 };

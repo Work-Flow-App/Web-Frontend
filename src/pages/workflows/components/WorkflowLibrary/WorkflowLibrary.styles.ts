@@ -3,6 +3,7 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
+import { calm, danger, hide$, isDark, muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
 /** The wheels stay on dark in both modes */
@@ -15,13 +16,9 @@ const SNUG = '@container (min-width: 760px) and (max-width: 1060px)';
 const NARROW = '@container (max-width: 759.98px)';
 const PHONE = '@container (max-width: 560px)';
 
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const muted = (theme: Theme) => (isDark(theme) ? '#AEB4BA' : '#5A6165');
 const line = (theme: Theme) => alpha(theme.palette.text.primary, isDark(theme) ? 0.2 : 0.1);
 const focus = (theme: Theme) => ({ '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 2 } });
 const limeFocus = { '&:focus-visible': { outline: `2px solid ${LIME}`, outlineOffset: 3 } };
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none' } };
 const turnIn = keyframes`from { opacity: .2; transform: rotate(-110deg); } to { opacity: 1; transform: none; }`;
 const rise = keyframes`from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; }`;
 
@@ -215,5 +212,5 @@ export const menuPaper = (theme: Theme) => ({
   backgroundImage: 'none',
   boxShadow: `0 0 0 1px ${line(theme)}, 0 30px 50px -18px rgba(20,23,28,.5)`,
   '& .MuiMenuItem-root': { minHeight: rem(50), borderRadius: rem(14), color: theme.palette.text.primary, fontSize: rem(17), fontWeight: Bold._700 },
-  '& .danger': { color: isDark(theme) ? '#FF9A8F' : '#B42318' },
+  '& .danger': { color: danger(theme) },
 });

@@ -3,6 +3,7 @@
  * should do next. No React in here, so every rule can be tested on its own.
  */
 import type { JobWorkflowStepResponse, WorkflowResponse, WorkflowStepResponse } from '../../../../services/api';
+import { firstName, plural } from '../../../../utils/words';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -47,11 +48,6 @@ export const orderChanges = (steps: JobWorkflowStepResponse[]): { id: number; or
 
 export const joinNames = (names: string[]): string =>
   names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-
-/** Names on a button need to be short: "Robert", not "Robert Hill" */
-export const firstName = (name: string): string => name.trim().split(/\s+/)[0] || name;
-
-export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /** 45 → "45 minutes", 270 → "4 hours 30 minutes" */
 export const formatWorked = (minutes: number): string => {
@@ -196,7 +192,7 @@ export function buildNeeds(input: NeedsInput): Need[] {
   }
 
   if (current?.id !== undefined) {
-    const names = workerIdsOf(current).flatMap((id) => nameOf(id) ?? []).map(firstName);
+    const names = workerIdsOf(current).flatMap((id) => nameOf(id) ?? []).map((name) => firstName(name));
     const timing = isInProgress(current) ? stepTiming(current, now, names) : null;
     if (timing && timing.tone !== 'plain') {
       const late = timing.tone === 'late';

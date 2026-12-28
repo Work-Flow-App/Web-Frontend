@@ -3,11 +3,9 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
+import { danger, isDark, muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const muted = (theme: Theme) => (isDark(theme) ? '#AEB4BA' : '#5A6165');
-const red = (theme: Theme) => (isDark(theme) ? '#FF9A8F' : '#C93A2B');
 /** Answers look written in blue pen */
 const pen = (theme: Theme) => (isDark(theme) ? '#9DB8FF' : '#1E40AF');
 
@@ -80,7 +78,7 @@ export const Step = styled('li', { shouldForwardProp: (p) => p !== '$look' && p 
     height: rem(9),
     marginBottom: rem(8),
     borderRadius: rem(5),
-    backgroundColor: { done: LIME, problem: '#C93A2B', ahead: alpha(theme.palette.text.primary, 0.1) }[$look],
+    backgroundColor: { done: LIME, problem: floowColors.ui.dangerFill, ahead: alpha(theme.palette.text.primary, 0.1) }[$look],
     transition: 'background-color .3s',
   },
   [theme.breakpoints.down('sm')]: { fontSize: rem(14) },
@@ -129,7 +127,7 @@ export const Question = styled(Box)(({ theme }) => ({
   padding: `${rem(16)} 0 ${rem(12)}`,
   borderBottom: `1.5px solid ${alpha(theme.palette.text.primary, 0.13)}`,
   '& .ask': { display: 'block', color: muted(theme), fontSize: rem(16), lineHeight: 1.4, fontWeight: Bold._600, overflowWrap: 'anywhere' },
-  '& .ask em': { color: red(theme), fontStyle: 'normal' },
+  '& .ask em': { color: danger(theme), fontStyle: 'normal' },
   '& .help': { display: 'block', marginTop: rem(2), color: muted(theme), fontSize: rem(14.5), lineHeight: 1.4, fontWeight: Bold._500 },
   '& .edit': { marginTop: rem(10), '& input, & textarea': { color: pen(theme), fontSize: rem(17), fontWeight: Bold._600 } },
   '& .files': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: rem(10), marginTop: rem(10) },
@@ -140,7 +138,7 @@ export const Answer = styled('p', { shouldForwardProp: (p) => p !== '$look' })<{
   display: 'inline-block',
   minHeight: rem(28),
   margin: `${rem(4)} 0 0`,
-  color: { given: pen(theme), no: red(theme), blank: alpha(theme.palette.text.primary, 0.62) }[$look],
+  color: { given: pen(theme), no: danger(theme), blank: alpha(theme.palette.text.primary, 0.62) }[$look],
   fontSize: rem(19),
   lineHeight: 1.45,
   fontWeight: $look === 'blank' ? Bold._500 : Bold._700,

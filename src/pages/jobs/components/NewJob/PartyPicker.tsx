@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import { formatAddress } from '../../../../utils/googleGeocoding';
-import { Field } from '../JobOverview/JobOverview.styles';
+import { Field } from '../../../../components/UI/PageParts/PageParts.styles';
 import { findParties, type Party } from './newJob';
 import * as S from './NewJob.styles';
 

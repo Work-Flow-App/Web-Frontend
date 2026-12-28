@@ -2,7 +2,7 @@ import { alpha, styled } from '@mui/material/styles';
 import { Box, ButtonBase } from '@mui/material';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
-import { muted } from '../JobOverview/JobOverview.styles';
+import { muted } from '../../../../theme/styleHelpers';
 
 export const Note = styled(Box)(({ theme }) => ({
   padding: `${rem(14)} 0`,

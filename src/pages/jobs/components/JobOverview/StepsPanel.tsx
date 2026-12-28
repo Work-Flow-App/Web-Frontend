@@ -11,19 +11,10 @@ import { Loader } from '../../../../components/UI/Loader/Loader';
 import { AddStepModal } from '../JobWorkflowStages/AddStepModal';
 import { ChooseTeam } from './ChooseTeam';
 import { WorkerFace } from './WorkerFace';
-import {
-  canMoveStep,
-  currentStepIndex,
-  isDone,
-  isFinished,
-  isSkipped,
-  moveStep,
-  plural,
-  stepTiming,
-  workerIdsOf,
-} from './jobRules';
+import { canMoveStep, currentStepIndex, isDone, isFinished, isSkipped, moveStep, stepTiming, workerIdsOf } from './jobRules';
 import type { JobSteps } from './useJobSteps';
 import * as S from './JobOverview.styles';
+import { plural } from '../../../../utils/words';
 
 interface StepsPanelProps {
   job: JobResponse;

@@ -1,3 +1,4 @@
+import { hasNobody, isOpenJob } from './openJobs';
 import type { JobResponse, WorkerResponse } from '../../workflow-api';
 import type { Location, PlaceDetails } from '../components/UI/GoogleMap/GoogleMap.types';
 
@@ -18,7 +19,6 @@ const METRES_PER_SECOND = DRIVE_MPH * 0.44704;
 const EARTH_RADIUS_M = 6371000;
 
 /** Jobs in these statuses can still be given to someone. */
-const OPEN_STATUSES = new Set(['NEW', 'PENDING']);
 
 export const haversineMetres = (a: Location, b: Location): number => {
   const toRad = (d: number) => (d * Math.PI) / 180;
@@ -86,9 +86,7 @@ export const getWaitingJobs = (jobs: JobResponse[], jobMarkers: PlaceDetails[]):
 
   const waiting: WaitingJob[] = [];
   jobs.forEach((job) => {
-    if (job.id == null || job.archived) return;
-    if (!OPEN_STATUSES.has(job.status ?? '')) return;
-    if ((job.assignedWorkerIds ?? []).length > 0) return;
+    if (job.id == null || !isOpenJob(job) || !hasNobody(job)) return;
     const marker = markerByJob.get(job.id);
     if (!marker) return;
     waiting.push({

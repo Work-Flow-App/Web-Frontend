@@ -3,10 +3,11 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
+import { calm, danger, isDark, muted, soft } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
 const ORANGE = '#F0A83C';
-const RED = '#E5483A';
+const RED = floowColors.ui.dangerFill;
 /** The wheel's panel stays dark in both modes */
 const SHOWROOM = 'radial-gradient(90% 130% at 50% -30%, #3A424B 0, #1B2026 46%, #111418 100%)';
 const ON_DARK_MUTED = '#A9B4BC';
@@ -16,14 +17,10 @@ const WIDE = '@container (min-width: 900px)';
 const MIDDLING = '@container (min-width: 620px) and (max-width: 899.98px)';
 const NARROW = '@container (max-width: 619.98px)';
 
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const muted = (theme: Theme) => (isDark(theme) ? '#AEB4BA' : '#5A6165');
-const soft = (theme: Theme) => (isDark(theme) ? 'rgba(255,255,255,.06)' : '#F4F6F1');
 const line = (theme: Theme) => alpha(theme.palette.text.primary, isDark(theme) ? 0.2 : 0.1);
 const focus = (theme: Theme) => ({ '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 2 } });
 const limeFocus = { '&:focus-visible': { outline: `2px solid ${LIME}`, outlineOffset: 3 } };
 const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') && p !== 'as' };
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
 const arrive = keyframes`from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; }`;
 
 export const Around = styled(Box)({ containerType: 'inline-size' });
@@ -135,8 +132,8 @@ export const Name = styled(InputBase)(({ theme }) => ({
   fontWeight: Bold._700,
   letterSpacing: '-0.035em',
   '& textarea': { padding: 0, lineHeight: 1.25 },
-  '& textarea::placeholder': { color: isDark(theme) ? '#FF9A8F' : '#B42318', opacity: 1 },
-  '&.Mui-error': { boxShadow: `inset 0 -2px 0 ${isDark(theme) ? '#FF9A8F' : '#B42318'}` },
+  '& textarea::placeholder': { color: danger(theme), opacity: 1 },
+  '&.Mui-error': { boxShadow: `inset 0 -2px 0 ${danger(theme)}` },
   [NARROW]: { fontSize: rem(18), letterSpacing: '-0.03em' },
 }));
 

@@ -2,45 +2,12 @@ import { styled, Box } from '@mui/material';
 import { rem } from '../../../../../components/UI/Typography/utility';
 import { floowColors } from '../../../../../theme/colors';
 
+export { MapArea, Root } from '../shared/MapFrame.styles';
+
 const { lime: LIME, ink: INK } = floowColors.brand;
 /** Too narrow for three counters side by side */
 const SMALL_PHONE = '@media (max-width: 374.95px)';
 const FLOAT = '0 10px 30px rgba(12,14,11,0.2)';
-
-export const Root = styled(Box)(({ theme }) => ({
-  position: 'relative',
-  height: 'calc(100vh - 200px)',
-  minHeight: 520,
-  borderRadius: 16,
-  overflow: 'hidden',
-  border: `1px solid ${theme.palette.divider}`,
-
-  // On a phone the map sits above the card, clear of the app's bottom menu.
-  [theme.breakpoints.down('md')]: {
-    height: 'auto',
-    minHeight: 0,
-    overflow: 'visible',
-    border: 'none',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(1.5),
-  },
-}));
-
-export const MapArea = styled(Box)(({ theme }) => ({
-  position: 'absolute',
-  inset: 0,
-
-  [theme.breakpoints.down('md')]: {
-    position: 'relative',
-    inset: 'auto',
-    height: '62dvh',
-    minHeight: 380,
-    borderRadius: 16,
-    overflow: 'hidden',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-}));
 
 export const TopBar = styled(Box)(({ theme }) => ({
   position: 'absolute',

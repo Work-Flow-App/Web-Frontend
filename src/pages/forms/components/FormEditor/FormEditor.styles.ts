@@ -3,11 +3,9 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
+import { danger, isDark, muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const muted = (theme: Theme) => (isDark(theme) ? '#AEB4BA' : '#5A6165');
-const red = (theme: Theme) => (isDark(theme) ? '#FF9A8F' : '#B42318');
 const line = (theme: Theme) => alpha(theme.palette.text.primary, 0.12);
 const focus = (theme: Theme, offset = 2) => ({ '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: offset } });
 
@@ -41,7 +39,7 @@ export const Title = styled(InputBase)(({ theme }) => ({
   [theme.breakpoints.down('sm')]: { marginTop: rem(14), '& textarea': { fontSize: rem(27) } },
 }));
 
-export const Wrong = styled('p')(({ theme }) => ({ margin: `${rem(8)} 0 0`, color: red(theme), fontSize: rem(15.5), lineHeight: 1.4, fontWeight: Bold._700 }));
+export const Wrong = styled('p')(({ theme }) => ({ margin: `${rem(8)} 0 0`, color: danger(theme), fontSize: rem(15.5), lineHeight: 1.4, fontWeight: Bold._700 }));
 
 export const List = styled('ol')({ listStyle: 'none', margin: `${rem(18)} 0 0`, padding: 0 });
 
@@ -53,7 +51,7 @@ export const Item = styled('li', { shouldForwardProp: (p) => !String(p).startsWi
     borderTop: 0,
     borderRadius: rem(20),
     backgroundColor: isDark(theme) ? 'rgba(255,255,255,.05)' : '#F4F6F1',
-    boxShadow: $wrong ? `inset 0 0 0 2px ${red(theme)}` : undefined,
+    boxShadow: $wrong ? `inset 0 0 0 2px ${danger(theme)}` : undefined,
     '& + li': { borderTop: 0 },
   }),
   ...($dragging && { zIndex: 5, borderRadius: rem(16), backgroundColor: theme.palette.colors.white, boxShadow: '0 20px 40px -16px rgba(20,23,28,.45)' }),
@@ -91,9 +89,9 @@ export const Open = styled(ButtonBase)(({ theme }) => ({
   '& > .words': { flex: 1, minWidth: 0 },
   '& b': { display: 'block', fontSize: rem(17.5), lineHeight: 1.3, fontWeight: Bold._700, letterSpacing: '-0.015em', overflowWrap: 'anywhere' },
   '& b.heading': { fontSize: rem(21), letterSpacing: '-0.03em' },
-  '& b em': { color: red(theme), fontStyle: 'normal' },
+  '& b em': { color: danger(theme), fontStyle: 'normal' },
   '& small': { display: 'block', marginTop: rem(2), color: muted(theme), fontSize: rem(15), lineHeight: 1.35, fontWeight: Bold._600 },
-  '& small.wrong': { color: red(theme) },
+  '& small.wrong': { color: danger(theme) },
   ...focus(theme),
 }));
 
@@ -163,7 +161,7 @@ export const Quiet = styled(ButtonBase)(({ theme }) => ({
   fontSize: rem(16),
   fontWeight: Bold._700,
   '&:hover': { backgroundColor: alpha(theme.palette.text.primary, 0.06) },
-  '&.danger': { color: red(theme) },
+  '&.danger': { color: danger(theme) },
   '&.icon': { width: rem(46), padding: 0 },
   '&.Mui-disabled': { opacity: 0.35 },
   ...focus(theme),

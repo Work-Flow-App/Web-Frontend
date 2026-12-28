@@ -62,6 +62,8 @@ export const HeaderTitle = styled(Typography)(({ theme }) => ({
   color: theme.palette.colors?.grey_900 || theme.palette.text.primary,
 }));
 
+export const NotHere = styled('p')(({ theme }) => ({ margin: `${rem(8)} 0 ${rem(20)}`, color: theme.palette.text.secondary, fontSize: rem(16), lineHeight: 1.45 }));
+
 export const HeaderMetaRow = styled(Box)(({ theme }) => ({
   display: 'flex',
   flexWrap: 'wrap',

@@ -1,8 +1,7 @@
 import { Box, styled } from '@mui/material';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
-import { Card, Search, Shelf } from '../../../assets/components/Equipment/Equipment.styles';
-
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
+import { Card, Search, Shelf } from '../../../../components/UI/Sheet/Sheet.styles';
+import { hide$, muted } from '../../../../theme/styleHelpers';
 
 /** The tools on this job. Unlike the shelf on the Equipment page, a phone needs its heading here. */
 export const OnJob = styled(Shelf)(({ theme }) => ({
@@ -37,7 +36,7 @@ export const Workshop = styled(Card)(({ theme }) => ({
   '& > header': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: rem(12), marginBottom: rem(20) },
   '& > header > div:first-of-type': { flex: '1 1 200px' },
   '& > header h2': { margin: 0 },
-  '& > header p': { margin: `${rem(3)} 0 0`, color: theme.palette.mode === 'dark' ? '#AEB4BA' : '#5A6165', fontSize: rem(16), lineHeight: 1.4, fontWeight: Bold._600 },
+  '& > header p': { margin: `${rem(3)} 0 0`, color: muted(theme), fontSize: rem(16), lineHeight: 1.4, fontWeight: Bold._600 },
   // The card draws lines between list rows, and tools side by side have none
   '& ul > li': { display: 'block', minHeight: 0, padding: 0, borderBottom: 0 },
   '& ul > li b': { fontSize: rem(15.5), fontWeight: Bold._600 },

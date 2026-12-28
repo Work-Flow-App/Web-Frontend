@@ -49,3 +49,4 @@ nul
 # Playwright
 playwright-report/
 test-results/
+.storybook/storybook.lock

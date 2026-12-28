@@ -20,16 +20,17 @@ import { PickMenu } from '../JobOverview/PickMenu';
 import { StepBar } from '../JobOverview/StepBar';
 import { WorkerFace } from '../JobOverview/WorkerFace';
 import { personOf } from '../JobOverview/people';
-import { currentStepIndex, firstName, isSkipped, joinNames, workerIdsOf } from '../JobOverview/jobRules';
+import { currentStepIndex, isSkipped, joinNames, workerIdsOf } from '../JobOverview/jobRules';
 import { useIsMe } from '../JobOverview/useIsMe';
 import { useJobSteps } from '../JobOverview/useJobSteps';
-import { QuietButton } from '../JobOverview/JobOverview.styles';
+import { QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import { MessageLine, PhotoTile, type MessageActions } from './MessageLine';
 import { WriteMessage } from './WriteMessage';
 import { TYPE_NAMES, buildEntries, fileNameOf, isFile, isPhoto, timeLabel, typeOf, type Message } from './messages';
 import { mentionables } from './mentions';
 import { useJobMessages } from './useJobMessages';
 import * as S from './JobMessages.styles';
+import { firstName } from '../../../../utils/words';
 
 /** How many photos and files show beside the conversation before "Show all" */
 const FEW_PHOTOS = 4;

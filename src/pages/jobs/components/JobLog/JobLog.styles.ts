@@ -1,13 +1,9 @@
 import { Box, ButtonBase, alpha, styled } from '@mui/material';
-import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { Card, muted } from '../JobOverview/JobOverview.styles';
-
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
-const red = (theme: Theme) => (isDark(theme) ? '#FF9A8F' : '#B42318');
-const soft = (theme: Theme) => (isDark(theme) ? alpha(floowColors.white, 0.08) : '#F1F3EE');
+import { Card } from '../JobOverview/JobOverview.styles';
+import { danger, isDark, muted, soft } from '../../../../theme/styleHelpers';
 
 export const Filters = styled(Card)(({ theme }) => ({
   marginBottom: rem(22),
@@ -106,7 +102,7 @@ export const Who = styled('span', { shouldForwardProp: (p) => p !== '$icon' })<{
     placeItems: 'center',
     borderRadius: '50%',
     backgroundColor: isDark(theme) ? '#46302F' : '#FDE8E6',
-    color: red(theme),
+    color: danger(theme),
     '& svg': { fontSize: rem(21) },
   },
 }));
@@ -115,7 +111,7 @@ export const What = styled(Box, { shouldForwardProp: (p) => p !== '$late' })<{ $
   minWidth: 0,
   paddingTop: rem(7),
   overflowWrap: 'anywhere',
-  ...($late && { color: red(theme), fontWeight: Bold._700 }),
+  ...($late && { color: danger(theme), fontWeight: Bold._700 }),
   '& > small': { display: 'block', color: muted(theme), fontSize: rem(15), lineHeight: 1.45 },
 }));
 

@@ -3,10 +3,10 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { Card, NextPanel, muted } from '../JobOverview/JobOverview.styles';
+import { Card, NextPanel } from '../JobOverview/JobOverview.styles';
+import { isDark, muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const focusRing = (theme: Theme) => ({ '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 2 } });
 const on = (theme: Theme) => ({ back: isDark(theme) ? LIME : INK, front: isDark(theme) ? INK : floowColors.white });
 
@@ -142,6 +142,8 @@ export const NextButton = styled(ButtonBase)(({ theme }) => ({
   ...focusRing(theme),
 }));
 export const After = styled(Box)({ display: 'flex', flexWrap: 'wrap', gap: rem(10), marginTop: rem(18) });
+/** A link inside a sentence */
+export const InText = styled('button')(({ theme }) => ({ minHeight: rem(44), padding: `0 ${rem(4)}`, border: 0, background: 'none', color: theme.palette.text.primary, font: 'inherit', fontWeight: Bold._700, textDecoration: 'underline', textUnderlineOffset: rem(4), cursor: 'pointer' }));
 export const Quiet = styled('p')(({ theme }) => ({ margin: `0 0 ${rem(12)}`, color: muted(theme), fontSize: rem(15.5), lineHeight: 1.45, fontWeight: Bold._500 }));
 
 /** Someone who is already picked, with a way to change it */

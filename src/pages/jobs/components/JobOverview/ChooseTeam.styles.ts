@@ -3,13 +3,13 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { MainButton, QuietButton, inkSurface, muted } from './JobOverview.styles';
+import { inkSurface } from './JobOverview.styles';
+import { MainButton, QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
+import { calm, danger, isDark, muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const own = (...names: string[]) => ({ shouldForwardProp: (p: PropertyKey) => !names.includes(String(p)) });
 const pop = keyframes`from { transform: scale(.4); } to { transform: none; }`;
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
 const limeFocus = { '&:focus-visible': { outline: `2px solid ${LIME}`, outlineOffset: 3 } };
 
 export const windowPaper = (theme: Theme) => ({
@@ -189,7 +189,7 @@ export const Foot = styled('footer')(({ theme }) => ({
   borderTop: `1px solid ${theme.palette.divider}`,
   '& p': { flex: 1, margin: 0, color: muted(theme), fontSize: rem(16), lineHeight: 1.4, letterSpacing: '-0.015em' },
   '& b': { color: theme.palette.text.primary, fontWeight: Bold._600 },
-  '& .problem': { color: isDark(theme) ? '#FF9A8F' : '#B42318', fontWeight: Bold._600 },
+  '& .problem': { color: danger(theme), fontWeight: Bold._600 },
   [theme.breakpoints.down('sm')]: { flexDirection: 'column', alignItems: 'stretch', gap: rem(10), padding: `${rem(11)} ${rem(14)} calc(${rem(14)} + env(safe-area-inset-bottom))` },
 }));
 export const Save = styled(MainButton)({ flex: 'none', minHeight: rem(54), padding: `0 ${rem(26)}`, borderRadius: rem(18), fontSize: rem(17), letterSpacing: '-0.025em' });

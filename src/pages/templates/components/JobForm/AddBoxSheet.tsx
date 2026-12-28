@@ -1,7 +1,7 @@
 import React, { useId, useRef, useState } from 'react';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
-import { Action, Inside, Label, Save, SheetHead, TextBox } from '../../../assets/components/Equipment/Equipment.styles';
-import { Sheet } from '../../../assets/components/Equipment/Sheet';
+import { Action, Inside, Label, Save, SheetHead, TextBox } from '../../../../components/UI/Sheet/Sheet.styles';
+import { Sheet } from '../../../../components/UI/Sheet/Sheet';
 import { boxNamed, HANDY, LONGEST_LABEL, sameName, type NewBox } from './boxes';
 import * as S from './JobForm.styles';
 

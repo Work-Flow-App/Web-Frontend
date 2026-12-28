@@ -3,7 +3,8 @@ import { visitLogService } from '../../../../services/api';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
 import { SidePanel } from '../JobOverview/SidePanel';
-import { Field, Label, MainButton, QuietButton, Row, TextField } from '../JobOverview/JobOverview.styles';
+import { Label, Row } from '../JobOverview/JobOverview.styles';
+import { Field, MainButton, QuietButton, TextField } from '../../../../components/UI/PageParts/PageParts.styles';
 import { hoursProblem, shortHours, toMinutes, type HoursForm, type Visit } from './hours';
 import * as S from './JobHours.styles';
 

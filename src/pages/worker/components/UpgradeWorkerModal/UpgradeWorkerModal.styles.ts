@@ -1,10 +1,11 @@
 import { styled, type Theme } from '@mui/material/styles';
 import { rem } from '../../../../components/UI/Typography/utility';
+import { muted } from '../../../../theme/styleHelpers';
 
 export { FormContainer } from '../InviteWorkerForm/InviteWorkerForm.styles';
 
 /** Softer than the main words, but easy to read */
-const quiet = (theme: Theme) => (theme.palette.mode === 'dark' ? '#AEB4BA' : '#5A6165');
+const quiet = (theme: Theme) => muted(theme);
 
 export const Who = styled('p')(({ theme }) => ({ margin: 0, color: quiet(theme), fontSize: rem(15), lineHeight: 1.5 }));
 

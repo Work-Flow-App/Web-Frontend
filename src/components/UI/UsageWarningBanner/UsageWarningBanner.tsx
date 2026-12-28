@@ -67,11 +67,6 @@ export const UsageWarningBanner: React.FC = () => {
         <S.BannerBody>
           <S.BannerTitle>{title}</S.BannerTitle>
           <S.BannerText>{message}</S.BannerText>
-          {warnings.length === 1 && (
-            <S.TrialTrack aria-hidden="true">
-              <S.TrialFill $pct={Math.max(warnings[0].pct, 4)} $severity={severity} />
-            </S.TrialTrack>
-          )}
         </S.BannerBody>
         <S.BannerAction $severity={severity} onClick={() => navigate(to)}>
           {cta}

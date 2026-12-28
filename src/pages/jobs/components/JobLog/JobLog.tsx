@@ -14,16 +14,17 @@ import { Loader } from '../../../../components/UI/Loader/Loader';
 import { useFileViewer } from '../../../../components/UI/FileViewer';
 import { dayLabel, shortHours } from '../JobHours/hours';
 import { fileNameOf, isPhoto, type Message } from '../JobMessages/messages';
-import { Ask, Card, Empty, QuietButton, Row } from '../JobOverview/JobOverview.styles';
+import { Ask, Card, Empty, Row } from '../JobOverview/JobOverview.styles';
+import { QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import { PickMenu } from '../JobOverview/PickMenu';
 import { StepBar } from '../JobOverview/StepBar';
 import { WorkerFace } from '../JobOverview/WorkerFace';
-import { firstName } from '../JobOverview/jobRules';
 import { personOf } from '../JobOverview/people';
 import { useIsMe } from '../JobOverview/useIsMe';
 import { useJobSteps } from '../JobOverview/useJobSteps';
 import { KIND_NAMES, buildLog, byDay, localDay, type LogEntry, type LogIcon, type LogKind } from './log';
 import * as S from './JobLog.styles';
+import { firstName } from '../../../../utils/words';
 
 /** Days shown before "Show earlier days" */
 const SOME_DAYS = 5;

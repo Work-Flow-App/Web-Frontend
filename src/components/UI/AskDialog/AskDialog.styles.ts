@@ -4,8 +4,7 @@ import { rem, Bold } from '../Typography/utility';
 import { brandFocusColor } from '../../../theme/brandSurfaces';
 import { floowColors } from '../../../theme/colors';
 import type { AskChoice } from './AskDialog';
-
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
+import { isDark, muted } from '../../../theme/styleHelpers';
 
 export const container = (theme: Theme) => ({ [theme.breakpoints.down('sm')]: { alignItems: 'flex-end' } });
 export const paper = (theme: Theme) => ({
@@ -21,12 +20,12 @@ export const paper = (theme: Theme) => ({
 });
 
 export const Title = styled('h2')({ margin: 0, fontSize: rem(30), lineHeight: 1.12, fontWeight: Bold._700, letterSpacing: '-0.04em', overflowWrap: 'anywhere' });
-export const Text = styled('p')(({ theme }) => ({ margin: `${rem(10)} 0 0`, color: isDark(theme) ? '#AEB4BA' : '#5A6165', fontSize: rem(17), lineHeight: 1.5, fontWeight: Bold._600, overflowWrap: 'anywhere' }));
+export const Text = styled('p')(({ theme }) => ({ margin: `${rem(10)} 0 0`, color: muted(theme), fontSize: rem(17), lineHeight: 1.5, fontWeight: Bold._600, overflowWrap: 'anywhere' }));
 export const Choices = styled(Box)({ display: 'grid', gap: rem(10), marginTop: rem(26) });
 
 const look = (theme: Theme) => ({
   main: { backgroundColor: floowColors.brand.lime, color: floowColors.brand.ink },
-  danger: { backgroundColor: alpha('#C93A2B', isDark(theme) ? 0.24 : 0.1), color: isDark(theme) ? '#FFB4AB' : '#B42318' },
+  danger: { backgroundColor: alpha(floowColors.ui.dangerFill, isDark(theme) ? 0.24 : 0.1), color: isDark(theme) ? '#FFB4AB' : '#B42318' },
   plain: { color: theme.palette.text.primary, boxShadow: `inset 0 0 0 1.5px ${alpha(theme.palette.text.primary, 0.18)}` },
 });
 export const Choice = styled(ButtonBase, { shouldForwardProp: (p) => p !== '$look' })<{ $look: AskChoice['look'] }>(({ theme, $look }) => ({

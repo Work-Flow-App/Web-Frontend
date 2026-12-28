@@ -5,7 +5,7 @@ import ArrowBackIosNewRoundedIcon from '@mui/icons-material/ArrowBackIosNewRound
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import dayjs from 'dayjs';
 import { queries } from '../../../../services/queries';
-import { Page } from '../../../forms/components/TrafficLight/TrafficLight.styles';
+import { Page } from '../../../../components/UI/WidePage/WidePage.styles';
 import { ToolPicture } from './ToolPicture';
 import * as S from './Equipment.styles';
 

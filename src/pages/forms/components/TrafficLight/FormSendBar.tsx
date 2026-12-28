@@ -2,9 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import type { FormTemplateRequest, JobResponse, WorkerResponse } from '../../../../services/api';
-import { FormFace } from './FormFace';
-import { PickList, type PickOption } from './PickList';
+import { FormFace } from '../../../../components/UI/FormFace/FormFace';
+import { PickList, type PickOption } from '../../../../components/UI/PickList/PickList';
 import * as S from './TrafficLight.styles';
+import { firstName } from '../../../../utils/words';
 
 const LAST_FORM = 'workfloow.forms.lastSent';
 const NO_JOB = 0;
@@ -88,7 +89,7 @@ export const FormSendBar: React.FC<FormSendBarProps> = ({ templates, workers, jo
         {shown.map((worker) => (
           <S.PersonButton key={worker.id} disabled={busy} aria-label={`Send to ${worker.name}`} onClick={() => send(worker)}>
             <FormFace worker={worker} id={worker.id} size={42} />
-            {worker.name?.trim().split(/\s+/)[0]}
+            {firstName(worker.name)}
           </S.PersonButton>
         ))}
         {shown.length < workers.length && (

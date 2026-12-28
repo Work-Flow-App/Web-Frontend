@@ -8,9 +8,10 @@ import type { WorkflowEventJobResponse } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { formatAddress } from '../../../../utils/googleGeocoding';
 import { useDashboardPreferences } from '../../dashboardQueries';
-import { count, howLong, jobPath, nameOfJob, stagesOf, type Stage } from './homeRules';
-import { LoadFailed, Loading, NameFace } from './homeParts';
+import { howLong, jobPath, nameOfJob, stagesOf, type Stage } from './homeRules';
+import { BoxFailed, Loading, NameFace } from './homeParts';
 import * as S from './Home.styles';
+import { plural } from '../../../../utils/words';
 
 const FEW = 4;
 const FEW_IN_COLUMN = 3;
@@ -49,7 +50,7 @@ const FlowPicker: React.FC<{ id?: number; name?: string; onPick: (id: number) =>
       <Popover open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }} slotProps={{ paper: { sx: { mt: 1, borderRadius: '20px', backgroundImage: 'none' } } }}>
         <S.Menu>
           {list.isLoading && <Loading rows={3} />}
-          {list.isError && <LoadFailed onRetry={() => void list.refetch()} />}
+          {list.isError && <BoxFailed onRetry={() => void list.refetch()} />}
           {list.data?.map((one) => (
             <S.MenuRow key={one.id} $on={one.id === id}>
               <S.Btn as="button" type="button" $look="soft" sx={{ '&&': { backgroundColor: 'transparent' } }} onClick={() => { onPick(one.id!); setAnchor(null); }}>
@@ -149,7 +150,7 @@ const Stages: React.FC<{ stages: Stage[] }> = ({ stages }) => {
           </S.StageButton>
         ))}
       </S.Stages>
-      <S.Title sx={{ mb: 1, px: 0.5 }}><h2>{stage.name}</h2><span>{count(stage.count, 'job')}</span></S.Title>
+      <S.Title sx={{ mb: 1, px: 0.5 }}><h2>{stage.name}</h2><span>{plural(stage.count, 'job')}</span></S.Title>
       <S.FlowJobs key={at}>
         {shown.map((job, i) => (
           <S.FlowJob key={job.jobId} $n={Math.min(i, 8)} $back={picked?.back ?? false} $open={open === job.jobId}>
@@ -178,7 +179,7 @@ export const FlowStage: React.FC = () => {
         <FlowPicker id={events.data?.workflowId} name={events.data?.workflowName} onPick={setPicked} />
         {stages.length > 0 && <Total stages={stages} />}
       </S.FlowTop>
-      {events.isLoading ? <Loading /> : events.isError && !events.data ? <LoadFailed onRetry={() => void events.refetch()} /> : stages.length ? <Stages key={events.data?.workflowId} stages={stages} /> : <S.Empty sx={{ mt: 2 }}>This workflow has no stages yet. Add them on the Workflows page.</S.Empty>}
+      {events.isLoading ? <Loading /> : events.isError && !events.data ? <BoxFailed onRetry={() => void events.refetch()} /> : stages.length ? <Stages key={events.data?.workflowId} stages={stages} /> : <S.Empty sx={{ mt: 2 }}>This workflow has no stages yet. Add them on the Workflows page.</S.Empty>}
     </>
   );
 };
@@ -195,7 +196,7 @@ export const FlowBoard: React.FC = () => {
         <FlowPicker id={events.data?.workflowId} name={events.data?.workflowName} onPick={setPicked} />
         {stages.length > 0 && <Total stages={stages} />}
       </S.FlowTop>
-      {events.isLoading ? <Loading /> : events.isError && !events.data ? <LoadFailed onRetry={() => void events.refetch()} /> : (
+      {events.isLoading ? <Loading /> : events.isError && !events.data ? <BoxFailed onRetry={() => void events.refetch()} /> : (
         <S.Columns key={events.data?.workflowId}>
           {stages.map((stage, i) => (
             <S.Column key={`${stage.name}-${i}`} $n={i}>

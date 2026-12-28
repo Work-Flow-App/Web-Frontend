@@ -3,12 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { GoogleMap as GoogleMapComponent, useJsApiLoader } from '@react-google-maps/api';
 import PersonSearchOutlinedIcon from '@mui/icons-material/PersonSearchOutlined';
 import WrongLocationOutlinedIcon from '@mui/icons-material/WrongLocationOutlined';
-import { Alert, CircularProgress, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Typography, useMediaQuery, useTheme } from '@mui/material';
 import { GOOGLE_MAPS_CONFIG } from '../../../../../config/googleMaps';
 import { MAP_CONTAINER_STYLE, STATUS_COLORS, STATUS_LABELS } from '../../../../../components/UI/GoogleMap/GoogleMapConst';
 import type { PlaceDetails } from '../../../../../components/UI/GoogleMap/GoogleMap.types';
 import type { JobResponse, WorkerResponse } from '../../../../../services/api';
-import { jobWorkflowService } from '../../../../../services/api/jobWorkflow';
 import { splitFarAwayPins } from '../../../../../utils/mapFraming';
 import { getInitials } from '../../../../../utils/getInitials';
 import { HtmlMarker } from '../DispatchRadar/HtmlMarker';
@@ -20,7 +19,6 @@ import {
   directionsUrl,
   matchesFilter,
   matchesSearch,
-  type JobProgress,
   type MapFilter,
   type MapJob,
 } from './jobsMapData';
@@ -30,6 +28,10 @@ import { getPanelMapOptions } from '../shared/panelMapOptions';
 import { revealPin } from '../shared/revealPin';
 import { PANEL_PADDING, useFrameMap } from '../shared/useFrameMap';
 import * as S from './JobsMap.styles';
+import { FilterButtons, MapFailed, MapLoading, NothingOnMap } from '../shared/MapParts';
+import { firstName } from '../../../../../utils/words';
+import { useQuery } from '@tanstack/react-query';
+import { queries } from '../../../../../services/queries';
 
 const MOST_PINS = 250;
 
@@ -72,23 +74,10 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
   const [satellite, setSatellite] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
   const [viewingFar, setViewingFar] = useState(false);
-  const [progress, setProgress] = useState<Map<number, JobProgress>>(new Map());
 
-  // One call gives every job's steps, so each in-progress pin can show how far along it is.
-  useEffect(() => {
-    let cancelled = false;
-    jobWorkflowService
-      .getAllJobWorkflows()
-      .then((res) => {
-        if (!cancelled) setProgress(buildProgressMap(res.data ?? []));
-      })
-      .catch(() => {
-        // Without steps the pins simply show no ring.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [jobs]);
+  // One request gives every job's steps, so each pin can show how far along it is. Without it the pins simply show no ring.
+  const { data: workflows } = useQuery(queries.allJobWorkflows());
+  const progress = useMemo(() => buildProgressMap(workflows ?? []), [workflows]);
 
   const allJobs = useMemo(() => buildMapJobs(jobs, jobMarkers, progress), [jobs, jobMarkers, progress]);
   const visible = useMemo(
@@ -194,7 +183,7 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
             element: buildTeamPin(
               getInitials(w.workerName, '?').slice(0, 1),
               workerColor(w.workerId),
-              w.workerName.trim().split(/\s+/)[0] || w.workerName,
+              firstName(w.workerName, w.workerName),
               photoById.get(w.workerId)
             ),
           };
@@ -212,16 +201,8 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
     setMissingOpen(false);
   };
 
-  if (loadError) {
-    return <Alert severity="error">Google Maps could not load. Check the map key and try again.</Alert>;
-  }
-  if (!isLoaded) {
-    return (
-      <S.Root sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <CircularProgress />
-      </S.Root>
-    );
-  }
+  if (loadError) return <MapFailed />;
+  if (!isLoaded) return <MapLoading />;
 
   const detail = selected
     ? [selected.customerName, selected.address].filter(Boolean).join(' · ')
@@ -324,23 +305,7 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
               </S.Results>
             )}
 
-            <S.StatusGrid role="group" aria-label="Filter jobs by status">
-              {STATUS_FILTERS.map((f) => (
-                <S.StatusButton
-                  key={f.value}
-                  type="button"
-                  active={filter === f.value}
-                  aria-pressed={filter === f.value}
-                  onClick={() => pickFilter(f.value)}
-                >
-                  <span className="count">{counts.get(f.value) ?? 0}</span>
-                  <span className="label">
-                    {f.dot && <S.Dot dot={f.dot} />}
-                    {f.label}
-                  </span>
-                </S.StatusButton>
-              ))}
-            </S.StatusGrid>
+            <FilterButtons label="Filter jobs by status" options={STATUS_FILTERS} chosen={filter} countOf={(value) => counts.get(value) ?? 0} onPick={pickFilter} />
 
             <S.TodoRow>
               <S.TodoButton
@@ -416,12 +381,7 @@ export const JobsMap: React.FC<JobsMapProps> = ({ jobs, workers, jobMarkers, wor
         )}
 
         {visible.length === 0 && (
-          <S.Card sx={{ left: '50%', bottom: 'auto', top: '45%', transform: 'translate(-50%, -50%)', textAlign: 'center' }}>
-            <Typography fontWeight={700}>No jobs match</Typography>
-            <Typography variant="body2" color="text.secondary">
-              Try a different filter or clear the search.
-            </Typography>
-          </S.Card>
+          <NothingOnMap title="No jobs match" text="Try a different filter or clear the search." />
         )}
 
         {!isPhone && card}

@@ -3,7 +3,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import type { AddressRequest } from '../../../../services/api';
 import LocationMapField from '../../../jobs/components/JobFormFields/LocationMapField';
 import { placeAddress, placeValues, type PlaceValues } from './placeAddress';
-import { Sheet } from './Sheet';
+import { Sheet } from '../../../../components/UI/Sheet/Sheet';
 import * as S from './Equipment.styles';
 
 interface ElsewhereSheetProps {

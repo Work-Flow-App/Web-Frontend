@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AskDialog } from '../../../../components/UI/AskDialog';
+import { AskDialog } from '../components/UI/AskDialog';
 
 /** Asks before leaving a page with something on it that isn't saved. */
 export const useLeave = (unsaved: boolean, title: string, text: string) => {

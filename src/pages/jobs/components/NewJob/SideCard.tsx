@@ -4,7 +4,8 @@ import { formatAddress } from '../../../../utils/googleGeocoding';
 import { JobSiteMap } from '../JobOverview/JobSiteMap';
 import { Card, CardBody, Muted, PersonName } from '../JobOverview/JobOverview.styles';
 import type { JobResponse, WorkflowResponse } from '../../../../services/api';
-import { shortDate, type JobAddress, type Party } from './newJob';
+import { type JobAddress, type Party } from './newJob';
+import { shortDate } from '../../../../utils/shortDate';
 import * as S from './NewJob.styles';
 
 interface SideCardProps {

@@ -10,17 +10,18 @@ import { formService } from '../../../../services/api';
 import type { FormSubmissionResponse, FormTemplateRequest, JobResponse } from '../../../../services/api';
 import { queries } from '../../../../services/queries';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { FormFace } from '../../../forms/components/TrafficLight/FormFace';
-import { PickList } from '../../../forms/components/TrafficLight/PickList';
+import { FormFace } from '../../../../components/UI/FormFace/FormFace';
+import { PickList } from '../../../../components/UI/PickList/PickList';
 import { ProblemCard } from '../../../forms/components/TrafficLight/ProblemCard';
 import { useCheckForm } from '../../../forms/components/TrafficLight/useCheckForm';
 import { useSendForm } from '../../../forms/components/TrafficLight/useSendForm';
-import { firstNameOf, isFinished, lightOf, problemsOf, progressOf, titleOf } from '../../../forms/components/TrafficLight/lights';
+import { isFinished, lightOf, problemsOf, progressOf, titleOf } from '../../../forms/components/TrafficLight/lights';
 import { Problems, Strong } from '../../../forms/components/TrafficLight/TrafficLight.styles';
 import { NeededForms } from './NeededForms';
 import { missingForms, sendable, summaryOf, teamFirst } from './stamps';
 import { useNeededForms } from './useNeededForms';
 import * as S from './JobForms.styles';
+import { firstName } from '../../../../utils/words';
 
 const PEOPLE_SHOWN = 5;
 
@@ -86,7 +87,7 @@ export const JobForms: React.FC<{ job: JobResponse }> = ({ job }) => {
 
   const stampOf = (form: FormSubmissionResponse) => {
     const status = (form.status ?? '').toUpperCase();
-    const who = firstNameOf(form.workerName);
+    const who = firstName(form.workerName, 'Someone');
     const bad = lightOf(form, checkedHere) === 'look';
     if (bad) return { bad, circle: <S.No className="circle">No</S.No>, about: `${who}, look at this`, expands: true };
     if (isFinished(form)) {
@@ -198,15 +199,15 @@ export const JobForms: React.FC<{ job: JobResponse }> = ({ job }) => {
         )}
         {openForm && !isFinished(openForm) && (
           <S.Below ref={belowRef}>
-            <h3>{(openForm.status ?? '').toUpperCase() === 'SENT' ? `${firstNameOf(openForm.workerName)} has not started yet.` : `${titleOf(openForm)} is not sent yet.`}</h3>
+            <h3>{(openForm.status ?? '').toUpperCase() === 'SENT' ? `${firstName(openForm.workerName, 'Someone')} has not started yet.` : `${titleOf(openForm)} is not sent yet.`}</h3>
             <div className="row">
               {(openForm.status ?? '').toUpperCase() === 'SENT' ? (
                 <Strong disabled={busy || reminded.has(openForm.id!)} onClick={() => void remind(openForm)}>
-                  {reminded.has(openForm.id!) ? 'Reminded' : `Remind ${firstNameOf(openForm.workerName)}`}
+                  {reminded.has(openForm.id!) ? 'Reminded' : `Remind ${firstName(openForm.workerName, 'Someone')}`}
                 </Strong>
               ) : (
                 <Strong disabled={busy} onClick={() => void sendSaved(openForm)}>
-                  {openForm.workerId ? `Send to ${firstNameOf(openForm.workerName)}` : 'Finish it'}
+                  {openForm.workerId ? `Send to ${firstName(openForm.workerName, 'Someone')}` : 'Finish it'}
                 </Strong>
               )}
               <S.Person className="words" sx={{ '&&': { minHeight: 48, borderRadius: '15px', fontSize: 16 } }} onClick={() => seeForm(openForm)}>
@@ -222,7 +223,7 @@ export const JobForms: React.FC<{ job: JobResponse }> = ({ job }) => {
               {team.slice(0, PEOPLE_SHOWN).map((worker) => (
                 <S.Person key={worker.id} disabled={busy} aria-label={`Send to ${worker.name}`} onClick={() => send(worker.id!)}>
                   <FormFace worker={worker} id={worker.id} size={44} />
-                  {firstNameOf(worker.name)}
+                  {firstName(worker.name, 'Someone')}
                 </S.Person>
               ))}
               {team.length > PEOPLE_SHOWN && (

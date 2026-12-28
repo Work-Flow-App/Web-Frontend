@@ -3,9 +3,8 @@ import { Box, ButtonBase } from '@mui/material';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor, brandInverse } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { muted } from '../JobOverview/JobOverview.styles';
+import { isDark, muted } from '../../../../theme/styleHelpers';
 
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const green = (theme: Theme) => (isDark(theme) ? floowColors.brand.lime : floowColors.brand.limeText);
 const line = (theme: Theme, strength = 0.12) => alpha(theme.palette.text.primary, strength);
 const focus = (theme: Theme) => ({ '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 2 } });

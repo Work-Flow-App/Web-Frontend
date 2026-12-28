@@ -1,4 +1,5 @@
 import type { CompanyDocumentResponse, CompanyPostResponse } from '../../../../../services/api';
+import { plural } from '../../../../../utils/words';
 
 /** What new customers can see on the web page, and what's still kept back. */
 export interface Proof {
@@ -28,10 +29,9 @@ export const proofOf = (posts: CompanyPostResponse[], documents: CompanyDocument
   };
 };
 
-const count = (number: number, one: string, more: string) => `${number} ${number === 1 ? one : more}`;
 /** "3 case studies and 1 certificate". Empty when nothing is shown. */
 export const headlineOf = ({ studies, papers }: Proof) =>
-  [studies.shown && count(studies.shown, 'case study', 'case studies'), papers.shown && count(papers.shown, 'certificate', 'certificates')].filter(Boolean).join(' and ');
+  [studies.shown && plural(studies.shown, 'case study', 'case studies'), papers.shown && plural(papers.shown, 'certificate', 'certificates')].filter(Boolean).join(' and ');
 /** "2 on your page, 1 private" */
 export const shownText = ({ shown, hidden }: { shown: number; hidden: number }) =>
   !shown && !hidden ? 'None yet' : [`${shown} on your page`, hidden && `${hidden} private`].filter(Boolean).join(', ');

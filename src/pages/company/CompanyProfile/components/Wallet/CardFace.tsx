@@ -5,7 +5,7 @@ import MailRoundedIcon from '@mui/icons-material/MailRounded';
 import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
 import { useSnackbar } from '../../../../../contexts/SnackbarContext';
 import { copyToClipboard } from '../../../../../utils/clipboard';
-import { MainButton, QuietButton } from '../../../../jobs/components/JobOverview/JobOverview.styles';
+import { MainButton, QuietButton } from '../../../../../components/UI/PageParts/PageParts.styles';
 import type { CompanyProfileResponse } from '../../../../../services/api';
 import { addressOf, canBePaid, emailOf, inFours, phoneOf, sortCodeName, vCardOf, type CardKey, type Values } from './company';
 import { CompanyMap } from './CompanyMap';

@@ -9,22 +9,10 @@ import { StepAttachmentsSection } from '../JobWorkflowStages/StepAttachmentsSect
 import { StepCommentsSection } from '../JobWorkflowStages/StepCommentsSection';
 import { toWorkerIdSet } from '../JobWorkflowStages/stepPayload';
 import { WorkerPicker } from './WorkerPicker';
-import {
-  formatAllowed,
-  joinTime,
-  splitTime,
-  formatWorked,
-  isDone,
-  isFinished,
-  isInProgress,
-  isSkipped,
-  joinNames,
-  plural,
-  workerIdsOf,
-  type StepPart,
-} from './jobRules';
+import { formatAllowed, joinTime, splitTime, formatWorked, isDone, isFinished, isInProgress, isSkipped, joinNames, workerIdsOf, type StepPart } from './jobRules';
 import type { JobSteps } from './useJobSteps';
 import * as S from './JobOverview.styles';
+import { plural } from '../../../../utils/words';
 
 interface StepDetailsProps {
   step: JobWorkflowStepResponse;

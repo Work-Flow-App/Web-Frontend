@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { JobResponse } from '../services/api';
 import { STATUS_LABELS } from '../components/UI/GoogleMap/GoogleMapConst';
 import { buildMapJobs, findJobsMissingFromMap, matchesFilter, matchesSearch, type MapJob } from '../pages/assets/components/MapsList/JobsMap/jobsMapData';
 
@@ -24,6 +25,14 @@ describe('jobs map filters', () => {
 
   it('finds jobs that could not be placed, but not archived ones', () => {
     expect(findJobsMissingFromMap([{ id: 1 }, { id: 9 }, { id: 10, archived: true }], jobs).map((j) => j.id)).toEqual([9]);
+  });
+
+  it('needs a worker on any open job without one, also in progress', () => {
+    const pin = (jobId: number, workerName?: string) => ({ name: '', address: '', location: { lat: 1, lng: 1 }, jobLocationData: { jobId, status: 'IN_PROGRESS', workerName } });
+    const all = [{ id: 1, status: 'IN_PROGRESS' }, { id: 2, status: 'IN_PROGRESS', assignedWorkerIds: [4] }] as JobResponse[];
+    expect(buildMapJobs(all, [pin(1), pin(2)]).map((one) => one.needsWorker)).toEqual([true, false]);
+    // The dashboard's map only has the pins
+    expect(buildMapJobs([], [pin(1), pin(2, 'Robert')]).map((one) => one.needsWorker)).toEqual([true, false]);
   });
 
   it('shows and searches the company job number, not the internal id', () => {

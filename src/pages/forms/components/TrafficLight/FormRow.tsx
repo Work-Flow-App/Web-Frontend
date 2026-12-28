@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FormSubmissionResponse, WorkerResponse } from '../../../../services/api';
-import { FormFace } from './FormFace';
+import { FormFace } from '../../../../components/UI/FormFace/FormFace';
 import { titleOf } from './lights';
 import * as S from './TrafficLight.styles';
 

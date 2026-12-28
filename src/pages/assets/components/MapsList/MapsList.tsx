@@ -1,14 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { LoadFailed } from '../../../../components/UI/LoadFailed';
+import { queries } from '../../../../services/queries';
 import { useJsApiLoader } from '@react-google-maps/api';
 import { PageWrapper } from '../../../../components/UI/PageWrapper';
 import type { PlaceDetails } from '../../../../components/UI/GoogleMap';
 import { GOOGLE_MAPS_CONFIG } from '../../../../config/googleMaps';
-import { jobService } from '../../../../services/api/job';
-import { workerService } from '../../../../services/api/worker';
-import { companyClientService } from '../../../../services/api/companyClient';
-import { customerService } from '../../../../services/api/customer';
 import { prepareWorkerJobMarkers, prepareJobLocationMarkers } from '../../../../utils/mapDataHelpers';
-import type { JobResponse, WorkerResponse, ClientResponse, CustomerResponse } from '../../../../services/api';
 import { Alert, CircularProgress } from '@mui/material';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import TrackChangesIcon from '@mui/icons-material/TrackChanges';
@@ -32,46 +30,27 @@ export const MapsList: React.FC = () => {
     libraries: GOOGLE_MAPS_CONFIG.libraries,
   });
 
+  const queryClient = useQueryClient();
   const [jobMarkers, setJobMarkers] = useState<PlaceDetails[]>([]);
   const [workerMarkers, setWorkerMarkers] = useState<PlaceDetails[]>([]);
-  // Raw data fetched independently of Maps API
-  const [rawData, setRawData] = useState<{
-    jobs: JobResponse[];
-    workers: WorkerResponse[];
-    clients: ClientResponse[];
-    customers: CustomerResponse[];
-  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pageMode, setPageMode] = useState<PageMode>('jobs');
   const [dispatchJobId, setDispatchJobId] = useState<number | null>(null);
 
-  // Step 1: fetch raw API data (no Maps API needed)
-  useEffect(() => {
-    const fetchRawData = async () => {
-      try {
-        const [jobsRes, workersRes, clientsRes, customersRes] = await Promise.all([
-          jobService.getEveryJob(),
-          workerService.getAllWorkers(),
-          companyClientService.getAllClients(),
-          customerService.getAllCustomers(),
-        ]);
-        setRawData({
-          jobs: jobsRes,
-          workers: workersRes.data || [],
-          clients: clientsRes.data || [],
-          customers: customersRes.data || [],
-        });
-      } catch (err) {
-        console.error('Error fetching map data:', err);
-        setError('Failed to load map data. Please try again.');
-        setLoading(false);
-      }
-    };
-    fetchRawData();
-  }, []);
+  // Read as soon as the page opens, without waiting for Google Maps. Shared with the other pages, so going back and forth asks once.
+  const jobs = useQuery(queries.jobsNotArchived());
+  const workers = useQuery(queries.workers());
+  const clients = useQuery(queries.clients());
+  const customers = useQuery(queries.customers());
+  const all = [jobs, workers, clients, customers];
+  const failed = all.some((one) => one.isError && !one.data);
+  const rawData = useMemo(
+    () => (jobs.data && workers.data && clients.data && customers.data ? { jobs: jobs.data, workers: workers.data, clients: clients.data, customers: customers.data } : null),
+    [jobs.data, workers.data, clients.data, customers.data]
+  );
 
-  // Step 2: prepare markers once BOTH raw data and Google Maps API are ready.
+  // Prepare the pins once BOTH raw data and Google Maps API are ready.
   // Both jobs and workers now geocode through the same shared Google module
   // (see src/utils/googleGeocoding.ts) — previously workers used a separate,
   // less accurate Nominatim-based path here.
@@ -108,11 +87,16 @@ export const MapsList: React.FC = () => {
     };
   }, [rawData, mapsApiLoaded]);
 
-  // After someone is assigned from Dispatch, reload the jobs so the list and pins catch up.
-  const refreshJobs = async () => {
-    const jobs = await jobService.getEveryJob();
-    setRawData((prev) => (prev ? { ...prev, jobs } : prev));
-  };
+  // After someone is assigned from Dispatch, every list that shows jobs has to catch up.
+  const refreshJobs = () => queryClient.invalidateQueries({ queryKey: ['jobs'] });
+
+  if (failed) {
+    return (
+      <PageWrapper title="Maps" description="Your jobs, team and equipment" showSearch={false}>
+        <LoadFailed what="the map" onRetry={() => all.forEach((one) => one.isError && void one.refetch())} />
+      </PageWrapper>
+    );
+  }
 
   if (loading) {
     return (

@@ -19,7 +19,8 @@ import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
 import RequestQuoteRoundedIcon from '@mui/icons-material/RequestQuoteRounded';
 import type { JobResponse } from '../../../../services/api';
 import type { QuickActionConfig, QuickActionId } from '../../dashboardPreferences';
-import { hasNobody, isOpen, jobPath, nameOfJob } from './homeRules';
+import { jobPath, nameOfJob } from './homeRules';
+import { hasNobody, isOpenJob } from '../../../../utils/openJobs';
 import { Loading } from './homeParts';
 import { useMoney } from './useMoney';
 import * as S from './Home.styles';
@@ -47,7 +48,7 @@ const PICKS: Record<PickId, { title: string; tab?: string; empty: string; jobs: 
     title: 'Which job needs a quote?',
     tab: 'estimate',
     empty: 'Every open job has a price already.',
-    jobs: (jobs) => jobs.filter((job) => isOpen(job) && !job.estimateTotalNet),
+    jobs: (jobs) => jobs.filter((job) => isOpenJob(job) && !job.estimateTotalNet),
   },
   make_invoice: {
     title: 'Which job is it for?',
@@ -59,9 +60,9 @@ const PICKS: Record<PickId, { title: string; tab?: string; empty: string; jobs: 
   choose_worker: {
     title: 'Which job needs someone?',
     empty: 'Every open job has someone going.',
-    jobs: (jobs) => jobs.filter((job) => isOpen(job) && hasNobody(job)),
+    jobs: (jobs) => jobs.filter((job) => isOpenJob(job) && hasNobody(job)),
   },
-  write_message: { title: 'Which job is it about?', tab: 'step-activity', empty: 'You have no open jobs.', jobs: (jobs) => jobs.filter(isOpen) },
+  write_message: { title: 'Which job is it about?', tab: 'step-activity', empty: 'You have no open jobs.', jobs: (jobs) => jobs.filter(isOpenJob) },
 };
 const isPick = (id: QuickActionId): id is PickId => id in PICKS;
 

@@ -248,7 +248,6 @@ The Table component includes custom SVG icons:
 - `MoreOptionsIcon` - Three-dot menu icon
 - `ChevronLeftIcon` - Left arrow for pagination
 - `ChevronRightIcon` - Right arrow for pagination
-- `EllipsisIcon` - Ellipsis for pagination
 
 All icons accept the following props:
 - `width?: number` - Icon width (default: 16)

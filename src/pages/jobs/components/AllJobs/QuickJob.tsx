@@ -5,7 +5,7 @@ import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
 import NearMeOutlinedIcon from '@mui/icons-material/NearMeOutlined';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import type { ClientResponse, CustomerResponse, WorkerResponse } from '../../../../services/api';
-import { MainButton, QuietButton } from '../JobOverview/JobOverview.styles';
+import { MainButton, QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import { JobSiteMap } from '../JobOverview/JobSiteMap';
 import { shortNames } from '../NewJob/newJob';
 import type { Row } from './jobRows';

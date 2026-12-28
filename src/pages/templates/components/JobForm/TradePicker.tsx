@@ -1,8 +1,8 @@
 import React, { useId, useState } from 'react';
 import { useMediaQuery } from '@mui/material';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
-import { Field, Inside, TextBox } from '../../../assets/components/Equipment/Equipment.styles';
-import { Sheet } from '../../../assets/components/Equipment/Sheet';
+import { Field, Inside, TextBox } from '../../../../components/UI/Sheet/Sheet.styles';
+import { Sheet } from '../../../../components/UI/Sheet/Sheet';
 import { kindInfo, LONGEST_LABEL, type NewBox } from './boxes';
 import { TradeIcon } from './TradeIcon';
 import { TRADES, type Trade } from './trades';

@@ -42,7 +42,6 @@ import {
 } from './DocumentsTab.styles';
 import { LoadFailed } from '../../../../../components/UI/LoadFailed';
 
-
 export const DocumentsTab: React.FC = () => {
   const { showSuccess, showError } = useSnackbar();
   const { canEdit, canDelete } = useCompanyRole();
@@ -194,8 +193,8 @@ export const DocumentsTab: React.FC = () => {
                   <TableCell>
                     {doc.validityStartDate || doc.validityEndDate ? (
                       <CellStack>
-                        <CellPrimaryText>{shortDate(doc.validityStartDate)}</CellPrimaryText>
-                        <CellSecondaryText>to {shortDate(doc.validityEndDate)}</CellSecondaryText>
+                        {doc.validityStartDate && <CellPrimaryText>From {shortDate(doc.validityStartDate)}</CellPrimaryText>}
+                        {doc.validityEndDate && <CellSecondaryText>Until {shortDate(doc.validityEndDate)}</CellSecondaryText>}
                       </CellStack>
                     ) : (
                       <CellSecondaryText>No expiry</CellSecondaryText>

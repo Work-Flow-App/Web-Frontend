@@ -5,10 +5,11 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import type { JobResponse } from '../../../../services/api';
 import { WorkerFace } from './WorkerFace';
-import { currentStepIndex, firstName, plural } from './jobRules';
+import { currentStepIndex } from './jobRules';
 import { changesOf, changesText, gapsText, giveAll, peopleFor, stepsWith, teamOf, toggleEverywhere, toggleOn, type Team } from './teamRules';
 import type { JobSteps } from './useJobSteps';
 import * as S from './ChooseTeam.styles';
+import { firstName, plural } from '../../../../utils/words';
 
 /** With fewer people than this, everyone fits on screen and a search box is only in the way */
 const SEARCH_FROM = 9;

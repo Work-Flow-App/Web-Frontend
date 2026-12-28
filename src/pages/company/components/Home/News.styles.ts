@@ -2,9 +2,9 @@ import { ButtonBase, styled } from '@mui/material';
 import { Bold, rem } from '../../../../components/UI/Typography/utility';
 import { floowColors } from '../../../../theme/colors';
 import { Colours, NIGHT } from './Home.styles';
+import { hide$ } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const hide$ = { shouldForwardProp: (p: PropertyKey) => !String(p).startsWith('$') };
 const PHONE = '@container home (max-width: 559.98px)';
 const lines = (number: number) => ({ display: '-webkit-box', WebkitBoxOrient: 'vertical' as const, WebkitLineClamp: number, overflow: 'hidden' });
 

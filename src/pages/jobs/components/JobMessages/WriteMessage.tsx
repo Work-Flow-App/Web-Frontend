@@ -4,11 +4,12 @@ import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded';
 import AttachFileRoundedIcon from '@mui/icons-material/AttachFileRounded';
 import type { StepCommentCreateRequestTypeEnum } from '../../../../../workflow-api';
 import { PickMenu } from '../JobOverview/PickMenu';
-import { firstName, joinNames } from '../JobOverview/jobRules';
+import { joinNames } from '../JobOverview/jobRules';
 import { WorkerFace } from '../JobOverview/WorkerFace';
 import { insertName, nameBeingTyped, namedIn, suggestFor, type Mentionable } from './mentions';
 import { TYPE_NAMES, WRITABLE_TYPES } from './messages';
 import * as S from './JobMessages.styles';
+import { firstName } from '../../../../utils/words';
 
 interface WriteMessageProps {
   steps: { value: number; label: string }[];

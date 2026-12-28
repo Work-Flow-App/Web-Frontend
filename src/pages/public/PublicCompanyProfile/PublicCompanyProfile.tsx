@@ -9,9 +9,9 @@ import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
 import FormatQuoteRoundedIcon from '@mui/icons-material/FormatQuoteRounded';
 import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import { Loader } from '../../../components/UI/Loader/Loader';
-import { companyService } from '../../../services/api';
+import { queries } from '../../../services/queries';
 import { getInitials } from '../../../utils/getInitials';
-import { MainButton } from '../../jobs/components/JobOverview/JobOverview.styles';
+import { MainButton } from '../../../components/UI/PageParts/PageParts.styles';
 import { Certificate } from './Certificate';
 import { VIEWS, linkOf, paperOf, placeOf, workOf, type View, type Work } from './pageRules';
 import * as S from './PublicCompanyProfile.styles';
@@ -59,10 +59,10 @@ const WorkPicture: React.FC<{ work: Work }> = ({ work }) => {
 export const PublicCompanyProfile: React.FC = () => {
   const { publicId = '' } = useParams<{ publicId: string }>();
   const [params, setParams] = useSearchParams();
-  const ask = { enabled: Boolean(publicId), refetchOnWindowFocus: false };
-  const profile = useQuery({ ...ask, queryKey: ['public', publicId, 'profile'], queryFn: async () => (await companyService.getPublicProfile(publicId)).data });
-  const posts = useQuery({ ...ask, queryKey: ['public', publicId, 'posts'], queryFn: async () => (await companyService.getPublicPosts(publicId)).data ?? [] });
-  const documents = useQuery({ ...ask, queryKey: ['public', publicId, 'documents'], queryFn: async () => (await companyService.getPublicDocuments(publicId)).data ?? [] });
+  const enabled = Boolean(publicId);
+  const profile = useQuery({ ...queries.publicProfile(publicId), enabled });
+  const posts = useQuery({ ...queries.publicPosts(publicId), enabled });
+  const documents = useQuery({ ...queries.publicDocuments(publicId), enabled });
 
   const works = useMemo(() => (posts.data ?? []).map(workOf), [posts.data]);
   const papers = useMemo(() => (documents.data ?? []).map((one) => paperOf(one, dayjs().format('YYYY-MM-DD'))), [documents.data]);

@@ -17,16 +17,17 @@ import { buildFieldDefaultValues, getMissingRequiredFieldLabels } from '../../ut
 import { changedAnswers, untouchedTicks } from '../../utils/changedAnswers';
 import { useFileViewer } from '../../../../components/UI/FileViewer';
 import { AskDialog } from '../../../../components/UI/AskDialog';
-import { FormFace } from '../TrafficLight/FormFace';
-import { PickList } from '../TrafficLight/PickList';
+import { FormFace } from '../../../../components/UI/FormFace/FormFace';
+import { PickList } from '../../../../components/UI/PickList/PickList';
 import { useCheckForm } from '../TrafficLight/useCheckForm';
 import { useSendForm } from '../TrafficLight/useSendForm';
-import { checkedByField, firstNameOf, isFinished, lightOf, officeCanAnswer, problemsOf, sentenceOf, stepsOf, titleOf } from '../TrafficLight/lights';
+import { checkedByField, isFinished, lightOf, officeCanAnswer, problemsOf, sentenceOf, stepsOf, titleOf } from '../TrafficLight/lights';
 import { Plain, Strong } from '../TrafficLight/TrafficLight.styles';
 import { FormFiles } from './FormFiles';
 import { SheetQuestion } from './SheetQuestion';
 import { FILES_FROM, filesOf, filesTitle } from './files';
 import * as S from './FormSheet.styles';
+import { firstName } from '../../../../utils/words';
 
 const FORMS = '/company/forms';
 
@@ -53,7 +54,7 @@ export const FormSheet: React.FC<{ form: FormSubmissionResponse }> = ({ form }) 
   const changed = useMemo(() => changedAnswers(values, typed, editable), [values, typed, editable]);
 
   const worker = workers.find((w) => w.id === form.workerId);
-  const who = firstNameOf(form.workerName);
+  const who = firstName(form.workerName, 'Someone');
   const phone = worker?.mobile || worker?.telephone;
   const status = (form.status ?? '').toUpperCase();
   const isDraft = !isFinished(form) && status !== 'SENT' && status !== 'IN_PROGRESS';

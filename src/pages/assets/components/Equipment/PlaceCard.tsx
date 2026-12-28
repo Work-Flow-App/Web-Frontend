@@ -2,7 +2,7 @@ import React from 'react';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import type { WorkerResponse } from '../../../../services/api';
-import { FormFace } from '../../../forms/components/TrafficLight/FormFace';
+import { FormFace } from '../../../../components/UI/FormFace/FormFace';
 import { daysLate, dueText, type Place, type Tool } from './holdings';
 import { ToolPicture } from './ToolPicture';
 import * as S from './Equipment.styles';

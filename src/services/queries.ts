@@ -335,6 +335,26 @@ export const queries = {
     }),
 
   /** The company's own certificates, licences and insurance. */
+  /** What a customer sees without logging in */
+  publicProfile: (publicId: string) =>
+    queryOptions({
+      queryKey: ['public', publicId, 'profile'],
+      queryFn: async () => (await companyService.getPublicProfile(publicId)).data,
+      refetchOnWindowFocus: false,
+    }),
+  publicPosts: (publicId: string) =>
+    queryOptions({
+      queryKey: ['public', publicId, 'posts'],
+      queryFn: async () => (await companyService.getPublicPosts(publicId)).data ?? [],
+      refetchOnWindowFocus: false,
+    }),
+  publicDocuments: (publicId: string) =>
+    queryOptions({
+      queryKey: ['public', publicId, 'documents'],
+      queryFn: async () => (await companyService.getPublicDocuments(publicId)).data ?? [],
+      refetchOnWindowFocus: false,
+    }),
+
   companyDocuments: () =>
     queryOptions({
       queryKey: ['company', 'documents'],

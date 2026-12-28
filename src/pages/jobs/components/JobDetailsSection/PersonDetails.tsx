@@ -18,7 +18,8 @@ import type { ClientResponse, CustomerResponse } from '../../../../services/api'
 import type { PlaceDetails } from '../../../../components/UI/GoogleMap/GoogleMap.types';
 import { copyToClipboard } from '../../../../utils/clipboard';
 import { getInitials } from '../../../../utils/getInitials';
-import { Field, Label, MainButton, QuietButton, Row } from '../JobOverview/JobOverview.styles';
+import { Label, Row } from '../JobOverview/JobOverview.styles';
+import { Field, MainButton, QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
 import { AddressPicker } from './AddressPicker';
 import { addressOf, closeOnEscape, customerAddress, normName, type PartyKind, type PartyRecord } from './party';
 import type { People, PersonChanges } from './usePeople';

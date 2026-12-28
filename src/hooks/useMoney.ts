@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useCurrency } from '../../../../contexts/CurrencyContext';
+import { useCurrency } from '../contexts/CurrencyContext';
 
 /** Money in the company's currency, without empty pennies: £500, £12.50 */
 export const useMoney = () => {

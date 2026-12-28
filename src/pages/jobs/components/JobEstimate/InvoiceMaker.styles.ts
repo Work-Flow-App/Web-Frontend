@@ -3,12 +3,11 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { Field, MainButton, QuietButton, muted } from '../JobOverview/JobOverview.styles';
+import { Field, MainButton, QuietButton } from '../../../../components/UI/PageParts/PageParts.styles';
+import { calm, isDark, muted } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const ground = (theme: Theme) => (isDark(theme) ? '#15181D' : '#EDF0EA');
-const calm = { '@media (prefers-reduced-motion: reduce)': { animation: 'none', transition: 'none' } };
 const appear = keyframes`from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; }`;
 const glow = keyframes`from { background-color: #D3F59B; } to { background-color: #F1FCE0; }`;
 

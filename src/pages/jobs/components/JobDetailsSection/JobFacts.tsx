@@ -5,7 +5,8 @@ import type { PlaceDetails } from '../../../../components/UI/GoogleMap/GoogleMap
 import { isAddressField, parseAddressFieldValue, rebuildFieldValuesForResend } from '../../../../utils/customAddressField';
 import { isPhoneField } from '../../../../utils/customPhoneField';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
-import { Field, MainButton, QuietButton, Row, TextField } from '../JobOverview/JobOverview.styles';
+import { Row } from '../JobOverview/JobOverview.styles';
+import { Field, MainButton, QuietButton, TextField } from '../../../../components/UI/PageParts/PageParts.styles';
 import { AddressPicker } from './AddressPicker';
 import { answerText, fieldName, rawAnswer, sortFacts } from './facts';
 import { FactTile } from './FactTile';

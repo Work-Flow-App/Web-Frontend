@@ -5,17 +5,19 @@ import dayjs from 'dayjs';
 import { queries } from '../../../../services/queries';
 import type { CardId } from '../../dashboardPreferences';
 import { Bars, ShareBars } from './charts';
-import { addedByDay, averageByMonth, bestAreas, bestCustomers, bestWork, count, invoicedByMonth, nextDays } from './homeRules';
+import { addedByDay, averageByMonth, bestAreas, bestCustomers, bestWork, invoicedByMonth, nextDays } from './homeRules';
 import { FlowBoard } from './Flow';
 import { Invoiced, MoneyYear, Quotes } from './MoneyParts';
 import { BusyDays, FromNewest } from './boxes';
 import { News } from './News';
-import { LoadFailed, Loading } from './homeParts';
+import { BoxFailed, Loading } from './homeParts';
 import type { HomeData } from './useHome';
 import { useMoney } from './useMoney';
 import * as S from './Home.styles';
+import { floowColors } from '../../../../theme/colors';
+import { plural } from '../../../../utils/words';
 
-const RED = '#D13A2C';
+const RED = floowColors.ui.dangerFill;
 const AMBER = '#F0A52B';
 const GREEN = '#5C9110';
 
@@ -50,7 +52,7 @@ const MoneyRoad: React.FC<{ home: HomeData; onInvoice: () => void; onWorker: () 
   const navigate = useNavigate();
   const say = useMoney();
   const { stats, money } = home;
-  if (!stats || !money) return home.failed.length ? <LoadFailed /> : <Loading rows={3} />;
+  if (!stats || !money) return home.failed.length ? <BoxFailed /> : <Loading rows={3} />;
   const nobody = home.missing.filter((one) => one.what === 'Nobody is going').length;
   const late = home.stages.reduce((sum, stage) => sum + stage.late, 0);
   const stops = [
@@ -95,7 +97,7 @@ interface CardProps {
 export const CardInside: React.FC<CardProps> = ({ id, home, now, short, onInvoice, onWorker }) => {
   const say = useMoney();
   const { jobs } = home;
-  const waiting = home.failed.length ? <LoadFailed /> : <Loading />;
+  const waiting = home.failed.length ? <BoxFailed /> : <Loading />;
   if (id === 'money_invoiced') return <Invoiced now={now} short={short} />;
   if (id === 'money_quotes') return <Quotes money={home.money} failed={home.failed.length > 0} />;
   if (id === 'money_year') return <MoneyYear now={now} short={short} />;
@@ -112,8 +114,8 @@ export const CardInside: React.FC<CardProps> = ({ id, home, now, short, onInvoic
     const booked = days.reduce((sum, day) => sum + day.jobs, 0);
     return (
       <>
-        <Heading title="The next 7 days" say={booked ? (total ? `${say(total)} booked` : `${count(booked, 'job')} booked`) : 'Nothing booked yet'} note={booked ? `${count(booked, 'job')} with a date` : 'Jobs show here once they have a date.'} />
-        <Bars points={days.map((day) => ({ label: day.label, value: total ? day.value : day.jobs, note: day.jobs ? count(day.jobs, 'job') : 'Free' }))} say={total ? say : String} at={0} />
+        <Heading title="The next 7 days" say={booked ? (total ? `${say(total)} booked` : `${plural(booked, 'job')} booked`) : 'Nothing booked yet'} note={booked ? `${plural(booked, 'job')} with a date` : 'Jobs show here once they have a date.'} />
+        <Bars points={days.map((day) => ({ label: day.label, value: total ? day.value : day.jobs, note: day.jobs ? plural(day.jobs, 'job') : 'Free' }))} say={total ? say : String} at={0} />
       </>
     );
   }

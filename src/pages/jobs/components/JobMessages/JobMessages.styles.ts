@@ -3,14 +3,12 @@ import type { Theme } from '@mui/material/styles';
 import { rem, Bold } from '../../../../components/UI/Typography/utility';
 import { brandFocusColor } from '../../../../theme/brandSurfaces';
 import { floowColors } from '../../../../theme/colors';
-import { muted } from '../JobOverview/JobOverview.styles';
+import { isDark, muted, soft } from '../../../../theme/styleHelpers';
 
 const { lime: LIME, ink: INK } = floowColors.brand;
-const isDark = (theme: Theme) => theme.palette.mode === 'dark';
 const focusRing = (theme: Theme) => ({
   '&:focus-visible': { outline: `2px solid ${brandFocusColor(theme)}`, outlineOffset: 2 },
 });
-const soft = (theme: Theme) => (isDark(theme) ? alpha(floowColors.white, 0.08) : '#F1F3EE');
 
 export const Layout = styled(Box)(({ theme }) => ({
   display: 'grid',

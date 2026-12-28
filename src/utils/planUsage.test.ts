@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCells, buildPlanMeters, seatsInUse } from './planUsage';
+import { buildCells, buildPlanMeters, noJobsLeft, seatsInUse } from './planUsage';
 
 describe('plan usage', () => {
   it('counts seats the way the backend does, not just active workers', () => {
@@ -7,6 +7,10 @@ describe('plan usage', () => {
     expect(seatsInUse({ activeWorkers: 2 })).toBe(2);
     const [seats] = buildPlanMeters({ activeWorkers: 2, seatsUsed: 3, seatsLimit: 3, seatsWarningThresholdReached: true });
     expect(seats).toMatchObject({ note: 'Limit reached', level: 'full' });
+  });
+
+  it('knows when the month has no jobs left, and never says so while it isn’t sure', () => {
+    expect([{ jobsUsedThisMonth: 10, jobsLimit: 10 }, { jobsUsedThisMonth: 9, jobsLimit: 10 }, { jobsUsedThisMonth: 4 }, undefined].map((usage) => noJobsLeft(usage))).toEqual([true, false, false, false]);
   });
 
   it('says what is left', () => {
