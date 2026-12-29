@@ -1,11 +1,11 @@
 import { Box, FormControl, styled } from '@mui/material';
 import { rem } from '../../Typography/utility';
 
-export const StyledFormControl = styled(FormControl)(({ theme: {} }) => ({
+export const StyledFormControl = styled(FormControl)({
   width: '100%',
   rowGap: rem(6),
   outline: 'none',
-}));
+});
 
 export const StyledTextArea = styled('textarea')(({ theme: { spacing, palette, typography, shape } }) => ({
   width: '100%',
@@ -74,9 +74,9 @@ export const ErrorWrapper = styled(Box)(({ theme }) => ({
   marginTop: rem(4),
 }));
 
-export const TextAreaWrapper = styled(Box)(({ theme: {} }) => ({
+export const TextAreaWrapper = styled(Box)({
   position: 'relative',
-}));
+});
 
 export const TextAreaLabel = styled('label')(({ theme }) => ({
   fontSize: rem(14),

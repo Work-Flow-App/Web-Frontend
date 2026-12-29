@@ -3,6 +3,7 @@ import { ClientFormSchema, type ClientFormData } from '../../schema/ClientFormSc
 import { SetupFormWrapper } from '../../../../components/UI/SetupFormWrapper';
 import { ClientFormFields } from '../ClientFormFields';
 import { Loader } from '../../../../components/UI';
+import { LoadFailed } from '../../../../components/UI/LoadFailed';
 import { companyClientService, type ClientCreateRequest } from '../../../../services/api';
 import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../../utils/errorHandler';
@@ -21,6 +22,8 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, clientId,
   const { updateModalTitle, updateGlobalModalInnerConfig } = useGlobalModalInnerContext();
   const [clientData, setClientData] = useState<Partial<ClientFormData> | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
 
   // Set modal title and button text based on mode
   useEffect(() => {
@@ -38,6 +41,7 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, clientId,
       if (clientId) {
         try {
           setIsLoading(true);
+          setFailed(false);
           const response = await companyClientService.getClientById(clientId);
           const client = response.data;
 
@@ -52,6 +56,7 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, clientId,
         } catch (error) {
           console.error('Error fetching client:', error);
           showError(extractErrorMessage(error, 'Failed to load client data'));
+          setFailed(true);
         } finally {
           setIsLoading(false);
         }
@@ -59,7 +64,7 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, clientId,
     };
 
     fetchClientData();
-  }, [clientId, showError]);
+  }, [clientId, showError, tries]);
 
   const handleSubmit = useCallback(
     async (data: ClientFormData) => {
@@ -107,6 +112,10 @@ export const SetupForm: React.FC<SetupFormProps> = ({ isModal = false, clientId,
 
   if (isLoading) {
     return <Loader />;
+  }
+  // Never an empty form: saving it would wipe the client
+  if (failed) {
+    return <LoadFailed what="this client" onRetry={() => setTries((now) => now + 1)} />;
   }
 
   return (

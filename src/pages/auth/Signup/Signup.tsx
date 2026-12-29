@@ -30,6 +30,7 @@ import * as styles from '../Login/styles';
 import { ResendConfirmationButton } from './ResendConfirmationButton';
 import { SignupFormSchema } from './SignupSchema';
 import type { SignupFormData } from './ISignup';
+import { trackEvent } from '../../../utils/analytics';
 
 /** What the login page's "I'm new here" tab passes on */
 export const Signup: React.FC = () => {
@@ -77,6 +78,7 @@ export const Signup: React.FC = () => {
       },
       {
         onSuccess: () => {
+          trackEvent('sign_up', { method: 'password', role: 'company' });
           setSubmittedEmail(data.email);
           setSignupSuccess(true);
         },
@@ -139,6 +141,7 @@ export const Signup: React.FC = () => {
       <AuthTabs active="signup" onSelect={(mode) => mode === 'login' && navigate('/login')} />
 
       <GoogleAuthButton
+        analyticsEvent="sign_up"
         onStart={() => setGoogleError(null)}
         onError={(msg) => setGoogleError(msg)}
       />

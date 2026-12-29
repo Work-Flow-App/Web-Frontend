@@ -8,11 +8,6 @@ export interface IInputStyles {
   error?: SxProps;
 }
 
-export interface IAdornment {
-  disabled?: boolean;
-  icon?: string;
-}
-
 export interface InputProps {
   withRequiredBorder?: boolean;
   name: string;

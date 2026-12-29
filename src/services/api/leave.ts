@@ -46,6 +46,8 @@ export interface LeaveRequestResponse {
   endDate: string;
   reason?: string;
   status: LeaveStatus;
+  decisionByUsername?: string;
+  decisionAt?: string;
   decisionNote?: string;
   createdAt?: string;
 }

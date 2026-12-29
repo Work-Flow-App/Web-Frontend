@@ -103,7 +103,7 @@ export const StyledTabs = styled(Tabs)(({ theme }) => ({
 }));
 
 export const StyledTab = styled(Tab)(({ theme }) => ({
-  fontFamily: "'Manrope', sans-serif",
+  fontFamily: "'Inter', sans-serif",
   fontWeight: 600,
   fontSize: rem(14.5),
   textTransform: 'none',

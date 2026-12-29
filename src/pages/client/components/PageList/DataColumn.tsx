@@ -1,4 +1,6 @@
 import type { ITableColumn } from '../../../../components/UI/Table/ITable';
+import { PhoneLink } from '../../../../components/UI/PhoneLink';
+import { shortDate } from '../../../../utils/shortDate';
 import { MemberInfo, MemberName, MemberEmail } from '../../../../components/UI/Table/Table.styles';
 
 export interface ClientTableRow {
@@ -18,9 +20,11 @@ export const columns: ITableColumn<ClientTableRow>[] = [
     accessor: 'addedOn',
     sortable: true,
     width: 'auto',
+    render: (row) => shortDate(row.addedOn),
   },
   {
     id: 'name',
+    title: true,
     label: 'Client',
     accessor: 'name',
     sortable: true,
@@ -38,6 +42,7 @@ export const columns: ITableColumn<ClientTableRow>[] = [
     accessor: 'telephone',
     sortable: true,
     width: 'auto',
+    render: (row) => <PhoneLink phone={row.telephone} />,
   },
   {
     id: 'mobile',
@@ -45,6 +50,7 @@ export const columns: ITableColumn<ClientTableRow>[] = [
     accessor: 'mobile',
     sortable: true,
     width: 'auto',
+    render: (row) => <PhoneLink phone={row.mobile} />,
   },
   {
     id: 'address',

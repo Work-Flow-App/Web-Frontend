@@ -69,6 +69,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
   className,
   showDirections = false,
   confirmBeforeSelect = false,
+  autoFocusSearch = false,
 }) => {
   const resolvedHeight = typeof height === 'number' ? `${height}px` : height;
 
@@ -291,6 +292,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({
           onPlaceSelect={handlePlaceSelect}
           placeholder="Search for a location..."
           defaultValue={searchInitialValue}
+          autoFocus={autoFocusSearch}
         />
       )}
       {manualAddressHint && (

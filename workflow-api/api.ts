@@ -44,6 +44,9 @@ export interface AddressResponse {
     'latitude'?: number;
     'longitude'?: number;
 }
+export interface AiStatusResponse {
+    'enabled'?: boolean;
+}
 export interface AssetAssignmentCreateRequest {
     'assetId'?: number;
     'jobId'?: number;
@@ -212,11 +215,28 @@ export interface AssetValueResponse {
     'valueAsOfDate'?: string;
 }
 export interface AuthenticationResponse {
+    'userId'?: string;
+    'sessionId'?: string;
+    'installationId'?: string;
+    'installationProof'?: string;
+    'revocationCapability'?: string;
     'accessToken'?: string;
     'refreshToken'?: string;
     'tokenType'?: string;
     'expiresIn'?: number;
 }
+export interface ChangePlanRequest {
+    'planType': ChangePlanRequestPlanTypeEnum;
+}
+
+export const ChangePlanRequestPlanTypeEnum = {
+    Free: 'FREE',
+    Starter: 'STARTER',
+    Professional: 'PROFESSIONAL'
+} as const;
+
+export type ChangePlanRequestPlanTypeEnum = typeof ChangePlanRequestPlanTypeEnum[keyof typeof ChangePlanRequestPlanTypeEnum];
+
 export interface ClientCreateRequest {
     'name': string;
     'email'?: string;
@@ -489,6 +509,36 @@ export interface DashboardPreferencesUpdateRequest {
     'primaryWorkflowId'?: number;
     'widgets'?: Array<WidgetPreference>;
     'quickActions'?: Array<QuickActionPreference>;
+}
+export interface DescribeWorkRequest {
+    'beforeAttachmentId': number;
+    'afterAttachmentId': number;
+}
+export interface DescribeWorkResponse {
+    'summary'?: string;
+    'completedWorks'?: Array<string>;
+}
+export interface DeviceBindingRequest {
+    'installationId': string;
+    'pushToken': string;
+    'platform': DeviceBindingRequestPlatformEnum;
+    'registrationSequence': number;
+}
+
+export const DeviceBindingRequestPlatformEnum = {
+    Android: 'ANDROID',
+    Ios: 'IOS',
+    Web: 'WEB'
+} as const;
+
+export type DeviceBindingRequestPlatformEnum = typeof DeviceBindingRequestPlatformEnum[keyof typeof DeviceBindingRequestPlatformEnum];
+
+export interface DeviceBindingResponse {
+    'bindingId'?: string;
+    'sessionId'?: string;
+    'installationId'?: string;
+    'bindingVersion'?: number;
+    'active'?: boolean;
 }
 export interface DeviceTokenRegisterRequest {
     'pushToken': string;
@@ -1170,7 +1220,7 @@ export interface LoginRequest {
     'password': string;
 }
 export interface LogoutRequest {
-    'refreshToken': string;
+    'refreshToken'?: string;
 }
 export interface MemberInvitationCheckResponse {
     'valid'?: boolean;
@@ -1369,6 +1419,7 @@ export interface NotificationPreferencesUpdateRequest {
 }
 export interface NotificationResponse {
     'id'?: number;
+    'eventRef'?: string;
     'type'?: NotificationResponseTypeEnum;
     'title'?: string;
     'message'?: string;
@@ -1488,6 +1539,10 @@ export interface ResetPasswordRequest {
     'email': string;
     'code': string;
     'newPassword': string;
+}
+export interface SessionRevocationRequest {
+    'sessionId'?: string;
+    'revocationCapability'?: string;
 }
 export interface SignupRequest {
     'username': string;
@@ -1671,6 +1726,10 @@ export interface SubscriptionStatusResponse {
     'trialEndsAt'?: string;
     'currentPeriodEnd'?: string;
     'accessAllowed'?: boolean;
+    'planType'?: SubscriptionStatusResponsePlanTypeEnum;
+    'extraUserSeats'?: number;
+    'extraStorageBlocks'?: number;
+    'hasPaddleSubscription'?: boolean;
 }
 
 export const SubscriptionStatusResponseStatusEnum = {
@@ -1683,7 +1742,20 @@ export const SubscriptionStatusResponseStatusEnum = {
 } as const;
 
 export type SubscriptionStatusResponseStatusEnum = typeof SubscriptionStatusResponseStatusEnum[keyof typeof SubscriptionStatusResponseStatusEnum];
+export const SubscriptionStatusResponsePlanTypeEnum = {
+    Free: 'FREE',
+    Starter: 'STARTER',
+    Professional: 'PROFESSIONAL'
+} as const;
 
+export type SubscriptionStatusResponsePlanTypeEnum = typeof SubscriptionStatusResponsePlanTypeEnum[keyof typeof SubscriptionStatusResponsePlanTypeEnum];
+
+export interface TidyTextRequest {
+    'text'?: string;
+}
+export interface TidyTextResponse {
+    'text'?: string;
+}
 export interface UpdateSubscriptionAddonsRequest {
     'extraSeats'?: number;
     'extraStorageBlocks'?: number;
@@ -1698,6 +1770,10 @@ export interface UsageSummaryResponse {
     'activeWorkers'?: number;
     'seatsLimit'?: number;
     'seatsWarningThresholdReached'?: boolean;
+    'seatsUsed'?: number;
+    'documentsUsedThisMonth'?: number;
+    'documentsLimit'?: number;
+    'documentsWarningThresholdReached'?: boolean;
 }
 export interface VerifyEmailRequest {
     'token': string;
@@ -1863,6 +1939,19 @@ export interface WorkerUpdateRequest {
     'mobile'?: string;
     'email': string;
 }
+export interface WorkerUpgradeRequest {
+    'companyRole': WorkerUpgradeRequestCompanyRoleEnum;
+}
+
+export const WorkerUpgradeRequestCompanyRoleEnum = {
+    CompanyAdmin: 'COMPANY_ADMIN',
+    Manager: 'MANAGER',
+    Editor: 'EDITOR',
+    Viewer: 'VIEWER'
+} as const;
+
+export type WorkerUpgradeRequestCompanyRoleEnum = typeof WorkerUpgradeRequestCompanyRoleEnum[keyof typeof WorkerUpgradeRequestCompanyRoleEnum];
+
 export interface WorkerWeeklyHoursResponse {
     'workerId'?: number;
     'weekStart'?: string;
@@ -1970,6 +2059,266 @@ export interface WorkflowWithStepsResponse {
     'description'?: string;
     'steps'?: Array<WorkflowStepResponse>;
 }
+
+/**
+ * AIAssistApi - axios parameter creator
+ */
+export const AIAssistApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on a job step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiDescribeWork: async (stepId: number, describeWorkRequest: DescribeWorkRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'stepId' is not null or undefined
+            assertParamExists('aiDescribeWork', 'stepId', stepId)
+            // verify required parameter 'describeWorkRequest' is not null or undefined
+            assertParamExists('aiDescribeWork', 'describeWorkRequest', describeWorkRequest)
+            const localVarPath = `/api/v1/job-workflow-steps/{stepId}/ai/describe-work`
+                .replace(`{${"stepId"}}`, encodeURIComponent(String(stepId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(describeWorkRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Whether AI features are turned on (any logged-in user)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiStatus: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/ai/status`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for a job step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiTidyText: async (stepId: number, tidyTextRequest: TidyTextRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'stepId' is not null or undefined
+            assertParamExists('aiTidyText', 'stepId', stepId)
+            // verify required parameter 'tidyTextRequest' is not null or undefined
+            assertParamExists('aiTidyText', 'tidyTextRequest', tidyTextRequest)
+            const localVarPath = `/api/v1/job-workflow-steps/{stepId}/ai/tidy-text`
+                .replace(`{${"stepId"}}`, encodeURIComponent(String(stepId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(tidyTextRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * AIAssistApi - functional programming interface
+ */
+export const AIAssistApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = AIAssistApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on a job step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async aiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DescribeWorkResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.aiDescribeWork(stepId, describeWorkRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AIAssistApi.aiDescribeWork']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Whether AI features are turned on (any logged-in user)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async aiStatus(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AiStatusResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.aiStatus(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AIAssistApi.aiStatus']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for a job step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async aiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TidyTextResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.aiTidyText(stepId, tidyTextRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AIAssistApi.aiTidyText']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * AIAssistApi - factory interface
+ */
+export const AIAssistApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = AIAssistApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on a job step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig): AxiosPromise<DescribeWorkResponse> {
+            return localVarFp.aiDescribeWork(stepId, describeWorkRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Whether AI features are turned on (any logged-in user)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiStatus(options?: RawAxiosRequestConfig): AxiosPromise<AiStatusResponse> {
+            return localVarFp.aiStatus(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for a job step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        aiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig): AxiosPromise<TidyTextResponse> {
+            return localVarFp.aiTidyText(stepId, tidyTextRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * AIAssistApi - object-oriented interface
+ */
+export class AIAssistApi extends BaseAPI {
+    /**
+     * 
+     * @summary Write up the work carried out from a before and an after photo on a job step
+     * @param {number} stepId 
+     * @param {DescribeWorkRequest} describeWorkRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public aiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig) {
+        return AIAssistApiFp(this.configuration).aiDescribeWork(stepId, describeWorkRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Whether AI features are turned on (any logged-in user)
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public aiStatus(options?: RawAxiosRequestConfig) {
+        return AIAssistApiFp(this.configuration).aiStatus(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Tidy up comment text with AI for a job step
+     * @param {number} stepId 
+     * @param {TidyTextRequest} tidyTextRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public aiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig) {
+        return AIAssistApiFp(this.configuration).aiTidyText(stepId, tidyTextRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
 
 /**
  * AssetAssignmentsApi - axios parameter creator
@@ -3546,13 +3895,11 @@ export const AuthenticationApiAxiosParamCreator = function (configuration?: Conf
         },
         /**
          * 
-         * @param {LogoutRequest} logoutRequest 
+         * @param {LogoutRequest} [logoutRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authLogout: async (logoutRequest: LogoutRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'logoutRequest' is not null or undefined
-            assertParamExists('authLogout', 'logoutRequest', logoutRequest)
+        authLogout: async (logoutRequest?: LogoutRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/v1/auth/logout`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -3727,6 +4074,45 @@ export const AuthenticationApiAxiosParamCreator = function (configuration?: Conf
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(resetPasswordRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {SessionRevocationRequest} sessionRevocationRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authRevokeSession: async (sessionRevocationRequest: SessionRevocationRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'sessionRevocationRequest' is not null or undefined
+            assertParamExists('authRevokeSession', 'sessionRevocationRequest', sessionRevocationRequest)
+            const localVarPath = `/api/v1/auth/session-revocations`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(sessionRevocationRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -3936,11 +4322,11 @@ export const AuthenticationApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @param {LogoutRequest} logoutRequest 
+         * @param {LogoutRequest} [logoutRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async authLogout(logoutRequest: LogoutRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async authLogout(logoutRequest?: LogoutRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.authLogout(logoutRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['AuthenticationApi.authLogout']?.[localVarOperationServerIndex]?.url;
@@ -3991,6 +4377,18 @@ export const AuthenticationApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.authResetPassword(resetPasswordRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['AuthenticationApi.authResetPassword']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {SessionRevocationRequest} sessionRevocationRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authRevokeSession(sessionRevocationRequest: SessionRevocationRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authRevokeSession(sessionRevocationRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthenticationApi.authRevokeSession']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -4079,11 +4477,11 @@ export const AuthenticationApiFactory = function (configuration?: Configuration,
         },
         /**
          * 
-         * @param {LogoutRequest} logoutRequest 
+         * @param {LogoutRequest} [logoutRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authLogout(logoutRequest: LogoutRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+        authLogout(logoutRequest?: LogoutRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.authLogout(logoutRequest, options).then((request) => request(axios, basePath));
         },
         /**
@@ -4120,6 +4518,15 @@ export const AuthenticationApiFactory = function (configuration?: Configuration,
          */
         authResetPassword(resetPasswordRequest: ResetPasswordRequest, options?: RawAxiosRequestConfig): AxiosPromise<PasswordResetResponse> {
             return localVarFp.authResetPassword(resetPasswordRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {SessionRevocationRequest} sessionRevocationRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authRevokeSession(sessionRevocationRequest: SessionRevocationRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.authRevokeSession(sessionRevocationRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -4196,11 +4603,11 @@ export class AuthenticationApi extends BaseAPI {
 
     /**
      * 
-     * @param {LogoutRequest} logoutRequest 
+     * @param {LogoutRequest} [logoutRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public authLogout(logoutRequest: LogoutRequest, options?: RawAxiosRequestConfig) {
+    public authLogout(logoutRequest?: LogoutRequest, options?: RawAxiosRequestConfig) {
         return AuthenticationApiFp(this.configuration).authLogout(logoutRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -4241,6 +4648,16 @@ export class AuthenticationApi extends BaseAPI {
      */
     public authResetPassword(resetPasswordRequest: ResetPasswordRequest, options?: RawAxiosRequestConfig) {
         return AuthenticationApiFp(this.configuration).authResetPassword(resetPasswordRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {SessionRevocationRequest} sessionRevocationRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public authRevokeSession(sessionRevocationRequest: SessionRevocationRequest, options?: RawAxiosRequestConfig) {
+        return AuthenticationApiFp(this.configuration).authRevokeSession(sessionRevocationRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -7448,6 +7865,49 @@ export const CompanyMembersApiAxiosParamCreator = function (configuration?: Conf
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @param {number} workerId 
+         * @param {WorkerUpgradeRequest} workerUpgradeRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        companyMemberUpgradeWorkerToMember: async (workerId: number, workerUpgradeRequest: WorkerUpgradeRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'workerId' is not null or undefined
+            assertParamExists('companyMemberUpgradeWorkerToMember', 'workerId', workerId)
+            // verify required parameter 'workerUpgradeRequest' is not null or undefined
+            assertParamExists('companyMemberUpgradeWorkerToMember', 'workerUpgradeRequest', workerUpgradeRequest)
+            const localVarPath = `/api/v1/companies/members/upgrade-worker/{workerId}`
+                .replace(`{${"workerId"}}`, encodeURIComponent(String(workerId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(workerUpgradeRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -7528,6 +7988,19 @@ export const CompanyMembersApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['CompanyMembersApi.companyMemberRemoveMember']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @param {number} workerId 
+         * @param {WorkerUpgradeRequest} workerUpgradeRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async companyMemberUpgradeWorkerToMember(workerId: number, workerUpgradeRequest: WorkerUpgradeRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MemberResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.companyMemberUpgradeWorkerToMember(workerId, workerUpgradeRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['CompanyMembersApi.companyMemberUpgradeWorkerToMember']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -7589,6 +8062,16 @@ export const CompanyMembersApiFactory = function (configuration?: Configuration,
          */
         companyMemberRemoveMember(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.companyMemberRemoveMember(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {number} workerId 
+         * @param {WorkerUpgradeRequest} workerUpgradeRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        companyMemberUpgradeWorkerToMember(workerId: number, workerUpgradeRequest: WorkerUpgradeRequest, options?: RawAxiosRequestConfig): AxiosPromise<MemberResponse> {
+            return localVarFp.companyMemberUpgradeWorkerToMember(workerId, workerUpgradeRequest, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -7654,6 +8137,17 @@ export class CompanyMembersApi extends BaseAPI {
      */
     public companyMemberRemoveMember(id: number, options?: RawAxiosRequestConfig) {
         return CompanyMembersApiFp(this.configuration).companyMemberRemoveMember(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {number} workerId 
+     * @param {WorkerUpgradeRequest} workerUpgradeRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public companyMemberUpgradeWorkerToMember(workerId: number, workerUpgradeRequest: WorkerUpgradeRequest, options?: RawAxiosRequestConfig) {
+        return CompanyMembersApiFp(this.configuration).companyMemberUpgradeWorkerToMember(workerId, workerUpgradeRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -12859,6 +13353,82 @@ export const NotificationsApiAxiosParamCreator = function (configuration?: Confi
     return {
         /**
          * 
+         * @summary Resolve an opaque push reference for the authenticated recipient
+         * @param {string} eventRef 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        notificationGetByReference: async (eventRef: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'eventRef' is not null or undefined
+            assertParamExists('notificationGetByReference', 'eventRef', eventRef)
+            const localVarPath = `/api/v1/notifications/by-reference/{eventRef}`
+                .replace(`{${"eventRef"}}`, encodeURIComponent(String(eventRef)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Fetch an owned notification
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        notificationGetNotification: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('notificationGetNotification', 'id', id)
+            const localVarPath = `/api/v1/notifications/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Get user notifications via Cursor Pagination
          * @param {boolean} [unreadOnly] 
          * @param {number} [cursor] 
@@ -13048,9 +13618,50 @@ export const NotificationsApiAxiosParamCreator = function (configuration?: Confi
         },
         /**
          * 
-         * @summary Register or refresh FCM device token for Android/iOS/Web
+         * @summary Register a session-bound device; registrationSequence must increase on token changes
+         * @param {DeviceBindingRequest} deviceBindingRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        notificationRegisterBinding: async (deviceBindingRequest: DeviceBindingRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'deviceBindingRequest' is not null or undefined
+            assertParamExists('notificationRegisterBinding', 'deviceBindingRequest', deviceBindingRequest)
+            const localVarPath = `/api/v1/notifications/device-bindings`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(deviceBindingRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Legacy token registration disabled
          * @param {DeviceTokenRegisterRequest} deviceTokenRegisterRequest 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         notificationRegisterDeviceToken: async (deviceTokenRegisterRequest: DeviceTokenRegisterRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -13088,9 +13699,47 @@ export const NotificationsApiAxiosParamCreator = function (configuration?: Confi
         },
         /**
          * 
-         * @summary Unregister/deactivate FCM device token on logout
+         * @param {string} bindingId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        notificationUnregisterBinding: async (bindingId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'bindingId' is not null or undefined
+            assertParamExists('notificationUnregisterBinding', 'bindingId', bindingId)
+            const localVarPath = `/api/v1/notifications/device-bindings/{bindingId}`
+                .replace(`{${"bindingId"}}`, encodeURIComponent(String(bindingId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Legacy token unregistration disabled
          * @param {DeviceTokenUnregisterRequest} deviceTokenUnregisterRequest 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         notificationUnregisterDeviceToken: async (deviceTokenUnregisterRequest: DeviceTokenUnregisterRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -13177,6 +13826,32 @@ export const NotificationsApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Resolve an opaque push reference for the authenticated recipient
+         * @param {string} eventRef 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async notificationGetByReference(eventRef: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<NotificationResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.notificationGetByReference(eventRef, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationsApi.notificationGetByReference']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Fetch an owned notification
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async notificationGetNotification(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<NotificationResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.notificationGetNotification(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationsApi.notificationGetNotification']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Get user notifications via Cursor Pagination
          * @param {boolean} [unreadOnly] 
          * @param {number} [cursor] 
@@ -13241,9 +13916,23 @@ export const NotificationsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Register or refresh FCM device token for Android/iOS/Web
+         * @summary Register a session-bound device; registrationSequence must increase on token changes
+         * @param {DeviceBindingRequest} deviceBindingRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async notificationRegisterBinding(deviceBindingRequest: DeviceBindingRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DeviceBindingResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.notificationRegisterBinding(deviceBindingRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationsApi.notificationRegisterBinding']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Legacy token registration disabled
          * @param {DeviceTokenRegisterRequest} deviceTokenRegisterRequest 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async notificationRegisterDeviceToken(deviceTokenRegisterRequest: DeviceTokenRegisterRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
@@ -13254,9 +13943,22 @@ export const NotificationsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Unregister/deactivate FCM device token on logout
+         * @param {string} bindingId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async notificationUnregisterBinding(bindingId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.notificationUnregisterBinding(bindingId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationsApi.notificationUnregisterBinding']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Legacy token unregistration disabled
          * @param {DeviceTokenUnregisterRequest} deviceTokenUnregisterRequest 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async notificationUnregisterDeviceToken(deviceTokenUnregisterRequest: DeviceTokenUnregisterRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
@@ -13287,6 +13989,26 @@ export const NotificationsApiFp = function(configuration?: Configuration) {
 export const NotificationsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = NotificationsApiFp(configuration)
     return {
+        /**
+         * 
+         * @summary Resolve an opaque push reference for the authenticated recipient
+         * @param {string} eventRef 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        notificationGetByReference(eventRef: string, options?: RawAxiosRequestConfig): AxiosPromise<NotificationResponse> {
+            return localVarFp.notificationGetByReference(eventRef, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Fetch an owned notification
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        notificationGetNotification(id: number, options?: RawAxiosRequestConfig): AxiosPromise<NotificationResponse> {
+            return localVarFp.notificationGetNotification(id, options).then((request) => request(axios, basePath));
+        },
         /**
          * 
          * @summary Get user notifications via Cursor Pagination
@@ -13338,9 +14060,20 @@ export const NotificationsApiFactory = function (configuration?: Configuration, 
         },
         /**
          * 
-         * @summary Register or refresh FCM device token for Android/iOS/Web
+         * @summary Register a session-bound device; registrationSequence must increase on token changes
+         * @param {DeviceBindingRequest} deviceBindingRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        notificationRegisterBinding(deviceBindingRequest: DeviceBindingRequest, options?: RawAxiosRequestConfig): AxiosPromise<DeviceBindingResponse> {
+            return localVarFp.notificationRegisterBinding(deviceBindingRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Legacy token registration disabled
          * @param {DeviceTokenRegisterRequest} deviceTokenRegisterRequest 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         notificationRegisterDeviceToken(deviceTokenRegisterRequest: DeviceTokenRegisterRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
@@ -13348,9 +14081,19 @@ export const NotificationsApiFactory = function (configuration?: Configuration, 
         },
         /**
          * 
-         * @summary Unregister/deactivate FCM device token on logout
+         * @param {string} bindingId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        notificationUnregisterBinding(bindingId: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.notificationUnregisterBinding(bindingId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Legacy token unregistration disabled
          * @param {DeviceTokenUnregisterRequest} deviceTokenUnregisterRequest 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         notificationUnregisterDeviceToken(deviceTokenUnregisterRequest: DeviceTokenUnregisterRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
@@ -13373,6 +14116,28 @@ export const NotificationsApiFactory = function (configuration?: Configuration, 
  * NotificationsApi - object-oriented interface
  */
 export class NotificationsApi extends BaseAPI {
+    /**
+     * 
+     * @summary Resolve an opaque push reference for the authenticated recipient
+     * @param {string} eventRef 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public notificationGetByReference(eventRef: string, options?: RawAxiosRequestConfig) {
+        return NotificationsApiFp(this.configuration).notificationGetByReference(eventRef, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Fetch an owned notification
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public notificationGetNotification(id: number, options?: RawAxiosRequestConfig) {
+        return NotificationsApiFp(this.configuration).notificationGetNotification(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary Get user notifications via Cursor Pagination
@@ -13429,9 +14194,21 @@ export class NotificationsApi extends BaseAPI {
 
     /**
      * 
-     * @summary Register or refresh FCM device token for Android/iOS/Web
+     * @summary Register a session-bound device; registrationSequence must increase on token changes
+     * @param {DeviceBindingRequest} deviceBindingRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public notificationRegisterBinding(deviceBindingRequest: DeviceBindingRequest, options?: RawAxiosRequestConfig) {
+        return NotificationsApiFp(this.configuration).notificationRegisterBinding(deviceBindingRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Legacy token registration disabled
      * @param {DeviceTokenRegisterRequest} deviceTokenRegisterRequest 
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public notificationRegisterDeviceToken(deviceTokenRegisterRequest: DeviceTokenRegisterRequest, options?: RawAxiosRequestConfig) {
@@ -13440,9 +14217,20 @@ export class NotificationsApi extends BaseAPI {
 
     /**
      * 
-     * @summary Unregister/deactivate FCM device token on logout
+     * @param {string} bindingId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public notificationUnregisterBinding(bindingId: string, options?: RawAxiosRequestConfig) {
+        return NotificationsApiFp(this.configuration).notificationUnregisterBinding(bindingId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Legacy token unregistration disabled
      * @param {DeviceTokenUnregisterRequest} deviceTokenUnregisterRequest 
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      */
     public notificationUnregisterDeviceToken(deviceTokenUnregisterRequest: DeviceTokenUnregisterRequest, options?: RawAxiosRequestConfig) {
@@ -13860,6 +14648,45 @@ export const SubscriptionApiAxiosParamCreator = function (configuration?: Config
         },
         /**
          * 
+         * @param {ChangePlanRequest} changePlanRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        subscriptionChangePlan: async (changePlanRequest: ChangePlanRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'changePlanRequest' is not null or undefined
+            assertParamExists('subscriptionChangePlan', 'changePlanRequest', changePlanRequest)
+            const localVarPath = `/api/v1/companies/subscription/plan`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(changePlanRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @param {CreateCheckoutSessionRequest} createCheckoutSessionRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -14024,6 +14851,18 @@ export const SubscriptionApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @param {ChangePlanRequest} changePlanRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async subscriptionChangePlan(changePlanRequest: ChangePlanRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SubscriptionAddonsResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.subscriptionChangePlan(changePlanRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SubscriptionApi.subscriptionChangePlan']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {CreateCheckoutSessionRequest} createCheckoutSessionRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -14087,6 +14926,15 @@ export const SubscriptionApiFactory = function (configuration?: Configuration, b
         },
         /**
          * 
+         * @param {ChangePlanRequest} changePlanRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        subscriptionChangePlan(changePlanRequest: ChangePlanRequest, options?: RawAxiosRequestConfig): AxiosPromise<SubscriptionAddonsResponse> {
+            return localVarFp.subscriptionChangePlan(changePlanRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {CreateCheckoutSessionRequest} createCheckoutSessionRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -14137,6 +14985,16 @@ export class SubscriptionApi extends BaseAPI {
 
     /**
      * 
+     * @param {ChangePlanRequest} changePlanRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public subscriptionChangePlan(changePlanRequest: ChangePlanRequest, options?: RawAxiosRequestConfig) {
+        return SubscriptionApiFp(this.configuration).subscriptionChangePlan(changePlanRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @param {CreateCheckoutSessionRequest} createCheckoutSessionRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -14171,6 +15029,201 @@ export class SubscriptionApi extends BaseAPI {
      */
     public subscriptionUpdateAddons(updateSubscriptionAddonsRequest: UpdateSubscriptionAddonsRequest, options?: RawAxiosRequestConfig) {
         return SubscriptionApiFp(this.configuration).subscriptionUpdateAddons(updateSubscriptionAddonsRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * WorkerAIAssistApi - axios parameter creator
+ */
+export const WorkerAIAssistApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on an assigned step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        workerAiDescribeWork: async (stepId: number, describeWorkRequest: DescribeWorkRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'stepId' is not null or undefined
+            assertParamExists('workerAiDescribeWork', 'stepId', stepId)
+            // verify required parameter 'describeWorkRequest' is not null or undefined
+            assertParamExists('workerAiDescribeWork', 'describeWorkRequest', describeWorkRequest)
+            const localVarPath = `/api/v1/worker/job-workflow-steps/{stepId}/ai/describe-work`
+                .replace(`{${"stepId"}}`, encodeURIComponent(String(stepId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(describeWorkRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for an assigned step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        workerAiTidyText: async (stepId: number, tidyTextRequest: TidyTextRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'stepId' is not null or undefined
+            assertParamExists('workerAiTidyText', 'stepId', stepId)
+            // verify required parameter 'tidyTextRequest' is not null or undefined
+            assertParamExists('workerAiTidyText', 'tidyTextRequest', tidyTextRequest)
+            const localVarPath = `/api/v1/worker/job-workflow-steps/{stepId}/ai/tidy-text`
+                .replace(`{${"stepId"}}`, encodeURIComponent(String(stepId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(tidyTextRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * WorkerAIAssistApi - functional programming interface
+ */
+export const WorkerAIAssistApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = WorkerAIAssistApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on an assigned step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async workerAiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DescribeWorkResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.workerAiDescribeWork(stepId, describeWorkRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WorkerAIAssistApi.workerAiDescribeWork']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for an assigned step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async workerAiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TidyTextResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.workerAiTidyText(stepId, tidyTextRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WorkerAIAssistApi.workerAiTidyText']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * WorkerAIAssistApi - factory interface
+ */
+export const WorkerAIAssistApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = WorkerAIAssistApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Write up the work carried out from a before and an after photo on an assigned step
+         * @param {number} stepId 
+         * @param {DescribeWorkRequest} describeWorkRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        workerAiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig): AxiosPromise<DescribeWorkResponse> {
+            return localVarFp.workerAiDescribeWork(stepId, describeWorkRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Tidy up comment text with AI for an assigned step
+         * @param {number} stepId 
+         * @param {TidyTextRequest} tidyTextRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        workerAiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig): AxiosPromise<TidyTextResponse> {
+            return localVarFp.workerAiTidyText(stepId, tidyTextRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * WorkerAIAssistApi - object-oriented interface
+ */
+export class WorkerAIAssistApi extends BaseAPI {
+    /**
+     * 
+     * @summary Write up the work carried out from a before and an after photo on an assigned step
+     * @param {number} stepId 
+     * @param {DescribeWorkRequest} describeWorkRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public workerAiDescribeWork(stepId: number, describeWorkRequest: DescribeWorkRequest, options?: RawAxiosRequestConfig) {
+        return WorkerAIAssistApiFp(this.configuration).workerAiDescribeWork(stepId, describeWorkRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Tidy up comment text with AI for an assigned step
+     * @param {number} stepId 
+     * @param {TidyTextRequest} tidyTextRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public workerAiTidyText(stepId: number, tidyTextRequest: TidyTextRequest, options?: RawAxiosRequestConfig) {
+        return WorkerAIAssistApiFp(this.configuration).workerAiTidyText(stepId, tidyTextRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

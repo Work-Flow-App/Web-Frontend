@@ -160,7 +160,7 @@ export const CheckboxDescription = styled(Typography)(({ theme }) => ({
     lineHeight: rem(16),
   },
   '@media (max-width: 1366px)': {
-    fontSize: rem(10),
+    fontSize: rem(12),
     lineHeight: rem(15),
   },
 }));
@@ -177,12 +177,12 @@ export const ErrorText = styled(Typography)(({ theme }) => ({
     marginLeft: rem(34),
   },
   '@media (max-width: 1536px)': {
-    fontSize: rem(10),
+    fontSize: rem(12),
     lineHeight: rem(14),
     marginLeft: rem(26),
   },
   '@media (max-width: 1366px)': {
-    fontSize: rem(9),
+    fontSize: rem(12),
     lineHeight: rem(13),
     marginLeft: rem(22),
   },

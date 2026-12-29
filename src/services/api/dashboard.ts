@@ -2,9 +2,7 @@ import { DashboardApi, Configuration } from '../../../workflow-api';
 import type {
   DashboardPreferencesResponse,
   DashboardPreferencesUpdateRequest,
-  FinancialSummaryResponse,
   JobLocationResponse,
-  JobStatsResponse,
   QuickActionPreference,
   RecentWorkflowActivityResponse,
   WidgetPreference,
@@ -17,9 +15,7 @@ import { axiosInstance } from './axiosConfig';
 export type {
   DashboardPreferencesResponse,
   DashboardPreferencesUpdateRequest,
-  FinancialSummaryResponse,
   JobLocationResponse,
-  JobStatsResponse,
   QuickActionPreference,
   RecentWorkflowActivityResponse,
   WidgetPreference,

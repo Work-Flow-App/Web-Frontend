@@ -1,18 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../../components/UI/Button';
+import { NotFoundState } from '../../components/UI/NotFoundState';
 import { authService } from '../../services/api/auth';
 import { getRoleFromToken } from '../../utils/jwt';
-import notFoundImage from '../../assets/logo/404.png';
-import {
-  NotFoundContainer,
-  ContentWrapper,
-  ImageWrapper,
-  TextWrapper,
-  Title,
-  Subtitle,
-  ButtonWrapper,
-} from './NotFound.styles';
 
 export const NotFound: React.FC = () => {
   const navigate = useNavigate();
@@ -45,38 +35,14 @@ export const NotFound: React.FC = () => {
   };
 
   return (
-    <NotFoundContainer>
-      <ContentWrapper>
-        <ImageWrapper>
-          <img src={notFoundImage} alt="404 - Page Not Found" />
-        </ImageWrapper>
-
-        <TextWrapper>
-          <Title>Page Not Found</Title>
-          <Subtitle>
-            Oops! The page you're looking for doesn't exist. It might have been moved or deleted.
-          </Subtitle>
-        </TextWrapper>
-
-        <ButtonWrapper>
-          <Button
-            variant="outlined"
-            color="primary"
-            size="large"
-            onClick={handleGoBack}
-          >
-            Go Back
-          </Button>
-          <Button
-            variant="contained"
-            color="primary"
-            size="large"
-            onClick={handleGoToDashboard}
-          >
-            Go to Dashboard
-          </Button>
-        </ButtonWrapper>
-      </ContentWrapper>
-    </NotFoundContainer>
+    <NotFoundState
+      fullPage
+      showCode
+      title="Page not found"
+      documentTitle="Page not found"
+      message="There's no page at this address. Check it for typos, or head back to your dashboard."
+      primaryAction={{ label: 'Go to dashboard', onClick: handleGoToDashboard }}
+      secondaryAction={{ label: 'Go back', onClick: handleGoBack }}
+    />
   );
 };

@@ -27,10 +27,12 @@ export const TabDescription = styled(Typography)(({ theme }) => ({
   color: theme.palette.colors?.grey_500 || theme.palette.text.secondary,
 }));
 
-export const ToolsRow = styled(Box)(() => ({
+export const ToolsRow = styled(Box)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: rem(10),
+  '& > button': { flex: 'none', whiteSpace: 'nowrap' },
+  [theme.breakpoints.down('sm')]: { flexDirection: 'column', alignItems: 'stretch', width: '100%', '& > button, & input': { minHeight: rem(46) } },
 }));
 
 export const SearchBox = styled(Box)(() => ({
@@ -43,6 +45,8 @@ export const SearchInput = styled('input')(({ theme }) => ({
   borderRadius: rem(8),
   fontSize: rem(13.5),
   width: rem(220),
+  boxSizing: 'border-box',
+  [theme.breakpoints.down('sm')]: { width: '100%', fontSize: rem(16) },
   color: theme.palette.colors?.grey_900 || theme.palette.text.primary,
   backgroundColor: theme.palette.colors?.white || theme.palette.background.paper,
   outline: 'none',
@@ -74,9 +78,21 @@ export const TableWrap = styled(Box)(({ theme }) => ({
   overflowX: 'auto',
 }));
 
-export const StyledTable = styled('table')(() => ({
+/** On a phone each row becomes a small card, so nobody has to scroll sideways */
+export const StyledTable = styled('table')(({ theme }) => ({
   width: '100%',
   borderCollapse: 'collapse',
+  [theme.breakpoints.down('sm')]: {
+    '&, & tbody': { display: 'block' },
+    '& thead': { display: 'none' },
+    '& tr': { position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: `${rem(8)} ${rem(10)}`, padding: rem(14), borderBottom: `1px solid ${theme.palette.divider}` },
+    '& tr:last-child': { borderBottom: 0 },
+    '& td': { padding: 0, border: 0 },
+    '& td:first-of-type': { flex: '1 0 100%', paddingRight: rem(48), boxSizing: 'border-box' },
+    // When it was added matters least, and has no heading here to explain it
+    '& td:nth-of-type(5)': { display: 'none' },
+    '& td:last-of-type': { position: 'absolute', top: rem(8), right: rem(6) },
+  },
 }));
 
 export const TableHeadCell = styled('th')(({ theme }) => ({
@@ -158,6 +174,7 @@ export const KebabButton = styled('button')(({ theme }) => ({
   border: 'none',
   cursor: 'pointer',
   padding: rem(6),
+  '@media (pointer: coarse)': { padding: rem(12) },
   borderRadius: rem(6),
   color: theme.palette.colors?.grey_400 || theme.palette.text.secondary,
   display: 'flex',

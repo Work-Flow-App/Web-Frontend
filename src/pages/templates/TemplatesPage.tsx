@@ -1,6 +1,4 @@
 import React from 'react';
-import { TemplatesList } from './components';
+import { JobForm } from './components/JobForm';
 
-export const TemplatesPage: React.FC = () => {
-  return <TemplatesList />;
-};
+export const TemplatesPage: React.FC = () => <JobForm />;

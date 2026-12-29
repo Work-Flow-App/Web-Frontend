@@ -77,8 +77,8 @@ export const createAppTheme = ({ mode, customColors }: AppThemeOptions) => {
           },
         },
         outlinedPrimary: {
-          color: palette.buttonColors.primary,
-          borderColor: palette.buttonColors.primary,
+          color: palette.buttonColors.primaryText,
+          borderColor: palette.buttonColors.primaryText,
           '&:hover': {
             borderColor: palette.buttonColors.primaryHover,
             backgroundColor: palette.primary.alert,
@@ -95,7 +95,7 @@ export const createAppTheme = ({ mode, customColors }: AppThemeOptions) => {
     transitions: transitions as any,
     typography,
     shape: {
-      borderRadius: 8,
+      borderRadius: 12,
     },
     fontSize: {
       xs: rem(12),

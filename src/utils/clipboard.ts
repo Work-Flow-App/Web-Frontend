@@ -80,15 +80,3 @@ const copyToClipboardFallback = (text: string): boolean => {
 
   return success;
 };
-
-/**
- * Check if clipboard functionality is available
- * @returns true if clipboard is available, false otherwise
- */
-export const isClipboardAvailable = (): boolean => {
-  return !!(
-    (navigator.clipboard && window.isSecureContext) ||
-    // queryCommandSupported is deprecated but necessary for HTTP fallback detection
-    document.queryCommandSupported?.('copy')
-  );
-};

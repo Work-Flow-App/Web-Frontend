@@ -1,11 +1,9 @@
 import {
   EstimatesApi, InvoicesApi, EstimateDocumentsApi, Configuration,
-  EstimateLineItemResponseStatusEnum,
   LineItemStatusUpdateRequestStatusEnum,
 } from '../../../workflow-api';
 import type {
   EstimateResponse,
-  EstimateUpdateRequest,
   EstimateLineItemResponse,
   LineItemCreateRequest,
   LineItemUpdateRequest,
@@ -14,25 +12,19 @@ import type {
   InvoiceResponse,
   EstimateDocumentCreateRequest,
   EstimateDocumentResponse,
-  EstimateDocumentLineItemSnapshotResponse,
 } from '../../../workflow-api';
 
-export { EstimateLineItemResponseStatusEnum, LineItemStatusUpdateRequestStatusEnum };
-export type { LineItemStatusUpdateRequest };
+export { LineItemStatusUpdateRequestStatusEnum };
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
 export type {
   EstimateResponse,
-  EstimateUpdateRequest,
   EstimateLineItemResponse,
   LineItemCreateRequest,
   LineItemUpdateRequest,
-  InvoiceCreateRequest,
   InvoiceResponse,
-  EstimateDocumentCreateRequest,
-  EstimateDocumentResponse,
-  EstimateDocumentLineItemSnapshotResponse,
+  EstimateDocumentResponse
 };
 
 function getEstimatesApi(): EstimatesApi {
@@ -55,8 +47,9 @@ export const estimateService = {
     return getEstimatesApi().estimateGetByJob(jobId);
   },
 
-  updateNotes(estimateId: number, data: EstimateUpdateRequest) {
-    return getEstimatesApi().estimateUpdate(estimateId, data);
+  /** Printed on every invoice made from this estimate afterwards */
+  updateNote(estimateId: number, notes: string) {
+    return getEstimatesApi().estimateUpdate(estimateId, { notes });
   },
 
   createAndLinkLineItem(estimateId: number, data: LineItemCreateRequest) {
@@ -81,6 +74,14 @@ export const estimateService = {
 
   generateInvoice(estimateId: number, data: InvoiceCreateRequest) {
     return getInvoicesApi().invoiceGenerate(estimateId, data);
+  },
+
+  getInvoice(invoiceId: number) {
+    return getInvoicesApi().invoiceGet(invoiceId);
+  },
+
+  listInvoices() {
+    return getInvoicesApi().invoiceListAll();
   },
 
   listInvoicesForEstimate(estimateId: number) {

@@ -7,6 +7,7 @@ import { extractErrorMessage } from '../../../utils/errorHandler';
 import { useGoogleLogin } from '../authQueries';
 import { redirectByRole } from '../Login/redirectByRole';
 import * as styles from '../Login/styles';
+import { trackEvent } from '../../../utils/analytics';
 
 const GoogleIcon: React.FC = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -38,6 +39,8 @@ export interface GoogleAuthButtonProps {
   onStart?: () => void;
   /** Button label, defaults to "Continue with Google" */
   label?: string;
+  /** Which analytics event a successful Google sign-in counts as: 'sign_up' on the signup page, 'login' elsewhere */
+  analyticsEvent?: 'login' | 'sign_up';
 }
 
 /**
@@ -50,6 +53,7 @@ export const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({
   onError,
   onStart,
   label = 'Continue with Google',
+  analyticsEvent = 'login',
 }) => {
   const navigate = useNavigate();
   const googleLogin = useGoogleLogin();
@@ -60,6 +64,9 @@ export const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({
       onSuccess: (response) => {
         const role = response.data.accessToken ? getRoleFromToken(response.data.accessToken) : null;
         if (role) localStorage.setItem('user_role', role);
+        // Google handles both returning users and new accounts, so the page it was used on decides the event.
+        if (analyticsEvent === 'sign_up') trackEvent('sign_up', { method: 'google', role: 'company' });
+        else trackEvent('login', { method: 'google' });
         redirectByRole(role, navigate, redirectTo ?? null);
       },
       onError: (error) => {

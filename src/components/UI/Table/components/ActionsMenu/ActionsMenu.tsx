@@ -61,7 +61,7 @@ const ActionsMenu = <T extends ITableRow = ITableRow>({ row, actions }: IActions
 
   return (
     <>
-      <ActionButton onClick={handleOpen}>
+      <ActionButton onClick={handleOpen} aria-label="More options" aria-haspopup="menu">
         <MoreOptionsIcon />
       </ActionButton>
       <Menu

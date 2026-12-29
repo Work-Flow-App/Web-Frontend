@@ -16,8 +16,3 @@ export interface IPagination {
   /** Disabled state */
   disabled?: boolean;
 }
-
-export interface IStyledPaginationButtonProps {
-  active?: boolean;
-  disabled?: boolean;
-}

@@ -8,6 +8,7 @@ import type { JobWorkflowResponse } from '../../../services/api';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
 import * as M from '../styles/WorkerMobile.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 interface WorkflowRow {
   id: number;
@@ -47,11 +48,13 @@ export const WorkerJobWorkflowsList: React.FC = () => {
   const { showError } = useSnackbar();
   const [workflows, setWorkflows] = useState<WorkflowRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<FilterKey>('ALL');
 
   const fetchWorkflows = useCallback(async () => {
     try {
       setLoading(true);
+      setFailed(false);
       const response = await workerJobWorkflowService.getMyJobWorkflows();
       const data: JobWorkflowResponse[] = Array.isArray(response.data) ? response.data : [];
       const rows: WorkflowRow[] = data.map((wf) => ({
@@ -64,6 +67,7 @@ export const WorkerJobWorkflowsList: React.FC = () => {
       }));
       setWorkflows(rows);
     } catch (error) {
+      setFailed(true);
       console.error('Error fetching worker workflows:', error);
       showError(extractErrorMessage(error, 'Failed to load workflows'));
     } finally {
@@ -121,6 +125,8 @@ export const WorkerJobWorkflowsList: React.FC = () => {
         <M.LoadingBox>
           <CircularProgress size={28} />
         </M.LoadingBox>
+      ) : filtered.length === 0 && failed ? (
+        <LoadFailed what="your jobs" onRetry={fetchWorkflows} />
       ) : filtered.length === 0 ? (
         <M.EmptyState>
           <AccountTreeOutlinedIcon />
@@ -166,7 +172,7 @@ export const WorkerJobWorkflowsList: React.FC = () => {
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      fontFamily: 'Manrope, sans-serif',
+                      fontFamily: 'Inter, sans-serif',
                       fontSize: 12,
                       fontWeight: 600,
                       color: '#71717A',

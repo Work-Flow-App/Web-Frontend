@@ -1,49 +1,28 @@
-import React, { useState, useEffect } from 'react';
-import { Box, OutlinedInput, IconButton, CircularProgress, Select, MenuItem } from '@mui/material';
-import CheckIcon from '@mui/icons-material/Check';
-import CloseIcon from '@mui/icons-material/Close';
-import PersonIcon from '@mui/icons-material/Person';
-import BusinessIcon from '@mui/icons-material/Business';
-import EmailIcon from '@mui/icons-material/Email';
-import PhoneIcon from '@mui/icons-material/Phone';
-import PhoneAndroidIcon from '@mui/icons-material/PhoneAndroid';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import PlaceIcon from '@mui/icons-material/Place';
-import DescriptionIcon from '@mui/icons-material/Description';
-import FlagIcon from '@mui/icons-material/Flag';
-import CategoryIcon from '@mui/icons-material/Category';
-import InventoryIcon from '@mui/icons-material/Inventory2';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import SyncIcon from '@mui/icons-material/Sync';
-import LabelIcon from '@mui/icons-material/Label';
-import { useSnackbar } from '../../../../contexts/SnackbarContext';
-import { JOB_STATUS_OPTIONS } from '../../../../enums';
-import { customerService, assetService, jobService, companyClientService } from '../../../../services/api';
-import type {
-  JobResponse,
-  JobUpdateRequest,
-  ClientResponse,
-  ClientUpdateRequest,
-  CustomerResponse,
-  CustomerUpdateRequest,
-  JobTemplateResponse,
-  JobTemplateFieldResponse,
-  AssetResponse
-} from '../../../../services/api';
-import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../../components/UI/GlobalModal';
-import { AssignAssetModal } from '../../../assets/components';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import NearMeOutlinedIcon from '@mui/icons-material/NearMeOutlined';
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import type { PlaceDetails } from '../../../../components/UI/GoogleMap/GoogleMap.types';
-import { GOOGLE_MAPS_CONFIG } from '../../../../config/googleMaps';
-import { geocodeAddress, formatAddress } from '../../../../utils/googleGeocoding';
-import { extractFieldValue } from '../../../../utils/fieldValueHelper';
-import { extractErrorMessage } from '../../../../utils/errorHandler';
+import { useSnackbar } from '../../../../contexts/SnackbarContext';
 import {
-  isAddressField,
-  parseAddressFieldValue,
-  formatAddressFieldValue,
-  rebuildFieldValuesForResend,
-} from '../../../../utils/customAddressField';
-import { isPhoneField } from '../../../../utils/customPhoneField';
+  jobService,
+  type ClientResponse,
+  type CustomerResponse,
+  type JobResponse,
+  type JobTemplateFieldResponse,
+  type JobTemplateResponse,
+} from '../../../../services/api';
+import { queries } from '../../../../services/queries';
+import { extractErrorMessage } from '../../../../utils/errorHandler';
+import { formatAddress } from '../../../../utils/googleGeocoding';
+import { JobSiteMap } from '../JobOverview/JobSiteMap';
+import { AddressPicker } from './AddressPicker';
+import { JobFacts } from './JobFacts';
+import { JobSummary } from './JobSummary';
+import { PersonDetails, type PersonMode } from './PersonDetails';
+import { addressOf, closeOnEscape, type DetailsStart, type PartyKind } from './party';
+import { usePeople } from './usePeople';
 import * as S from './JobDetailsSection.styles';
 
 interface JobDetailsSectionProps {
@@ -52,954 +31,171 @@ interface JobDetailsSectionProps {
   customer: CustomerResponse | null;
   template: JobTemplateResponse | null;
   templateFields: JobTemplateFieldResponse[];
-  title: string;
-  onJobUpdate?: (updatedJob: JobResponse) => void;
-  onCustomerUpdate?: (updatedCustomer: CustomerResponse) => void;
-  onClientUpdate?: (updatedClient: ClientResponse) => void;
+  /** What to open straight away, for someone who came here to add it */
+  startWith?: DetailsStart;
+  onOpenEquipment: () => void;
+  onJobUpdate: (updatedJob: JobResponse) => void;
+  onCustomerUpdate: (updatedCustomer: CustomerResponse) => void;
+  onClientUpdate: (updatedClient: ClientResponse) => void;
 }
 
-const formatDate = (dateString?: string) => {
-  if (!dateString) return '-';
-  const date = new Date(dateString);
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = date.toLocaleString('default', { month: 'short' });
-  const year = date.getFullYear();
-  return `${day} ${month} ${year}`;
-};
-
-const formatStatus = (status?: string) => {
-  if (!status) return '-';
-  return status
-    .split('_')
-    .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-    .join(' ');
-};
-
-const toDateInputValue = (value: string): string => {
-  if (!value) return '';
-  return value.split('T')[0];
-};
-
-// Row keys for the contact fields in each group, mapped to the record property they edit.
-// The customer's address isn't here: it's structured and edited through the map picker.
-const CUSTOMER_CONTACT_FIELDS: Record<string, 'telephone' | 'email' | 'mobile'> = {
-  customerTelephone: 'telephone',
-  customerEmail: 'email',
-  customerMobile: 'mobile',
-};
-const CLIENT_CONTACT_FIELDS: Record<string, 'telephone' | 'email' | 'mobile' | 'address'> = {
-  clientTelephone: 'telephone',
-  clientEmail: 'email',
-  clientMobile: 'mobile',
-  clientAddress: 'address',
-};
-
+/** Everything known about a job: where it is, who it's for, and the facts. Anything can be changed by tapping it. */
 export const JobDetailsSection: React.FC<JobDetailsSectionProps> = ({
   job,
   client,
   customer,
   template,
   templateFields,
-  title,
+  startWith,
+  onOpenEquipment,
   onJobUpdate,
   onCustomerUpdate,
   onClientUpdate,
 }) => {
   const { showSuccess, showError } = useSnackbar();
-  const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
+  const people = usePeople({ job, onJobUpdate, onCustomerUpdate, onClientUpdate });
 
-  // Available assets for display mapping
-  const [allAssets, setAllAssets] = useState<AssetResponse[]>([]);
+  const startMode = (kind: PartyKind): PersonMode => {
+    if (startWith === kind) return 'find';
+    // "Add contact" is about whoever you'd call: the customer, or the client without one
+    return startWith === 'contact' && kind === (customer ? 'customer' : 'client') ? 'edit' : 'view';
+  };
+  const [modes, setModes] = useState<Record<PartyKind, PersonMode>>(() => ({ customer: startMode('customer'), client: startMode('client') }));
+  const [movingJob, setMovingJob] = useState(startWith === 'address');
+  const [savingAddress, setSavingAddress] = useState(false);
 
-  // Editing state for specific fields
-  const [editingField, setEditingField] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState('');
-  const [savingField, setSavingField] = useState<string | null>(null);
+  // Lists for finding someone already on file (cached app-wide)
+  const customers = useQuery({ ...queries.customers(), enabled: modes.customer === 'find', staleTime: 60_000 });
+  const clients = useQuery({ ...queries.clients(), enabled: modes.client === 'find', staleTime: 60_000 });
 
-  // Map editing state (shared between customer address and job site address)
-  const [selectedMapAddress, setSelectedMapAddress] = useState<PlaceDetails | null>(null);
-  const [mapCenter, setMapCenter] = useState(GOOGLE_MAPS_CONFIG.defaultCenter);
-  const [mapZoom, setMapZoom] = useState(GOOGLE_MAPS_CONFIG.defaultZoom);
+  // ── Where ──
+  const jobAddress = formatAddress(job.address);
+  // Most jobs are at the customer's own address, so that's shown until the job has one
+  const address = jobAddress || addressOf(customer);
+  const [street, ...town] = address.split(',').map((part) => part.trim());
+  const { latitude, longitude } = job.address ?? {};
+  const position = latitude != null && longitude != null ? { lat: latitude, lng: longitude } : null;
 
-  // Was showing only customer.address.street (no city/postcode/country) — the
-  // Address row never actually included the postcode for customers.
-  const customerAddress = formatAddress({
-    street: customer?.address?.street,
-    city: customer?.address?.city,
-    state: customer?.address?.county,
-    postalCode: customer?.address?.postalCode,
-    country: customer?.address?.country,
+  const saveJobAddress = async (place: PlaceDetails) => {
+    if (!job.id) return;
+    setSavingAddress(true);
+    try {
+      const res = await jobService.patchJob(job.id, {
+        address: {
+          street: place.streetLine || place.address || '',
+          city: place.city || job.address?.city || '',
+          state: place.state || job.address?.state || '',
+          postalCode: place.postalCode || job.address?.postalCode || '',
+          country: place.country || job.address?.country || '',
+          additionalInfo: job.address?.additionalInfo,
+          // Google couldn't place an address typed by hand; its {0,0} must never be saved as a real point
+          latitude: place.isManualAddressOnly ? undefined : (place.location?.lat ?? job.address?.latitude),
+          longitude: place.isManualAddressOnly ? undefined : (place.location?.lng ?? job.address?.longitude),
+        },
+      });
+      onJobUpdate(res.data);
+      showSuccess('Address saved');
+      setMovingJob(false);
+    } catch (err) {
+      showError(extractErrorMessage(err, "Couldn't save the address. Try again."));
+    } finally {
+      setSavingAddress(false);
+    }
+  };
+
+  // ── Equipment ──
+  const { data: tools = [] } = useQuery({ ...queries.jobTools(job.id ?? 0), enabled: job.id !== undefined });
+  const equipment = tools
+    .filter((tool) => !tool.returnedAt)
+    .map((tool) => tool.assetName || 'Unnamed')
+    .join(', ');
+
+  const templateName = template?.name || job.templateName;
+  const person = (kind: PartyKind) => ({
+    kind,
+    people,
+    mode: modes[kind],
+    onMode: (mode: PersonMode) => setModes((all) => ({ ...all, [kind]: mode })),
   });
 
-  // Customer and client each keep their own contact details, so they're shown as two
-  // separate groups rather than one merged set where it's unclear whose details they are.
-  const customerCaption = customer
-    ? 'From the customer record. Edits update this customer everywhere it is used.'
-    : 'No customer linked. Adding any detail here creates a customer and links it to this job.';
-  const clientCaption = client
-    ? 'From the client record. Edits update this client everywhere it is used.'
-    : 'No client linked. Adding any detail here creates a client and links it to this job.';
-  const templateDisplayName = template?.name || job.templateName;
-
-  const handleAddressEditClick = async (target: 'address' | 'siteAddress') => {
-    setEditingField(target);
-    const source = target === 'address' ? customer?.address : job.address;
-    const street = source?.street || '';
-    setEditValue(street);
-
-    if (street) {
-      const structured = await geocodeAddress(street);
-      if (structured) {
-        setSelectedMapAddress({
-          address: street,
-          streetLine: structured.streetLine,
-          location: structured.location,
-          city: source?.city,
-          state: target === 'address' ? customer?.address?.county : job.address?.state,
-          postalCode: source?.postalCode,
-          country: source?.country,
-        });
-        setMapCenter(structured.location);
-        setMapZoom(15);
-        return;
-      }
-    }
-
-    setSelectedMapAddress(null);
-    setMapCenter(GOOGLE_MAPS_CONFIG.defaultCenter);
-    setMapZoom(GOOGLE_MAPS_CONFIG.defaultZoom);
-  };
-
-  const handleLocationSelect = (place: PlaceDetails) => {
-    setEditValue(place.address);
-    // Google couldn't geocode this address — place.location is a {0,0} placeholder, not a
-    // real point. Don't drop a marker there or recenter the map on it (mirrors
-    // CustomAddressField.tsx / LocationMapField.tsx). handleSaveAddress still gets the raw
-    // `place` so it can apply the same guard to the lat/lng it persists.
-    if (place.isManualAddressOnly) {
-      setSelectedMapAddress(null);
-    } else {
-      setSelectedMapAddress(place);
-      setMapCenter(place.location);
-      setMapZoom(15);
-    }
-    handleSaveAddress(place);
-  };
-
-  const handleSaveAddress = async (place: PlaceDetails) => {
-    const target = editingField as 'address' | 'siteAddress';
-    setSavingField(target);
-    try {
-      if (target === 'address') {
-        const addressObj = {
-          // Prefer the parsed street line over the full formatted address —
-          // `.address` includes city/postcode/country, and saving that into
-          // "street" is what produced duplicated-looking addresses once city/
-          // postcode/country were also stored and later joined back together.
-          street: place.streetLine || place.address || '',
-          city: place.city || customer?.address?.city || '',
-          county: place.state || customer?.address?.county || '',
-          postalCode: place.postalCode || customer?.address?.postalCode || '',
-          country: place.country || customer?.address?.country || '',
-        };
-        if (customer?.id) {
-          const updateReq: CustomerUpdateRequest = {
-            name: customer.name || '',
-            email: customer.email,
-            telephone: customer.telephone,
-            mobile: customer.mobile,
-            address: addressObj,
-          };
-          const res = await customerService.updateCustomer(customer.id, updateReq);
-          onCustomerUpdate?.(res.data);
-        } else {
-          const defaultName = `Customer for Job #${job.jobRef ?? job.id ?? ''}`;
-          const createReq = {
-            name: defaultName,
-            address: addressObj,
-          };
-          const res = await customerService.createCustomer(createReq);
-          const newCust = res.data;
-          if (job.id && newCust.id) {
-            // PATCH: only sets the one key given, unlike PUT which risks wiping
-            // fieldValues/assetIds/etc. that this bare single-field body omits.
-            const jobRes = await jobService.patchJob(job.id, { customerId: newCust.id });
-            onJobUpdate?.(jobRes.data);
-          }
-          onCustomerUpdate?.(newCust);
-        }
-      } else if (target === 'siteAddress' && job.id) {
-        const updateReq: JobUpdateRequest = {
-          address: {
-            street: place.streetLine || place.address || '',
-            city: place.city || job.address?.city || '',
-            state: place.state || job.address?.state || '',
-            postalCode: place.postalCode || job.address?.postalCode || '',
-            country: place.country || job.address?.country || '',
-            additionalInfo: job.address?.additionalInfo,
-            // Never persist the {0,0} manual-address placeholder as a real geocoded point.
-            // AddressRequest's latitude/longitude are typed `number | undefined` (no null),
-            // so `undefined` here (which JSON.stringify then omits entirely) is this
-            // branch's equivalent of the `null` guard used elsewhere in this file where the
-            // target slot is loosely typed.
-            latitude: place.isManualAddressOnly ? undefined : place.location?.lat ?? job.address?.latitude,
-            longitude: place.isManualAddressOnly ? undefined : place.location?.lng ?? job.address?.longitude,
-          },
-        };
-        // PATCH: this body only ever carries `address`, unlike PUT which risks
-        // wiping fieldValues/assetIds/etc. that it omits.
-        const res = await jobService.patchJob(job.id, updateReq);
-        onJobUpdate?.(res.data);
-      }
-      showSuccess('Updated address successfully');
-      setEditingField(null);
-    } catch (err) {
-      const msg = extractErrorMessage(err, 'Failed to update address');
-      console.error('[handleSaveAddress] Failed:', err);
-      showError(msg);
-    } finally {
-      setSavingField(null);
-    }
-  };
-
-  useEffect(() => {
-    assetService
-      .getAllAssetPages({ available: true })
-      .then((res) => setAllAssets(res.data))
-      .catch(() => setAllAssets([]));
-  }, []);
-
-  const handleEditClick = (field: string, currentValue: string) => {
-    setEditingField(field);
-    setEditValue(currentValue);
-  };
-
-  const handleCancelEdit = () => {
-    setEditingField(null);
-    setEditValue('');
-  };
-
-  const handleSaveField = async (field: string) => {
-    setSavingField(field);
-    try {
-      if (field === 'customerName') {
-        if (customer?.id) {
-          const updateReq: CustomerUpdateRequest = {
-            name: editValue,
-            email: customer.email,
-            telephone: customer.telephone,
-            mobile: customer.mobile,
-            address: customer.address,
-          };
-          const res = await customerService.updateCustomer(customer.id, updateReq);
-          onCustomerUpdate?.(res.data);
-        } else {
-          const res = await customerService.createCustomer({ name: editValue });
-          const newCust = res.data;
-          if (job.id && newCust.id) {
-            // PATCH: only sets the one key given, unlike PUT which risks wiping
-            // fieldValues/assetIds/etc. that this bare single-field body omits.
-            const jobRes = await jobService.patchJob(job.id, { customerId: newCust.id });
-            onJobUpdate?.(jobRes.data);
-          }
-          onCustomerUpdate?.(newCust);
-        }
-      } else if (field === 'clientName') {
-        if (client?.id) {
-          const updateReq: ClientUpdateRequest = {
-            name: editValue,
-            email: client.email,
-            telephone: client.telephone,
-            mobile: client.mobile,
-            address: client.address,
-          };
-          const res = await companyClientService.updateClient(client.id, updateReq);
-          onClientUpdate?.(res.data);
-        } else {
-          const res = await companyClientService.createClient({ name: editValue });
-          const newClient = res.data;
-          if (job.id && newClient.id) {
-            // PATCH: only sets the one key given, unlike PUT which risks wiping
-            // fieldValues/assetIds/etc. that this bare single-field body omits.
-            const jobRes = await jobService.patchJob(job.id, { clientId: newClient.id });
-            onJobUpdate?.(jobRes.data);
-          }
-          onClientUpdate?.(newClient);
-        }
-      } else if (field in CUSTOMER_CONTACT_FIELDS) {
-        const key = CUSTOMER_CONTACT_FIELDS[field];
-        if (customer?.id) {
-          const updateReq: CustomerUpdateRequest = {
-            name: customer.name || '',
-            email: customer.email,
-            telephone: customer.telephone,
-            mobile: customer.mobile,
-            address: customer.address,
-            [key]: editValue,
-          };
-          const res = await customerService.updateCustomer(customer.id, updateReq);
-          onCustomerUpdate?.(res.data);
-        } else {
-          const res = await customerService.createCustomer({
-            name: `Customer for Job #${job.jobRef ?? job.id ?? ''}`,
-            [key]: editValue,
-          });
-          const newCust = res.data;
-          if (job.id && newCust.id) {
-            // PATCH: only sets the one key given, unlike PUT which risks wiping
-            // fieldValues/assetIds/etc. that this bare single-field body omits.
-            const jobRes = await jobService.patchJob(job.id, { customerId: newCust.id });
-            onJobUpdate?.(jobRes.data);
-          }
-          onCustomerUpdate?.(newCust);
-        }
-      } else if (field in CLIENT_CONTACT_FIELDS) {
-        const key = CLIENT_CONTACT_FIELDS[field];
-        if (client?.id) {
-          const updateReq: ClientUpdateRequest = {
-            name: client.name || '',
-            email: client.email,
-            telephone: client.telephone,
-            mobile: client.mobile,
-            address: client.address,
-            [key]: editValue,
-          };
-          const res = await companyClientService.updateClient(client.id, updateReq);
-          onClientUpdate?.(res.data);
-        } else {
-          const res = await companyClientService.createClient({
-            name: `Client for Job #${job.jobRef ?? job.id ?? ''}`,
-            [key]: editValue,
-          });
-          const newClient = res.data;
-          if (job.id && newClient.id) {
-            // PATCH: only sets the one key given, unlike PUT which risks wiping
-            // fieldValues/assetIds/etc. that this bare single-field body omits.
-            const jobRes = await jobService.patchJob(job.id, { clientId: newClient.id });
-            onJobUpdate?.(jobRes.data);
-          }
-          onClientUpdate?.(newClient);
-        }
-      } else if (field === 'status' && job.id) {
-        const updateReq: JobUpdateRequest = { status: editValue as JobUpdateRequest['status'] };
-        // PATCH: this body only ever carries `status`, unlike PUT which risks
-        // wiping fieldValues/assetIds/etc. that it omits.
-        const res = await jobService.patchJob(job.id, updateReq);
-        onJobUpdate?.(res.data);
-      }
-      showSuccess('Updated successfully');
-      setEditingField(null);
-    } catch (err) {
-      const msg = extractErrorMessage(err, 'Failed to update');
-      console.error('[handleSaveField] Failed:', err);
-      showError(msg);
-    } finally {
-      setSavingField(null);
-    }
-  };
-
-  const getAssetName = (id: number): string => {
-    const asset = allAssets.find((a) => a.id === id);
-    return asset?.name || `Asset #${id}`;
-  };
-
-  const assetNames = job.assetIds?.map(getAssetName).join(', ');
-
-  const handleAssignAsset = () => {
-    if (!job.id) return;
-    setGlobalModalOuterProps({
-      isOpen: true,
-      size: ModalSizes.MEDIUM,
-      fieldName: 'assignAsset',
-      children: (
-        <AssignAssetModal
-          jobId={job.id}
-          onSuccess={() => {
-            resetGlobalModalOuterProps();
-            // Trigger a refresh of the job details to show the new asset
-            jobService.getJobById(job.id!).then((res) => onJobUpdate?.(res.data));
-          }}
-        />
-      ),
-    });
-  };
-
-  const handleReturnAsset = async () => {
-    if (!job.id) return;
-    try {
-      const res = await assetService.getJobAssignments(job.id, true);
-      const assignments = Array.isArray(res.data) ? res.data : [];
-      if (assignments.length > 0) {
-        setGlobalModalOuterProps({
-          isOpen: true,
-          size: ModalSizes.SMALL,
-          fieldName: 'returnAsset',
-          children: (
-            <ConfirmationModal
-              title="Return Asset"
-              message="Are you sure you want to return the assigned asset(s)?"
-              confirmButtonText="Return Asset"
-              cancelButtonText="Cancel"
-              onConfirm={async () => {
-                try {
-                  for (const assignment of assignments) {
-                    if (assignment.assignmentId) {
-                      await assetService.returnAsset({
-                        assignmentId: assignment.assignmentId,
-                        notes: 'Returned from job details',
-                      });
-                    }
-                  }
-                  showSuccess('Asset(s) returned successfully');
-                  resetGlobalModalOuterProps();
-                  jobService.getJobById(job.id!).then((res) => onJobUpdate?.(res.data));
-                } catch {
-                  showError('Failed to return asset');
-                  resetGlobalModalOuterProps();
-                }
-              }}
-              onCancel={resetGlobalModalOuterProps}
-            />
-          ),
-        });
-      } else {
-        showError('No active assignments found to return');
-      }
-    } catch {
-      showError('Failed to fetch assignments');
-    }
-  };
-
-  const renderEditableRow = (
-    icon: React.ReactNode,
-    label: string,
-    fieldKey: string,
-    value?: string | null,
-    allowEdit: boolean = true
-  ) => {
-    const isEditing = editingField === fieldKey;
-    const isSaving = savingField === fieldKey;
-    const displayValue = value || '';
-    const notSet = !value;
-    const isMapAddressField = fieldKey === 'siteAddress' || fieldKey === 'address';
-
-    if (isMapAddressField) {
-      return (
-        <S.FieldRow>
-          <S.FieldIconContainer>{icon}</S.FieldIconContainer>
-          <S.FieldLabel>{label}</S.FieldLabel>
-          <S.FieldValue $notSet={notSet}>{notSet ? 'Not set' : displayValue}</S.FieldValue>
-          {allowEdit && (
-            <S.FieldAction>
-              <S.ActionButton
-                variant="text"
-                onClick={() =>
-                  isEditing ? handleCancelEdit() : handleAddressEditClick(fieldKey as 'address' | 'siteAddress')
-                }
-              >
-                {isEditing ? 'Cancel' : notSet ? 'Add' : 'Edit'}
-              </S.ActionButton>
-            </S.FieldAction>
-          )}
-        </S.FieldRow>
-      );
-    }
-
-    return (
-      <S.FieldRow>
-        <S.FieldIconContainer>{icon}</S.FieldIconContainer>
-        <S.FieldLabel>{label}</S.FieldLabel>
-
-        {isEditing ? (
-          <S.InlineEditContainer>
-            <OutlinedInput
-              size="small"
-              value={editValue}
-              onChange={(e) => setEditValue(e.target.value)}
-              disabled={isSaving}
-              autoFocus
-              sx={{ flex: 1, height: '2rem', fontSize: '0.875rem' }}
-            />
-            {isSaving ? (
-              <CircularProgress size={16} sx={{ ml: 1 }} />
-            ) : (
-              <Box display="flex">
-                <IconButton size="small" onClick={() => handleSaveField(fieldKey)} color="primary">
-                  <CheckIcon fontSize="small" />
-                </IconButton>
-                <IconButton size="small" onClick={handleCancelEdit} color="error">
-                  <CloseIcon fontSize="small" />
-                </IconButton>
-              </Box>
-            )}
-          </S.InlineEditContainer>
-        ) : (
-          <>
-            <S.FieldValue $notSet={notSet}>{notSet ? 'Not set' : displayValue}</S.FieldValue>
-            {allowEdit && (
-              <S.FieldAction>
-                <S.ActionButton
-                  variant="text"
-                  onClick={() => handleEditClick(fieldKey, displayValue)}
-                >
-                  {notSet ? 'Add' : 'Edit'}
-                </S.ActionButton>
-              </S.FieldAction>
-            )}
-          </>
-        )}
-      </S.FieldRow>
-    );
-  };
-
-  // ── Template custom fields ──
-  const sortedTemplateFields = [...templateFields].sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
-
-  const getRawFieldValue = (fieldId: number): string => {
-    if (!job.fieldValues) return '';
-    // Look up by numeric id string first, then fallback to other keys
-    const fieldValue = job.fieldValues[String(fieldId)];
-    if (fieldValue === undefined || fieldValue === null) return '';
-    return extractFieldValue(fieldValue);
-  };
-
-  const getDisplayFieldValue = (field: JobTemplateFieldResponse): string => {
-    if (isAddressField(field)) {
-      return formatAddressFieldValue(job.fieldValues?.[String(field.id)]);
-    }
-    const raw = getRawFieldValue(field.id!);
-    if (!raw) return '';
-    if (field.jobFieldType === 'DATE') return formatDate(raw);
-    if (field.jobFieldType === 'BOOLEAN') return raw === 'true' ? 'Yes' : 'No';
-    return raw;
-  };
-
-  const renderCustomFieldRow = (field: JobTemplateFieldResponse) => {
-    const fieldKey = `customField:${field.id}`;
-    const isEditing = editingField === fieldKey;
-    const isSaving = savingField === fieldKey;
-    const rawValue = getRawFieldValue(field.id!);
-    const displayValue = getDisplayFieldValue(field);
-    const notSet = !rawValue;
-    const label = `${field.required ? '* ' : ''}${field.label || field.name || ''}`;
-
-    if (isAddressField(field)) {
-      const handleCustomAddressEditClick = () => {
-        setEditingField(fieldKey);
-        const parsed = parseAddressFieldValue(job.fieldValues?.[String(field.id)]);
-        // Only build a marker when the saved value has real coordinates. Falling back to
-        // GOOGLE_MAPS_CONFIG.defaultCenter here would draw a marker at a fabricated
-        // location for any address saved without coordinates — mirrors
-        // CustomAddressField.tsx's toPlaceDetails helper, which returns null (no marker)
-        // in that same situation instead of a fake default-center pin.
-        if (parsed && parsed.latitude != null && parsed.longitude != null) {
-          const location = { lat: parsed.latitude, lng: parsed.longitude };
-          setSelectedMapAddress({
-            address: displayValue,
-            streetLine: parsed.street,
-            city: parsed.city,
-            state: parsed.state,
-            postalCode: parsed.postalCode,
-            country: parsed.country,
-            location,
-          });
-          setMapCenter(location);
-          setMapZoom(15);
-          return;
-        }
-        setSelectedMapAddress(null);
-        setMapCenter(GOOGLE_MAPS_CONFIG.defaultCenter);
-        setMapZoom(GOOGLE_MAPS_CONFIG.defaultZoom);
-      };
-
-      const handleCustomAddressSelect = async (place: PlaceDetails) => {
-        if (!job.id || field.id === undefined) return;
-        // Google couldn't geocode this address — place.location is a {0,0} placeholder,
-        // not a real point. Don't drop a marker there (mirrors handleLocationSelect above /
-        // CustomAddressField.tsx), and persist null instead of the fake point below.
-        if (place.isManualAddressOnly) {
-          setSelectedMapAddress(null);
-        } else {
-          setSelectedMapAddress(place);
-        }
-        setSavingField(fieldKey);
-        try {
-          const addressValue = {
-            street: place.streetLine || place.address || '',
-            city: place.city || '',
-            state: place.state || '',
-            postalCode: place.postalCode || '',
-            country: place.country || '',
-            latitude: place.isManualAddressOnly ? null : place.location?.lat ?? null,
-            longitude: place.isManualAddressOnly ? null : place.location?.lng ?? null,
-          };
-          // PATCH merges fieldValues by key on the backend — send only this one
-          // field instead of rebuilding and resending the job's whole fieldValues
-          // map (rebuildFieldValuesForResend exists for the PUT-based paths that
-          // still need it; this save no longer does).
-          const res = await jobService.patchJob(job.id, { fieldValues: { [String(field.id)]: addressValue } });
-          onJobUpdate?.(res.data);
-          showSuccess('Updated successfully');
-          setEditingField(null);
-        } catch (err) {
-          const msg = extractErrorMessage(err, 'Failed to update');
-          console.error('[handleCustomAddressSelect] Failed:', err);
-          showError(msg);
-        } finally {
-          setSavingField(null);
-        }
-      };
-
-      return (
-        <React.Fragment key={fieldKey}>
-          <S.FieldRow>
-            <S.FieldIconContainer><LabelIcon /></S.FieldIconContainer>
-            <S.FieldLabel>{label}</S.FieldLabel>
-            <S.FieldValue $notSet={notSet}>{notSet ? 'Not set' : displayValue}</S.FieldValue>
-            <S.FieldAction>
-              <S.ActionButton
-                variant="text"
-                onClick={() => (isEditing ? handleCancelEdit() : handleCustomAddressEditClick())}
-              >
-                {isEditing ? 'Cancel' : notSet ? 'Add' : 'Edit'}
-              </S.ActionButton>
-            </S.FieldAction>
-          </S.FieldRow>
-          {isEditing && (
-            <S.MapEditWrapper>
-              <S.StyledGoogleMap
-                height="15rem"
-                center={mapCenter}
-                zoom={mapZoom}
-                markers={selectedMapAddress ? [selectedMapAddress] : []}
-                selectedLocation={selectedMapAddress}
-                onLocationSelect={handleCustomAddressSelect}
-                confirmBeforeSelect
-                showSearchBox
-                searchInitialValue={displayValue || undefined}
-              />
-              {isSaving && <CircularProgress size={16} />}
-            </S.MapEditWrapper>
-          )}
-        </React.Fragment>
-      );
-    }
-
-    const handleFieldEditClick = () => {
-      setEditingField(fieldKey);
-      setEditValue(field.jobFieldType === 'DATE' ? toDateInputValue(rawValue) : rawValue);
-    };
-
-    const handleFieldSave = async () => {
-      setSavingField(fieldKey);
-      try {
-        if (job.id && field.id !== undefined) {
-          let res;
-          if (editValue === '') {
-            // Clearing a value still needs the full-map PUT path: PATCH merges
-            // whatever keys it's given, but has no way to signal "remove this
-            // key" the way replacing the whole map with it already `delete`d
-            // does. Preserve any OTHER address-type field as its real structured
-            // object instead of flattening it to a string (see
-            // rebuildFieldValuesForResend's doc comment for why that matters).
-            const updatedFieldValues = rebuildFieldValuesForResend(job.fieldValues, templateFields);
-            delete updatedFieldValues[String(field.id)];
-            res = await jobService.updateJob(job.id, { fieldValues: updatedFieldValues });
-          } else {
-            // PATCH merges fieldValues by key on the backend — send only this one
-            // field instead of resending the whole map.
-            res = await jobService.patchJob(job.id, { fieldValues: { [String(field.id)]: editValue } });
-          }
-          onJobUpdate?.(res.data);
-        }
-        showSuccess('Updated successfully');
-        setEditingField(null);
-      } catch (err) {
-        const msg = extractErrorMessage(err, 'Failed to update');
-        console.error('[handleFieldSave] Failed:', err);
-        showError(msg);
-      } finally {
-        setSavingField(null);
-      }
-    };
-
-    const renderInput = () => {
-      if (field.jobFieldType === 'BOOLEAN') {
-        return (
-          <Select
-            size="small"
-            value={editValue}
-            onChange={(e) => setEditValue(e.target.value)}
-            disabled={isSaving}
-            autoFocus
-            sx={{ flex: 1, height: '2rem', fontSize: '0.875rem' }}
-          >
-            <MenuItem value="true">Yes</MenuItem>
-            <MenuItem value="false">No</MenuItem>
-          </Select>
-        );
-      }
-      if (field.jobFieldType === 'DROPDOWN' && field.options) {
-        return (
-          <Select
-            size="small"
-            value={editValue}
-            onChange={(e) => setEditValue(e.target.value)}
-            disabled={isSaving}
-            autoFocus
-            sx={{ flex: 1, height: '2rem', fontSize: '0.875rem' }}
-          >
-            {field.options.split(',').map((opt) => (
-              <MenuItem key={opt.trim()} value={opt.trim()}>{opt.trim()}</MenuItem>
-            ))}
-          </Select>
-        );
-      }
-      // NUMBER fields use type="text" rather than the native type="number": a numeric
-      // input silently strips leading zeros as you type (e.g. phone numbers like
-      // "07598655422" lose the leading 0), since it treats the value as a real number.
-      const isNumberField = field.jobFieldType === 'NUMBER';
-      const isPhone = isPhoneField(field);
-      return (
-        <OutlinedInput
-          size="small"
-          type={field.jobFieldType === 'DATE' ? 'date' : isPhone ? 'tel' : 'text'}
-          inputProps={
-            isNumberField
-              ? { inputMode: 'numeric', pattern: '[0-9.\\-]*' }
-              : isPhone
-                ? { inputMode: 'tel' }
-                : undefined
-          }
-          value={editValue}
-          onChange={(e) => {
-            const next = isNumberField ? e.target.value.replace(/[^0-9.-]/g, '') : e.target.value;
-            setEditValue(next);
-          }}
-          disabled={isSaving}
-          autoFocus
-          sx={{ flex: 1, height: '2rem', fontSize: '0.875rem' }}
-        />
-      );
-    };
-
-    return (
-      <S.FieldRow key={fieldKey}>
-        <S.FieldIconContainer><LabelIcon /></S.FieldIconContainer>
-        <S.FieldLabel>{label}</S.FieldLabel>
-
-        {isEditing ? (
-          <S.InlineEditContainer>
-            {renderInput()}
-            {isSaving ? (
-              <CircularProgress size={16} sx={{ ml: 1 }} />
-            ) : (
-              <Box display="flex">
-                <IconButton size="small" onClick={handleFieldSave} color="primary">
-                  <CheckIcon fontSize="small" />
-                </IconButton>
-                <IconButton size="small" onClick={handleCancelEdit} color="error">
-                  <CloseIcon fontSize="small" />
-                </IconButton>
-              </Box>
-            )}
-          </S.InlineEditContainer>
-        ) : (
-          <>
-            <S.FieldValue $notSet={notSet}>{notSet ? 'Not set' : displayValue}</S.FieldValue>
-            <S.FieldAction>
-              <S.ActionButton variant="text" onClick={handleFieldEditClick}>
-                {notSet ? 'Add' : 'Edit'}
-              </S.ActionButton>
-            </S.FieldAction>
-          </>
-        )}
-      </S.FieldRow>
-    );
-  };
-
   return (
-    <S.SectionContainer>
-      <S.SectionHeader>
-        <S.SectionTitle>{title}</S.SectionTitle>
-      </S.SectionHeader>
+    <>
+      {position && !movingJob && (
+        <S.Map aria-hidden>
+          <span className="pin">
+            <PlaceOutlinedIcon fontSize="large" />
+          </span>
+          <span className="map">
+            <JobSiteMap position={position} address={address} />
+          </span>
+        </S.Map>
+      )}
 
-      <S.FieldsList>
-        <S.GroupHeader>
-          <S.GroupTitle>
-            <PersonIcon />
-            Customer
-          </S.GroupTitle>
-          <S.GroupCaption>{customerCaption}</S.GroupCaption>
-        </S.GroupHeader>
-        {renderEditableRow(<PersonIcon />, 'Name', 'customerName', customer?.name)}
-        {renderEditableRow(<PhoneIcon />, 'Telephone', 'customerTelephone', customer?.telephone)}
-        {renderEditableRow(<EmailIcon />, 'Email', 'customerEmail', customer?.email)}
-        {renderEditableRow(<PhoneAndroidIcon />, 'Mobile', 'customerMobile', customer?.mobile)}
-        {renderEditableRow(<LocationOnIcon />, 'Address', 'address', customerAddress)}
-
-        {/* Customer address (key 'address') is structured, so it's edited on the map. If no
-            customer is linked yet, confirming a pick creates one and links it to this job,
-            which is expected here since the row sits under the Customer heading. */}
-        {editingField === 'address' && (
-          <S.MapEditWrapper>
-            <S.StyledGoogleMap
-              height="15rem"
-              center={mapCenter}
-              zoom={mapZoom}
-              markers={selectedMapAddress ? [selectedMapAddress] : []}
-              selectedLocation={selectedMapAddress}
-              onLocationSelect={handleLocationSelect}
-              confirmBeforeSelect
-              showSearchBox={true}
-              searchInitialValue={customer?.address?.street || undefined}
+      <S.Where $onMap={Boolean(position) && !movingJob}>
+        {(!position || movingJob) && <S.JobNumber>Job {job.jobRef ?? job.id}</S.JobNumber>}
+        {movingJob ? (
+          <S.PickPlace onKeyDown={closeOnEscape(() => setMovingJob(false))}>
+            <h2>Where is this job?</h2>
+            <AddressPicker
+              startText={address}
+              startPosition={position ?? undefined}
+              saving={savingAddress}
+              onPick={saveJobAddress}
+              onCancel={() => setMovingJob(false)}
             />
-            {savingField === 'address' && <CircularProgress size={16} />}
-          </S.MapEditWrapper>
-        )}
-
-        <S.DividerLine />
-        <S.GroupHeader>
-          <S.GroupTitle>
-            <BusinessIcon />
-            Client
-          </S.GroupTitle>
-          <S.GroupCaption>{clientCaption}</S.GroupCaption>
-        </S.GroupHeader>
-        {renderEditableRow(<BusinessIcon />, 'Name', 'clientName', client?.name)}
-        {renderEditableRow(<PhoneIcon />, 'Telephone', 'clientTelephone', client?.telephone)}
-        {renderEditableRow(<EmailIcon />, 'Email', 'clientEmail', client?.email)}
-        {renderEditableRow(<PhoneAndroidIcon />, 'Mobile', 'clientMobile', client?.mobile)}
-        {renderEditableRow(<LocationOnIcon />, 'Address', 'clientAddress', client?.address)}
-
-        <S.DividerLine />
-        <S.GroupHeader>
-          <S.GroupTitle>Job Information</S.GroupTitle>
-          <S.GroupCaption>Core details stored on this job.</S.GroupCaption>
-        </S.GroupHeader>
-
-        <S.FieldRow>
-          <S.FieldIconContainer><FlagIcon /></S.FieldIconContainer>
-          <S.FieldLabel>Job Status</S.FieldLabel>
-
-          {editingField === 'status' ? (
-            <S.InlineEditContainer>
-              <Select
-                size="small"
-                value={editValue}
-                onChange={(e) => setEditValue(e.target.value)}
-                disabled={savingField === 'status'}
-                autoFocus
-                sx={{ flex: 1, height: '2rem', fontSize: '0.875rem' }}
+          </S.PickPlace>
+        ) : address ? (
+          <S.Place>
+            <div>
+              <h2>{street}</h2>
+              {town.length > 0 && <p>{town.join(', ')}</p>}
+              {!jobAddress && <p>The customer&apos;s address</p>}
+            </div>
+            <S.Acts>
+              <S.BigLink
+                $lime
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                {JOB_STATUS_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
-                ))}
-              </Select>
-              {savingField === 'status' ? (
-                <CircularProgress size={16} sx={{ ml: 1 }} />
-              ) : (
-                <Box display="flex">
-                  <IconButton size="small" onClick={() => handleSaveField('status')} color="primary">
-                    <CheckIcon fontSize="small" />
-                  </IconButton>
-                  <IconButton size="small" onClick={handleCancelEdit} color="error">
-                    <CloseIcon fontSize="small" />
-                  </IconButton>
-                </Box>
-              )}
-            </S.InlineEditContainer>
-          ) : (
-            <>
-              <S.FieldValue>{formatStatus(job.status)}</S.FieldValue>
-              <S.FieldAction>
-                <S.ActionButton variant="text" onClick={() => handleEditClick('status', job.status || '')}>
-                  Edit
-                </S.ActionButton>
-              </S.FieldAction>
-            </>
-          )}
-        </S.FieldRow>
-
-        <S.FieldRow>
-          <S.FieldIconContainer><DescriptionIcon /></S.FieldIconContainer>
-          <S.FieldLabel>Template</S.FieldLabel>
-          <S.FieldValue>{template?.name || job.templateName || '-'}</S.FieldValue>
-        </S.FieldRow>
-
-        <S.FieldRow>
-          <S.FieldIconContainer><CategoryIcon /></S.FieldIconContainer>
-          <S.FieldLabel>Job No</S.FieldLabel>
-          <S.FieldValue>#{job.jobRef ?? job.id}</S.FieldValue>
-        </S.FieldRow>
-
-        {renderEditableRow(<PlaceIcon />, 'Site Address', 'siteAddress', formatAddress(job.address))}
-
-        {editingField === 'siteAddress' && (
-          <S.MapEditWrapper>
-            <S.StyledGoogleMap
-              height="15rem"
-              center={mapCenter}
-              zoom={mapZoom}
-              markers={selectedMapAddress ? [selectedMapAddress] : []}
-              selectedLocation={selectedMapAddress}
-              onLocationSelect={handleLocationSelect}
-              confirmBeforeSelect
-              showSearchBox={true}
-              searchInitialValue={job.address?.street || undefined}
-            />
-            {savingField === 'siteAddress' && <CircularProgress size={16} />}
-          </S.MapEditWrapper>
-        )}
-
-        <S.FieldRow>
-          <S.FieldIconContainer><InventoryIcon /></S.FieldIconContainer>
-          <S.FieldLabel>Assets</S.FieldLabel>
-          <S.FieldValue $notSet={!assetNames}>{assetNames || 'Not set'}</S.FieldValue>
-          {!assetNames ? (
-            <S.FieldAction>
-              <S.ActionButton variant="text" onClick={handleAssignAsset}>
-                Assign
-              </S.ActionButton>
-            </S.FieldAction>
-          ) : (
-            <S.FieldAction>
-              <S.ActionButton variant="text" color="error" onClick={handleReturnAsset}>
-                Return
-              </S.ActionButton>
-            </S.FieldAction>
-          )}
-        </S.FieldRow>
-
-        <S.FieldRow>
-          <S.FieldIconContainer><CalendarTodayIcon /></S.FieldIconContainer>
-          <S.FieldLabel>Created</S.FieldLabel>
-          <S.FieldValue>{formatDate(job.createdAt)}</S.FieldValue>
-        </S.FieldRow>
-
-        <S.FieldRow>
-          <S.FieldIconContainer><SyncIcon /></S.FieldIconContainer>
-          <S.FieldLabel>Updated</S.FieldLabel>
-          <S.FieldValue>{formatDate(job.updatedAt)}</S.FieldValue>
-        </S.FieldRow>
-
-        {sortedTemplateFields.length > 0 && (
+                <NearMeOutlinedIcon />
+                Directions
+              </S.BigLink>
+              <S.DarkRound onClick={() => setMovingJob(true)} aria-label="Change the job address" title="Change">
+                <EditOutlinedIcon />
+              </S.DarkRound>
+            </S.Acts>
+          </S.Place>
+        ) : (
           <>
-            <S.DividerLine />
-            <S.GroupHeader>
-              <S.GroupTitle>
-                {templateDisplayName ? `${templateDisplayName} Template Fields` : 'Template Fields'}
-              </S.GroupTitle>
-              <S.GroupCaption>
-                Custom fields defined by the {templateDisplayName ? `“${templateDisplayName}”` : 'job'} template. Values
-                are saved on this job only and don&apos;t change the customer or client records.
-              </S.GroupCaption>
-            </S.GroupHeader>
-            {sortedTemplateFields.map((field) => renderCustomFieldRow(field))}
+            <h2>Where is this job?</h2>
+            <p>Add the address so your team gets directions.</p>
+            <S.AskAddress onClick={() => setMovingJob(true)}>
+              <PlaceOutlinedIcon />
+              Find the address
+            </S.AskAddress>
           </>
         )}
+      </S.Where>
 
-      </S.FieldsList>
-    </S.SectionContainer>
+      <S.Body>
+        <S.People>
+          <PersonDetails {...person('customer')} person={customer} linked={Boolean(job.customerId)} candidates={customers.data ?? []} />
+          <PersonDetails {...person('client')} person={client} linked={Boolean(job.clientId)} candidates={clients.data ?? []} />
+        </S.People>
+
+        {templateFields.length > 0 && (
+          <JobFacts job={job} title={templateName || 'More details'} fields={templateFields} onJobUpdate={onJobUpdate} />
+        )}
+
+        <JobSummary
+          job={job}
+          templateName={templateName}
+          equipment={equipment}
+          onOpenEquipment={onOpenEquipment}
+          onJobUpdate={onJobUpdate}
+        />
+      </S.Body>
+    </>
   );
 };

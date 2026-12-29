@@ -49,6 +49,7 @@ export const PreviewImage = styled('img', {
   objectFit: 'cover',
   // A document's thumbnail is its first page, so show the top of it
   objectPosition: isDocument ? 'top center' : 'center',
+  // Always white: transparent images with dark content must stay visible in dark mode.
   backgroundColor: '#fff',
   transition: 'opacity 0.15s',
 }));

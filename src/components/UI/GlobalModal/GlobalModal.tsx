@@ -1,9 +1,10 @@
 import * as S from './GlobalModal.styled';
-import { Suspense } from 'react';
+import { Suspense, isValidElement } from 'react';
 import type { IGlobalModal } from './IGlobalModal';
 import { GlobalModalInnerContextProvider, useGlobalModalOuterContext, useGlobalModalInnerContext } from './context';
 import { CircularProgress, Box } from '@mui/material';
 import { Button } from '../Button';
+import { ConfirmationModal } from './screens/ConfirmationModal';
 
 const PageLoader = () => (
   <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
@@ -27,7 +28,6 @@ export const BaseGlobalModal = (props: IGlobalModal) => {
       cancelButtonOnly,
       cancelButtonText,
       isConfirmDisabled,
-      confirmButtonColor,
     },
     modalTitle,
     activeScreen,
@@ -40,7 +40,6 @@ export const BaseGlobalModal = (props: IGlobalModal) => {
   } = useGlobalModalInnerContext();
 
   const isFirstScreen = activeScreen === 0;
-  const modalTitleClass = !isFirstScreen ? 'alignCenter' : '';
 
   // Call Back Handlers
   const handleBackButtonClick = () => {
@@ -112,6 +111,10 @@ export const GlobalModal = () => {
   const { globalModalOuterProps } = useGlobalModalOuterContext();
 
   if (!globalModalOuterProps.isOpen) return <></>;
+
+  // A question brings its own window, so it needs no title bar or footer around it
+  const { children } = globalModalOuterProps;
+  if (isValidElement(children) && children.type === ConfirmationModal) return children;
 
   try {
     return (

@@ -29,6 +29,7 @@ const PlacesAutocomplete: React.FC<PlacesAutocompleteProps> = ({
   onPlaceSelect,
   placeholder = 'Search for a location...',
   defaultValue,
+  autoFocus = false,
 }) => {
   const cache = useRef<Map<string, google.maps.places.AutocompletePrediction[]>>(new Map());
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -277,6 +278,9 @@ const PlacesAutocomplete: React.FC<PlacesAutocompleteProps> = ({
       renderInput={(params) => (
         <TextField
           {...params}
+          autoFocus={autoFocus}
+          // A side panel takes the focus as it slides in, and hands it back to the box marked like this
+          inputProps={{ ...params.inputProps, 'data-autofocus': autoFocus || undefined }}
           placeholder={placeholder}
           InputProps={{
             ...params.InputProps,

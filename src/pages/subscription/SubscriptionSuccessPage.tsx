@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { SubscriptionStatusResponseStatusEnum } from '../../../workflow-api';
 import { subscriptionService } from '../../services/api/subscription';
 import { useSubscription } from '../../contexts/SubscriptionContext';
-import * as S from './SubscriptionSuccessPage.styles';
+import * as S from './SubscriptionResult.styles';
 
 const POLL_INTERVAL_MS = 2500;
 const POLL_MAX_MS = 30_000;

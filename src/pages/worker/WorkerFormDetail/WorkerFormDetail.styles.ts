@@ -21,7 +21,7 @@ export const ActionsRow = styled(Box)(() => ({
 }));
 
 export const EmptyText = styled('span')(() => ({
-  fontFamily: 'Manrope, sans-serif',
+  fontFamily: 'Inter, sans-serif',
   fontSize: '13px',
   color: floowColors.text.muted,
 }));

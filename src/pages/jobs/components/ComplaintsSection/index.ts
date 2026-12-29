@@ -1,1 +1,0 @@
-export { ComplaintsSection } from './ComplaintsSection';

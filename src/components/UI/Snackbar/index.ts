@@ -1,2 +1,2 @@
 export { Snackbar } from './Snackbar';
-export type { SnackbarProps, SnackbarVariant, SnackbarPosition } from './Snackbar.types';
+export type { SnackbarVariant } from './Snackbar.types';

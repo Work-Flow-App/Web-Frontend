@@ -18,7 +18,7 @@ export const ColumnSearchInput = styled(TextField)(({ theme }) => ({
 
   '& .MuiOutlinedInput-root': {
     fontSize: '0.75rem',
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'Inter, sans-serif',
     background: theme.palette.mode === 'dark' ? theme.palette.background.paper : theme.palette.colors.white,
 
     '& fieldset': {

@@ -3,6 +3,7 @@ import { TextField, CircularProgress, FormHelperText, InputLabel, Chip } from '@
 import type { DropdownProps, DropdownOption } from './Dropdown.types';
 import * as S from './Dropdown.styles';
 import { useFormContext, useController, useWatch } from 'react-hook-form';
+import { firstMatches } from './firstMatches';
 
 // Helper function to add scrollbar classes (can be replaced with actual implementation)
 const addScrollbarClasses = (selector: string) => {
@@ -130,7 +131,6 @@ export const BaseDropdown = memo((props: DropdownProps) => {
     }
     // If it's a primitive (string/number), find the matching option
     const matchingOption = options.find(opt => opt.value === String(fieldValueRaw));
-    console.log(`Dropdown [${name}]: raw=${fieldValueRaw}, options=${options.length}, matched=`, matchingOption);
 
     // If we found a match and the current value is primitive, update the form value
     if (matchingOption && setValue) {
@@ -435,6 +435,7 @@ export const BaseDropdown = memo((props: DropdownProps) => {
           disablePortal={disablePortal}
           id={id}
           options={options}
+          filterOptions={firstMatches}
           multiple={multiple}
           open={dropdownOpen}
           onOpen={() => {

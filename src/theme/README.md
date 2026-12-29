@@ -28,7 +28,7 @@ This theme is based on the Floow Figma design and implements the complete design
 ## Typography
 
 ### Font Family
-**Manrope** - Primary font family with fallbacks
+**Inter** - Primary font family with fallbacks
 
 ### Size Scale
 - **3XL**: 30px/41px - Main headings (h1)

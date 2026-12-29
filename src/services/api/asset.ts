@@ -10,16 +10,13 @@ import type {
   AssetResponse,
   AssetCreateRequest,
   AssetUpdateRequest,
-  AssetValueResponse,
   AssetAssignmentResponse,
-  AssetAssignmentResponseLocationTypeEnum,
   AssetAssignmentCreateRequest,
   AssetAssignmentUpdateRequest,
   AssetAssignmentReturnRequest,
   AssetAttachmentDto,
   AddressRequest,
   AddressResponse,
-  PagedModelAssetResponse,
 } from '../../../workflow-api';
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
@@ -27,18 +24,10 @@ import { axiosInstance } from './axiosConfig';
 export { AssetResponseLocationTypeEnum, AssetAssignmentCreateRequestExplicitLocationTypeEnum };
 export type {
   AssetResponse,
-  AssetCreateRequest,
-  AssetUpdateRequest,
-  AssetValueResponse,
   AssetAssignmentResponse,
-  AssetAssignmentResponseLocationTypeEnum,
-  AssetAssignmentCreateRequest,
-  AssetAssignmentUpdateRequest,
-  AssetAssignmentReturnRequest,
   AssetAttachmentDto,
   AddressRequest,
-  AddressResponse,
-  PagedModelAssetResponse,
+  AddressResponse
 };
 
 function getAssetApi(): AssetsApi {
@@ -69,9 +58,8 @@ export interface AssetListFilters {
 }
 
 export const assetService = {
-  /** One page of assets. Use `getAllAssetPages` for screens that list or look up assets. */
-  async getAllAssets(page = 0, size = 20, archived?: boolean, available?: boolean, groupId?: number, sort?: string, dir?: string) {
-    return await getAssetApi().assetList(page, size, archived, available, groupId, sort, dir);
+  getStatistics() {
+    return getAssetApi().assetStats();
   },
 
   /**
@@ -111,14 +99,6 @@ export const assetService = {
 
   async archiveAsset(id: number) {
     return await getAssetApi().assetArchive(id);
-  },
-
-  async getAssetValue(id: number, asOfDate?: string) {
-    return await getAssetApi().assetValue(id, asOfDate);
-  },
-
-  async getAssetStatistics() {
-    return await getAssetApi().assetStats();
   },
 
   async assignAsset(data: AssetAssignmentCreateRequest) {

@@ -2,6 +2,24 @@
 // Extracted from Figma design
 
 export const floowColors = {
+  // Volt brand: the lime accent and the ink used with it. Use these instead of typing hex
+  // values, so every screen shares one lime and one ink.
+  brand: {
+    lime: '#A3E635',
+    ink: '#14171C',
+    /** Darker lime for text on light backgrounds, where lime itself is too faint to read */
+    limeText: '#3F6212',
+  },
+  // Text, fills and warnings. styleHelpers.ts picks the right one for light and dark.
+  ui: {
+    muted: '#5A6165',
+    mutedOnDark: '#AEB4BA',
+    soft: '#F1F3EE',
+    danger: '#B42318',
+    dangerOnDark: '#FF9A8F',
+    /** A dot, a badge or a line in full red */
+    dangerFill: '#C93A2B',
+  },
   // Primary Colors
   black: '#000000',
   darkBlack: '#0A0A0A',
@@ -288,5 +306,3 @@ export const floowColors = {
     track: '#F5F5F5',
   },
 } as const;
-
-export type FloowColors = typeof floowColors;

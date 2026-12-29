@@ -44,6 +44,7 @@ export const AvatarEditButton = styled('button')(({ theme }) => ({
   justifyContent: 'center',
   cursor: 'pointer',
   padding: 0,
+  '&::after': { content: '""', position: 'absolute', inset: rem(-10), borderRadius: '50%' },
   '& svg': {
     fontSize: rem(14),
   },

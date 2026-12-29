@@ -4,6 +4,7 @@ import {
   DEFAULT_WIDGETS,
   clearLegacyPreferences,
   hasNoSavedChoices,
+  keepUnknown,
   mergeQuickActions,
   mergeWidgets,
   readLegacyPreferences,
@@ -19,9 +20,9 @@ describe('mergeWidgets', () => {
   });
 
   it('applies saved visibility and order but keeps the frontend label', () => {
-    const merged = mergeWidgets([{ id: 'map', label: 'Old name', visible: false, order: 99 }]);
+    const merged = mergeWidgets([{ id: 'box_map', label: 'Old name', visible: false, order: 99 }]);
 
-    expect(merged[merged.length - 1]).toEqual({ id: 'map', label: 'Live Job Locations', visible: false, order: 99 });
+    expect(merged[merged.length - 1]).toEqual({ id: 'box_map', label: 'Map', visible: false, order: 99 });
   });
 
   it('drops widgets the frontend no longer has and adds new ones', () => {
@@ -34,13 +35,32 @@ describe('mergeWidgets', () => {
 describe('mergeQuickActions', () => {
   it('applies saved visibility to known actions only', () => {
     const merged = mergeQuickActions([
-      { id: 'new_job', visible: false },
+      { id: 'make_quote', visible: false },
       { id: 'gone', visible: false },
     ]);
 
     expect(merged).toHaveLength(DEFAULT_QUICK_ACTIONS.length);
-    expect(merged.find((a) => a.id === 'new_job')?.visible).toBe(false);
+    expect(merged.find((a) => a.id === 'make_quote')?.visible).toBe(false);
     expect(merged.find((a) => a.id === 'add_worker')?.visible).toBe(true);
+  });
+
+  it('does not add extra buttons for someone whose old dashboard saved them all as showing', () => {
+    const merged = mergeQuickActions([
+      { id: 'new_job', visible: true },
+      { id: 'add_client', visible: true },
+      { id: 'add_worker', visible: false },
+    ]);
+
+    expect(merged.find((a) => a.id === 'add_client')?.visible).toBe(false);
+    expect(merged.find((a) => a.id === 'add_worker')?.visible).toBe(false);
+    expect(merged.find((a) => a.id === 'make_quote')?.visible).toBe(true);
+  });
+});
+
+describe('keepUnknown', () => {
+  it('keeps only what this version does not know', () => {
+    expect(keepUnknown([{ id: 'donut' }, { id: 'box_map' }], DEFAULT_WIDGETS)).toEqual([{ id: 'donut' }]);
+    expect(keepUnknown(undefined, DEFAULT_WIDGETS)).toEqual([]);
   });
 });
 
@@ -52,15 +72,15 @@ describe('readLegacyPreferences', () => {
   it('reads all three stored values', () => {
     const legacy = readLegacyPreferences(
       storageWith({
-        workfloow_dashboard_widgets_config: JSON.stringify([{ id: 'map', visible: false, order: 1 }]),
-        workfloow_dashboard_quick_actions_config: JSON.stringify([{ id: 'new_job', visible: false }]),
+        workfloow_dashboard_widgets_config: JSON.stringify([{ id: 'box_map', visible: false, order: 1 }]),
+        workfloow_dashboard_quick_actions_config: JSON.stringify([{ id: 'add_worker', visible: false }]),
         workfloow_primary_workflow_id: '42',
       })
     );
 
     expect(legacy?.primaryWorkflowId).toBe(42);
-    expect(legacy?.widgets?.find((w) => w.id === 'map')?.visible).toBe(false);
-    expect(legacy?.quickActions?.find((a) => a.id === 'new_job')?.visible).toBe(false);
+    expect(legacy?.widgets?.find((w) => w.id === 'box_map')?.visible).toBe(false);
+    expect(legacy?.quickActions?.find((a) => a.id === 'add_worker')?.visible).toBe(false);
   });
 
   it('ignores corrupt values instead of throwing', () => {

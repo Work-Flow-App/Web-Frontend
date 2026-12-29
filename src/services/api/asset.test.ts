@@ -4,7 +4,9 @@ const assetList = vi.fn();
 
 vi.mock('../../../workflow-api', () => ({
   Configuration: vi.fn(),
-  AssetsApi: vi.fn().mockImplementation(() => ({ assetList })),
+  AssetsApi: vi.fn(function () {
+    return { assetList };
+  }),
   AssetAssignmentsApi: vi.fn(),
   WorkerAssetsApi: vi.fn(),
   AssetResponseLocationTypeEnum: {},

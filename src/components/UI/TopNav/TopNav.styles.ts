@@ -1,5 +1,6 @@
 import { styled, Box, IconButton } from '@mui/material';
 import { rem } from '../Typography/utility';
+import { floowColors } from '../../../theme/colors';
 
 /**
  * Outer wrapper (follows HeaderNav pattern)
@@ -44,12 +45,11 @@ export const TopNavWrapper = styled(Box)(({ theme }) => ({
   padding: `${rem(10)} ${rem(20)}`,
   gap: rem(12),
   width: '100%',
-  height: rem(48),
-  background: theme.palette.mode === 'dark'
-    ? theme.palette.background.paper
-    : theme.palette.primary.main,
+  height: rem(60),
+  // Light bar in both modes (was a solid dark bar in light mode)
+  background: theme.palette.background.paper,
   borderRadius: 0,
-  borderBottom: `${rem(1)} solid ${theme.palette.colors?.grey_200 || 'rgba(0,0,0,0.1)'}`,
+  borderBottom: `${rem(1)} solid ${theme.palette.divider}`,
   boxSizing: 'border-box',
   flexShrink: 0,
   flexGrow: 0,
@@ -163,17 +163,42 @@ export const LogoWrapper = styled(Box)({
   '& img': {
     height: rem(28),
     width: 'auto',
-    maxWidth: '120px',
+    maxWidth: '150px',
     objectFit: 'contain',
     display: 'block',
   },
 });
 
 export const SidebarToggleButton = styled(IconButton)(({ theme }) => ({
-  color: theme.palette.colors?.grey_300 || 'rgba(255, 255, 255, 0.7)',
-  marginLeft: theme.spacing(-2.5),
+  // Solid ink button with a modern two-line menu icon: easy to spot on phones
+  color: '#fff',
+  width: rem(40),
+  height: rem(40),
+  marginLeft: 0,
+  borderRadius: rem(12),
+  border: 'none',
+  backgroundColor: '#171717',
+  boxShadow: '0 4px 10px -4px rgba(23, 23, 23, 0.45)',
+  transition: 'background-color 0.2s ease, color 0.2s ease, transform 0.12s ease',
   '& svg': {
-    width: 35,
-    height: 35,
+    width: 22,
+    height: 22,
+  },
+  '& .line-short': {
+    transition: 'all 0.25s cubic-bezier(0.3, 1.4, 0.5, 1)',
+  },
+  '&:hover, &:focus-visible': {
+    backgroundColor: '#77E20D',
+    color: floowColors.brand.ink,
+    '& .line-short': { x2: 20 },
+  },
+  '&:active': { transform: 'scale(0.92)' },
+  '@media (prefers-reduced-motion: reduce)': {
+    '&, & .line-short': { transition: 'none' },
+  },
+    // On desktop the collapse handle on the sidebar edge replaces this button.
+  // It stays on phones, where it opens the slide-in menu.
+  [theme.breakpoints.up('sm')]: {
+    display: 'none',
   },
 }));

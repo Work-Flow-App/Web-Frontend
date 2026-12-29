@@ -1,3 +1,4 @@
+import { shortDate } from '../../../utils/shortDate';
 import type { ITableColumn } from '../../../components/UI/Table/ITable';
 import { StatusBadge } from './TeamPage.styles';
 import type { Theme } from '@mui/material/styles';
@@ -58,9 +59,11 @@ export const createMemberColumns = (): ITableColumn<MemberTableRow>[] => [
     accessor: 'joinedAt',
     sortable: true,
     width: 'auto',
+    render: (row) => shortDate(row.joinedAt),
   },
   {
     id: 'name',
+    title: true,
     label: 'Member',
     accessor: 'name',
     sortable: true,
@@ -82,6 +85,7 @@ export const createMemberColumns = (): ITableColumn<MemberTableRow>[] => [
   {
     id: 'companyRole',
     label: 'Role',
+    accessor: 'companyRole',
     sortable: true,
     width: 'auto',
     render: (row) => (
@@ -102,6 +106,7 @@ export const createInvitationColumns = (theme: Theme): ITableColumn<InvitationTa
   {
     id: 'companyRole',
     label: 'Role',
+    accessor: 'companyRole',
     sortable: true,
     render: (row) => (
       <StatusBadge color={ROLE_COLORS[row.companyRole] ?? '#6b7280'}>
@@ -112,6 +117,7 @@ export const createInvitationColumns = (theme: Theme): ITableColumn<InvitationTa
   {
     id: 'status',
     label: 'Status',
+    accessor: 'status',
     sortable: true,
     render: (row) => (
       <StatusBadge color={getStatusColor(row.status, theme)}>
@@ -122,13 +128,15 @@ export const createInvitationColumns = (theme: Theme): ITableColumn<InvitationTa
   {
     id: 'createdAt',
     label: 'Sent',
+    accessor: 'createdAt',
     sortable: true,
-    render: (row) => new Date(row.createdAt).toLocaleDateString(),
+    render: (row) => shortDate(row.createdAt),
   },
   {
     id: 'expiresAt',
     label: 'Expires',
+    accessor: 'expiresAt',
     sortable: true,
-    render: (row) => row.expiresAt ? new Date(row.expiresAt).toLocaleDateString() : '—',
+    render: (row) => shortDate(row.expiresAt),
   },
 ];

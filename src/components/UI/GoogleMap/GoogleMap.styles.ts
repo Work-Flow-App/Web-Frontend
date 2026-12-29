@@ -1,4 +1,4 @@
-import { styled, Box, TextField, Typography, Button, Chip, IconButton } from '@mui/material';
+import { styled, Box, Typography, Button, Chip, IconButton } from '@mui/material';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import { rem, Bold } from '../Typography/utility';
 
@@ -18,27 +18,6 @@ export const MapWrapper = styled(Box)({
   height: '100%',
   position: 'relative',
 });
-
-export const SearchBoxContainer = styled(Box)(({ theme }) => ({
-  position: 'absolute',
-  top: theme.spacing(2),
-  left: '50%',
-  transform: 'translateX(-50%)',
-  width: '90%',
-  maxWidth: rem(600),
-  zIndex: 1000,
-}));
-
-export const StyledSearchInput = styled(TextField)(({ theme }) => ({
-  width: '100%',
-  backgroundColor: theme.palette.background.paper,
-  borderRadius: theme.spacing(1),
-  '& .MuiOutlinedInput-root': {
-    '& fieldset': { borderColor: theme.palette.divider },
-    '&:hover fieldset': { borderColor: theme.palette.primary.main },
-    '&.Mui-focused fieldset': { borderColor: theme.palette.primary.main },
-  },
-}));
 
 export const LoadingContainer = styled(Box)(({ theme }) => ({
   display: 'flex',

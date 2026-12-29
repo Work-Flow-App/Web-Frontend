@@ -3,7 +3,6 @@ import type {
   WorkflowResponse,
   WorkflowCreateRequest,
   WorkflowStepResponse,
-  WorkflowStepCreateRequest,
   WorkflowWithStepsResponse,
   WorkflowBulkUpdateRequest,
 } from '../../../workflow-api';
@@ -12,9 +11,7 @@ import { axiosInstance } from './axiosConfig';
 
 export type {
   WorkflowResponse,
-  WorkflowCreateRequest,
   WorkflowStepResponse,
-  WorkflowStepCreateRequest,
   WorkflowWithStepsResponse,
   WorkflowBulkUpdateRequest,
 };
@@ -27,10 +24,6 @@ function getWorkflowApi(): WorkflowsApi {
 export const workflowService = {
   async getAllWorkflows() {
     return await getWorkflowApi().workflowGetAll();
-  },
-
-  async getWorkflowById(id: number) {
-    return await getWorkflowApi().workflowGetOne(id);
   },
 
   async getWorkflowWithSteps(workflowId: number) {
@@ -59,27 +52,7 @@ export const workflowService = {
 
   async getAllSteps() {
     return await getWorkflowApi().workflowGetAllSteps();
-  },
-
-  async getWorkflowSteps(workflowId: number) {
-    return await getWorkflowApi().workflowGetSteps(workflowId);
-  },
-
-  async getStepById(stepId: number) {
-    return await getWorkflowApi().workflowGetStep(stepId);
-  },
-
-  async createStep(data: WorkflowStepCreateRequest) {
-    return await getWorkflowApi().workflowCreateStep(data);
-  },
-
-  async updateStep(stepId: number, data: WorkflowStepCreateRequest) {
-    return await getWorkflowApi().workflowUpdateStep(stepId, data);
-  },
-
-  async deleteStep(stepId: number) {
-    return await getWorkflowApi().workflowDeleteStep(stepId);
-  },
+  }
 };
 
 export default workflowService;

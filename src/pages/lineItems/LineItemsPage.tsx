@@ -1,6 +1,4 @@
 import React from 'react';
-import { PageList } from './components';
+import { PriceList } from './components';
 
-export const LineItemsPage: React.FC = () => {
-  return <PageList />;
-};
+export const LineItemsPage: React.FC = () => <PriceList />;

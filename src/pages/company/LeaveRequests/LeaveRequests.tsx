@@ -30,10 +30,12 @@ export const LeaveRequests: React.FC = () => {
   const [rows, setRows] = useState<LeaveRequestTableRow[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const fetchRequests = useCallback(async () => {
     try {
       setLoading(true);
+      setFailed(false);
       const { data } = await leaveService.getCompanyLeaveRequests({
         status: status === 'ALL' ? undefined : (status as (typeof LeaveStatus)[keyof typeof LeaveStatus]),
         page,
@@ -42,6 +44,7 @@ export const LeaveRequests: React.FC = () => {
       setRows((data.content || []).map(mapLeaveRequestToRow));
       setTotalPages(Math.max(1, data.page?.totalPages || 1));
     } catch (error) {
+      setFailed(true);
       showError(extractErrorMessage(error, 'Failed to load leave requests'));
     } finally {
       setLoading(false);
@@ -135,7 +138,7 @@ export const LeaveRequests: React.FC = () => {
 
   return (
     <PageWrapper
-      title="Leave Requests"
+      title="Time off"
       description="Review, approve, and track worker leave requests."
       dropdownOptions={activeTab === 0 ? STATUS_FILTER_OPTIONS : undefined}
       dropdownValue={activeTab === 0 ? status : undefined}
@@ -157,6 +160,7 @@ export const LeaveRequests: React.FC = () => {
             showActions={canManageWorkers}
             actions={actions}
             loading={loading}
+            failed={failed && { what: 'the time off requests', onRetry: fetchRequests }}
             emptyMessage="No leave requests found."
             view={false}
           />

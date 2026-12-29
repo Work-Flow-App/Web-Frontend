@@ -10,8 +10,9 @@ import { useSnackbar } from '../../../../../../contexts/SnackbarContext';
 import { useFormSubmit } from '../../../../../../hooks/useFormSubmit';
 import { useSchema } from '../../../../../../utils/validation';
 import { extractErrorMessage } from '../../../../../../utils/errorHandler';
+import { WORDS_ONLY, isWordsOnly } from '../../../../../public/PublicCompanyProfile/pageRules';
 import { SchemaField } from '../../SchemaField';
-import { DocumentFormSchema, DocumentEditFormSchema } from './DocumentFormSchema';
+import { DocumentFormSchema } from './DocumentFormSchema';
 import type { DocumentFormValues } from './IDocumentForm';
 import { FormContainer, FormWrapper } from './DocumentForm.styles';
 
@@ -23,7 +24,7 @@ interface DocumentFormProps {
 
 export const DocumentForm: React.FC<DocumentFormProps> = ({ document, onSuccess, onCancel }) => {
   const isEditMode = Boolean(document);
-  const schema = isEditMode ? DocumentEditFormSchema : DocumentFormSchema;
+  const schema = DocumentFormSchema;
   const { fieldRules, defaultValues } = useSchema(schema, document);
 
   const methods = useForm<DocumentFormValues>({
@@ -81,12 +82,13 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({ document, onSuccess,
             file: data.file || undefined,
           });
           showSuccess('Document updated successfully.');
-        } else if (data.file) {
+        } else {
           await companyService.uploadDocument({
             title: data.title,
             type,
             isPublic: data.isPublic,
-            file: data.file,
+            // The server wants a file with every certificate, so one with only words gets a small one
+            file: data.file ?? new File([[data.title, data.description].filter(Boolean).join('\n')], WORDS_ONLY, { type: 'text/plain' }),
             description: data.description || undefined,
             startDate: data.validityStartDate || undefined,
             endDate: data.validityEndDate || undefined,
@@ -113,7 +115,7 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({ document, onSuccess,
               field={field}
               error={errors[key as keyof DocumentFormValues] as FieldError | undefined}
               disablePortal
-              existingFileName={key === 'file' ? document?.fileName : undefined}
+              existingFileName={key === 'file' && document && !isWordsOnly(document) ? document.fileName : undefined}
             />
           ))}
         </FormWrapper>

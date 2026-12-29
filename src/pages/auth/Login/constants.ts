@@ -25,18 +25,10 @@ export const ROUTE_COLORS = {
 };
 
 // Desktop stage dimensions (800 x 900 in rem, 1rem = 16px)
-export const DESKTOP_STAGE_WIDTH_REM = 50; // 800px
-export const DESKTOP_STAGE_HEIGHT_REM = 56.25; // 900px
-export const DESKTOP_MAP_RATIO = '42%';
-export const DESKTOP_MAP_MIN_WIDTH = '28rem';
-export const DESKTOP_MAP_MAX_WIDTH = '44rem';
 export const FORM_CARD_MAX_WIDTH = '30rem';
 
 // Support phone and email constants
-export const SUPPORT_PHONE = 'Call [YOUR SUPPORT NUMBER]';
-export const SUPPORT_PHONE_TEL = 'tel:[YOUR-SUPPORT-NUMBER]';
 export const SUPPORT_EMAIL = 'support@workfloow.app';
-export const DEMO_ROUTE = '/demo';
 
 // Desktop base route & segment paths (verbatim from RouteLine.dc.html)
 export const SEG_PATHS = {
@@ -65,20 +57,8 @@ export const DESKTOP_PINS: [number, number][] = [
 ];
 
 // Phone segment paths (verbatim from RoutePhone.dc.html)
-export const PHONE_SEG_PATHS = {
-  base: 'M 40 205 C 70 170, 90 150, 120 135 S 210 120, 255 110 S 300 80, 345 60',
-  seg1: 'M 40 205 C 70 170, 90 150, 120 135',
-  seg2: 'M 120 135 C 150 120, 210 120, 255 110',
-  seg3: 'M 255 110 C 300 100, 300 80, 345 60',
-};
 
 // Phone pin coordinates [cx, cy]
-export const PHONE_PINS: [number, number][] = [
-  [40, 205],
-  [120, 135],
-  [255, 110],
-  [345, 60],
-];
 
 // Animation timing (ms)
 export const ANIM_TIMING = {

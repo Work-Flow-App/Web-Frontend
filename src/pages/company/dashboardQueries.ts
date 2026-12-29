@@ -14,8 +14,11 @@ import {
   toRecentWorkflowActivity,
 } from './dashboardMappers';
 import {
+  DEFAULT_QUICK_ACTIONS,
+  DEFAULT_WIDGETS,
   clearLegacyPreferences,
   hasNoSavedChoices,
+  keepUnknown,
   mergeQuickActions,
   mergeWidgets,
   readLegacyPreferences,
@@ -111,8 +114,14 @@ export function useDashboardPreferences() {
   const quickActions = useMemo(() => mergeQuickActions(savedQuickActions), [savedQuickActions]);
 
   /** Applies at once and saves in the background, rolling back if the save fails. */
-  const update = (changes: DashboardPreferencesUpdateRequest) => {
-    mutate(changes, {
+  const update = ({ widgets: nextWidgets, quickActions: nextActions, ...changes }: DashboardPreferencesUpdateRequest, onSaved?: () => void) => {
+    const all = {
+      ...changes,
+      ...(nextWidgets && { widgets: [...nextWidgets, ...keepUnknown(savedWidgets, DEFAULT_WIDGETS)] }),
+      ...(nextActions && { quickActions: [...nextActions, ...keepUnknown(savedQuickActions, DEFAULT_QUICK_ACTIONS)] }),
+    };
+    mutate(all, {
+      onSuccess: onSaved,
       onError: () => showError('Could not save your dashboard preferences. Please try again.'),
     });
   };

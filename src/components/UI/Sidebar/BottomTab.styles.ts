@@ -19,7 +19,7 @@ export const BottomTabContainer = styled(Box)(({ theme }) => ({
   justifyContent: 'center',
   boxShadow: `0 ${rem(-2)} ${rem(10)} rgba(0, 0, 0, 0.05)`,
   boxSizing: 'border-box',
-  padding: `0 ${rem(8)}`,
+  padding: `0 ${rem(4)}`,
 
   [theme.breakpoints.down('sm')]: {
     display: 'flex',
@@ -118,8 +118,8 @@ export const TabIconWrapper = styled(Box)(() => ({
  * Label text for tab items
  */
 export const TabLabel = styled(Typography)(() => ({
-  fontFamily: 'Manrope, sans-serif',
-  fontSize: rem(10),
+  fontFamily: 'Inter, sans-serif',
+  fontSize: rem(11),
   fontWeight: 500,
   marginTop: rem(2),
   textAlign: 'center',
@@ -131,32 +131,6 @@ export const TabLabel = styled(Typography)(() => ({
 
   '.active &': {
     fontWeight: 700,
-  },
-}));
-
-/**
- * Styled wrapper for the Arrow Toggle Button
- */
-export const ArrowButtonOuter = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: rem(38),
-  height: rem(38),
-  borderRadius: rem(10),
-  border: `${rem(1)} solid ${theme.palette.colors?.grey_300 || theme.palette.divider}`,
-  cursor: 'pointer',
-  transition: 'all 0.2s ease',
-  color: theme.palette.colors?.grey_700 || theme.palette.text.primary,
-
-  '&:hover': {
-    backgroundColor: theme.palette.colors?.grey_100 || theme.palette.action.hover,
-  },
-
-  '&.active': {
-    borderColor: '#77E20D',
-    backgroundColor: 'rgba(119, 226, 13, 0.05)',
-    color: '#4D9409',
   },
 }));
 
@@ -215,7 +189,7 @@ export const PopupCard = styled(Box, {
     boxShadow: theme.palette.boxShadow?.dropDownListShadow || `0 ${rem(4)} ${rem(20)} rgba(0, 0, 0, 0.1)`,
     border: `${rem(1)} solid ${theme.palette.colors?.grey_100 || theme.palette.divider}`,
     padding: rem(12),
-    width: rem(190),
+    width: rem(250),
     boxSizing: 'border-box',
     opacity: isOpen ? 1 : 0,
     pointerEvents: isOpen ? 'auto' : 'none',
@@ -238,7 +212,7 @@ export const PopupTriangle = styled(Box, {
     switch (positionType) {
       case 'workers':
         return {
-          left: rem(88),
+          left: '50%',
         };
       case 'jobs':
         return {
@@ -359,11 +333,11 @@ export const PopupItemIcon = styled(Box)(() => ({
  * Label typography for popover items
  */
 export const PopupItemLabel = styled(Typography)(() => ({
-  fontFamily: 'Manrope, sans-serif',
-  fontSize: rem(11),
+  fontFamily: 'Inter, sans-serif',
+  fontSize: rem(13),
+  lineHeight: 1.25,
   fontWeight: 500,
   textAlign: 'center',
-  whiteSpace: 'nowrap',
   color: 'inherit',
 
   '.active &': {

@@ -30,7 +30,7 @@ export function createPinElement({ color, scale }: MarkerPin, label?: string): S
     text.setAttribute('text-anchor', 'middle');
     text.setAttribute('font-size', '7');
     text.setAttribute('font-weight', '700');
-    text.setAttribute('font-family', 'Arial, sans-serif');
+    text.setAttribute('font-family', 'Inter, sans-serif');
     text.setAttribute('fill', '#ffffff');
     text.textContent = label;
     svg.appendChild(text);

@@ -72,21 +72,11 @@ export const DocumentFormSchema: Record<string, SchemaFieldDefinition> = {
   },
   file: {
     title: 'file',
-    rule: InputValidationRules.SingleFileRequired,
+    rule: InputValidationRules.SingleFileNotRequired,
     defaultValue: null,
     placeHolder: '',
-    label: 'File',
-    isRequired: true,
-    control: 'file',
-  },
-};
-
-/** Same form when editing: the document already has a file, so choosing a new one is optional. */
-export const DocumentEditFormSchema: Record<string, SchemaFieldDefinition> = {
-  ...DocumentFormSchema,
-  file: {
-    ...DocumentFormSchema.file,
-    rule: InputValidationRules.SingleFileNotRequired,
+    label: 'PDF or photo. No file? Your words go on a metal card',
     isRequired: false,
+    control: 'file',
   },
 };

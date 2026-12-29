@@ -18,13 +18,6 @@ export const JWTRole = {
 
 export type JWTRole = typeof JWTRole[keyof typeof JWTRole];
 
-export interface User {
-  id: string;
-  username: string;
-  email: string;
-  role: UserRole | JWTRole | string; // Allow string to handle backend variations
-}
-
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;

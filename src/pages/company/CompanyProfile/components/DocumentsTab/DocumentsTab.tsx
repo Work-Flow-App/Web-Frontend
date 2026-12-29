@@ -1,3 +1,4 @@
+import { shortDate } from '../../../../../utils/shortDate';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FileThumbnail } from '../../../../../components/UI/FileThumbnail';
 import { CircularProgress, Menu, MenuItem } from '@mui/material';
@@ -14,6 +15,7 @@ import { useSnackbar } from '../../../../../contexts/SnackbarContext';
 import { useCompanyRole } from '../../../../../contexts/CompanyRoleContext';
 import { extractErrorMessage } from '../../../../../utils/errorHandler';
 import { getDocumentTypeLabel, getDocumentTypeVariant } from '../../../../../utils/documentTypeLabels';
+import { isWordsOnly } from '../../../../public/PublicCompanyProfile/pageRules';
 import { DocumentForm } from './DocumentForm';
 import {
   TabHeader,
@@ -38,8 +40,7 @@ import {
   EmptyRow,
   LoadingContainer,
 } from './DocumentsTab.styles';
-
-const formatDate = (value?: string): string => (value ? new Date(value).toLocaleDateString() : '—');
+import { LoadFailed } from '../../../../../components/UI/LoadFailed';
 
 export const DocumentsTab: React.FC = () => {
   const { showSuccess, showError } = useSnackbar();
@@ -49,7 +50,7 @@ export const DocumentsTab: React.FC = () => {
   const [menuState, setMenuState] = useState<{ anchor: HTMLElement; doc: CompanyDocumentResponse } | null>(null);
 
   const fetchDocuments = useCallback(() => companyService.getDocuments(), []);
-  const { data, loading, refetch } = useFetch<CompanyDocumentResponse[]>(fetchDocuments, [], {
+  const { data, loading, error, refetch } = useFetch<CompanyDocumentResponse[]>(fetchDocuments, [], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load documents.')),
   });
 
@@ -124,8 +125,8 @@ export const DocumentsTab: React.FC = () => {
     <>
       <TabHeader>
         <TabHeaderText>
-          <TabTitle>Company Documents</TabTitle>
-          <TabDescription>Certificates, licenses, insurance and other company documents.</TabDescription>
+          <TabTitle>Certificates</TabTitle>
+          <TabDescription>Certificates, licences and insurance. Make one public and it goes on your public page.</TabDescription>
         </TabHeaderText>
         <ToolsRow>
           <SearchBox>
@@ -151,6 +152,8 @@ export const DocumentsTab: React.FC = () => {
           <LoadingContainer>
             <CircularProgress size={32} />
           </LoadingContainer>
+        ) : documents.length === 0 && error ? (
+          <LoadFailed what="your certificates" onRetry={refetch} />
         ) : filteredDocuments.length === 0 ? (
           <EmptyRow>
             {documents.length === 0 ? 'No documents uploaded yet.' : 'No documents match your search.'}
@@ -177,7 +180,7 @@ export const DocumentsTab: React.FC = () => {
                       </DocIconBadge>
                       <CellStack>
                         <CellPrimaryText>{doc.title}</CellPrimaryText>
-                        {doc.fileName && <CellSecondaryText>{doc.fileName}</CellSecondaryText>}
+                        {doc.fileName && <CellSecondaryText>{isWordsOnly(doc) ? 'Only words, shown as a metal card' : doc.fileName}</CellSecondaryText>}
                       </CellStack>
                     </DocNameCell>
                   </TableCell>
@@ -190,14 +193,14 @@ export const DocumentsTab: React.FC = () => {
                   <TableCell>
                     {doc.validityStartDate || doc.validityEndDate ? (
                       <CellStack>
-                        <CellPrimaryText>{formatDate(doc.validityStartDate)}</CellPrimaryText>
-                        <CellSecondaryText>to {formatDate(doc.validityEndDate)}</CellSecondaryText>
+                        {doc.validityStartDate && <CellPrimaryText>From {shortDate(doc.validityStartDate)}</CellPrimaryText>}
+                        {doc.validityEndDate && <CellSecondaryText>Until {shortDate(doc.validityEndDate)}</CellSecondaryText>}
                       </CellStack>
                     ) : (
                       <CellSecondaryText>No expiry</CellSecondaryText>
                     )}
                   </TableCell>
-                  <TableCell>{formatDate(doc.createdAt)}</TableCell>
+                  <TableCell>{shortDate(doc.createdAt)}</TableCell>
                   <TableCell>
                     <KebabButton
                       type="button"
@@ -215,7 +218,7 @@ export const DocumentsTab: React.FC = () => {
       </TableWrap>
 
       <Menu anchorEl={menuState?.anchor} open={Boolean(menuState)} onClose={closeMenu}>
-        {menuState?.doc.fileUrl && (
+        {menuState?.doc.fileUrl && !isWordsOnly(menuState.doc) && (
           <MenuItem
             onClick={() => {
               window.open(menuState.doc.fileUrl, '_blank', 'noopener,noreferrer');

@@ -21,6 +21,7 @@ import { JobWorkflowStepResponseStatusEnum } from '../../../../workflow-api';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { formatAddress } from '../../../utils/googleGeocoding';
 import * as M from '../styles/WorkerMobile.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 type StatusKey =
   | 'INITIATED'
@@ -140,6 +141,7 @@ export const WorkerDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { showError } = useSnackbar();
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [allAssignedSteps, setAllAssignedSteps] = useState<WorkerAssignedStepResponse[]>([]);
   const [locationFilter, setLocationFilter] = useState<LocationFilter>('ALL');
   const [markers, setMarkers] = useState<PlaceDetails[]>([]);
@@ -150,21 +152,24 @@ export const WorkerDashboard: React.FC = () => {
     libraries: GOOGLE_MAPS_CONFIG.libraries,
   });
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        setLoading(true);
-        const stepsRes = await workerJobWorkflowService.getMyAssignedSteps();
-        setAllAssignedSteps(Array.isArray(stepsRes.data) ? stepsRes.data : []);
-      } catch (err) {
-        console.error('Failed to load worker dashboard:', err);
-        showError('Failed to load dashboard');
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
+  const load = useCallback(async () => {
+    try {
+      setLoading(true);
+      setFailed(false);
+      const stepsRes = await workerJobWorkflowService.getMyAssignedSteps();
+      setAllAssignedSteps(Array.isArray(stepsRes.data) ? stepsRes.data : []);
+    } catch (err) {
+      console.error('Failed to load worker dashboard:', err);
+      setFailed(true);
+      showError('Failed to load dashboard');
+    } finally {
+      setLoading(false);
+    }
   }, [showError]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const counts = useMemo(() => {
     const map: Record<StatusKey, number> = {
@@ -310,6 +315,14 @@ export const WorkerDashboard: React.FC = () => {
         <M.LoadingBox>
           <CircularProgress size={28} />
         </M.LoadingBox>
+      </M.WorkerShell>
+    );
+  }
+
+  if (failed) {
+    return (
+      <M.WorkerShell>
+        <LoadFailed what="your tasks" onRetry={load} />
       </M.WorkerShell>
     );
   }

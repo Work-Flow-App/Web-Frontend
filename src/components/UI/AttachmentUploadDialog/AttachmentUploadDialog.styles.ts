@@ -133,7 +133,7 @@ export const DocumentBadge = styled(Box, {
 }));
 
 export const DocumentExtText = styled(Typography)(() => ({
-  fontSize: rem(10),
+  fontSize: rem(11),
   fontWeight: Bold._700,
   textTransform: 'uppercase',
   letterSpacing: '0.5px',

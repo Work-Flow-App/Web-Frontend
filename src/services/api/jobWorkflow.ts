@@ -1,17 +1,16 @@
 import { JobWorkflowsApi, Configuration } from '../../../workflow-api';
 import type {
   JobWorkflowResponse,
-  JobWorkflowUpdateRequest,
   JobWorkflowStepResponse,
   JobWorkflowStepUpdateRequest,
   JobWorkflowStepCreateRequest,
+  JobWorkflowUpdateRequest,
 } from '../../../workflow-api';
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
 export type {
   JobWorkflowResponse,
-  JobWorkflowUpdateRequest,
   JobWorkflowStepResponse,
   JobWorkflowStepUpdateRequest,
   JobWorkflowStepCreateRequest,
@@ -31,16 +30,12 @@ export const jobWorkflowService = {
     return await getJobWorkflowApi().jobWorkflowGetJobWorkflow(jobId);
   },
 
-  async getJobWorkflowById(jobWorkflowId: number) {
-    return await getJobWorkflowApi().jobWorkflowGetJobWorkflowById(jobWorkflowId);
-  },
-
+  /**
+   * Makes the steps of a job's own workflow. It doesn't tell the job which workflow it uses,
+   * so a job that has none yet gets one with jobService.patchJob, which makes the steps too.
+   */
   async startWorkflow(jobId: number, workflowId: number) {
     return await getJobWorkflowApi().jobWorkflowStartWorkflow(jobId, workflowId);
-  },
-
-  async updateJobWorkflow(jobWorkflowId: number, data: JobWorkflowUpdateRequest) {
-    return await getJobWorkflowApi().jobWorkflowUpdateJobWorkflow(jobWorkflowId, data);
   },
 
   async addStep(jobWorkflowId: number, data: JobWorkflowStepCreateRequest) {
@@ -51,13 +46,14 @@ export const jobWorkflowService = {
     return await getJobWorkflowApi().jobWorkflowUpdateStep(jobWorkflowId, stepId, data);
   },
 
-  async assignWorkerToAllSteps(jobWorkflowId: number, workerId: number) {
-    return await getJobWorkflowApi().jobWorkflowAssignWorkerToAllSteps(jobWorkflowId, workerId);
+  /** Changes several steps at once. Steps missing from `steps` are removed from the job, so send them all. */
+  async updateWorkflow(jobWorkflowId: number, data: JobWorkflowUpdateRequest) {
+    return await getJobWorkflowApi().jobWorkflowUpdateJobWorkflow(jobWorkflowId, data);
   },
 
-  async deleteJobWorkflow(jobId: number) {
-    return await getJobWorkflowApi().jobWorkflowDeleteByJobId(jobId);
-  },
+  async assignWorkerToAllSteps(jobWorkflowId: number, workerId: number) {
+    return await getJobWorkflowApi().jobWorkflowAssignWorkerToAllSteps(jobWorkflowId, workerId);
+  }
 };
 
 export default jobWorkflowService;

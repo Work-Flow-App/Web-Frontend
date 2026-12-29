@@ -1,4 +1,6 @@
+import { shortDate } from '../../../utils/shortDate';
 import type { ITableColumn } from '../../../components/UI/Table/ITable';
+import { WhoDid } from '../../../components/UI/WhoDid';
 import { Badge } from '../../../components/UI/Badge';
 import { CERTIFICATE_TYPE_OPTIONS } from '../../../services/api';
 import type { CertificateResponse } from '../../../services/api';
@@ -31,6 +33,12 @@ export const createCompanyCertificateColumns = (): ITableColumn<CompanyCertifica
     accessor: 'name',
     sortable: true,
     width: 'auto',
+    render: (row) => (
+      <>
+        {row.name}
+        <WhoDid did="Added by" username={row.raw.uploadedByUsername} on={row.raw.createdAt} />
+      </>
+    ),
   },
   {
     id: 'type',
@@ -44,6 +52,7 @@ export const createCompanyCertificateColumns = (): ITableColumn<CompanyCertifica
     accessor: 'expiryDate',
     sortable: true,
     width: 'auto',
+    render: (row) => shortDate(row.expiryDate),
   },
   {
     id: 'status',
@@ -66,6 +75,6 @@ export const mapCompanyCertificateToRow = (cert: CertificateResponse): CompanyCe
   workerName: cert.workerName || `Worker #${cert.workerId}`,
   name: cert.name,
   type: cert.type,
-  expiryDate: cert.expiryDate || '-',
+  expiryDate: cert.expiryDate || '',
   raw: cert,
 });

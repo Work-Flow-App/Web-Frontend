@@ -1,6 +1,8 @@
 import { QueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 
+const FOCUS_FRESH = 60_000;
+
 /**
  * App-wide TanStack Query client.
  *
@@ -17,6 +19,8 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 5 * 60_000,
       gcTime: 15 * 60_000,
+      // People switch between tabs all day. Coming back within a minute asks for nothing again.
+      refetchOnWindowFocus: (query) => Date.now() - query.state.dataUpdatedAt > FOCUS_FRESH,
       retry: (failureCount, error) => {
         const status = isAxiosError(error) ? error.response?.status : undefined;
         if (status && status >= 400 && status < 500) return false;

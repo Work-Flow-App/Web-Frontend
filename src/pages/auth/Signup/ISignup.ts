@@ -7,8 +7,3 @@ export interface SignupFormData {
   confirmPassword: string;
   role: UserRole;
 }
-
-export interface FeatureShowcaseItem {
-  title: string;
-  description: string;
-}

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { notificationService } from '../services/api/notification';
-import { createNotificationSocket } from '../services/notificationSocket';
+import type { NotificationSocket, NotificationSocketOptions } from '../services/notificationSocket';
 import { apiClient } from '../services/api/client';
 import {
   notificationReducer,
@@ -23,7 +23,10 @@ import { NotificationResponseTypeEnum } from '../../workflow-api';
 import { useAuth } from './AuthContext';
 import { useSnackbar } from './SnackbarContext';
 
-const RECONCILE_INTERVAL_MS = 120_000;
+/** New ones are pushed; this only puts a count right that went wrong. Not while the tab is hidden. */
+const RECONCILE_INTERVAL_MS = 5 * 60_000;
+/** Coming back to the tab sooner than this doesn't ask again */
+const COUNT_FRESH_MS = 60_000;
 const INITIAL_FETCH_SIZE = 20;
 
 export interface NotificationContextValue {
@@ -64,7 +67,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   toastRef.current = { showInfo, showWarning };
   const [state, dispatch] = useReducer(notificationReducer, initialNotificationState);
   const stateRef = useRef<NotificationState>(state);
-  const socketRef = useRef<ReturnType<typeof createNotificationSocket> | null>(null);
+  const socketRef = useRef<NotificationSocket | null>(null);
 
   useEffect(() => {
     stateRef.current = state;
@@ -102,7 +105,9 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
 
     refresh();
 
-    const socket = createNotificationSocket({
+    let socket: NotificationSocket | undefined;
+    let closed = false;
+    const listeners: NotificationSocketOptions = {
       onMessage: (notification) => {
         if (notification.type === NotificationResponseTypeEnum.ForceLogout) {
           forceLogout();
@@ -122,18 +127,32 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       onReconnect: () => {
         void refresh();
       },
-    });
-    socketRef.current = socket;
-    socket.start();
+    };
+    // Loaded after the page itself: nobody waits for it
+    import('../services/notificationSocket')
+      .then(({ createNotificationSocket }) => {
+        if (closed) return;
+        socket = createNotificationSocket(listeners);
+        socketRef.current = socket;
+        socket.start();
+      })
+      .catch(listeners.onError);
 
-    const reconcileTimer = setInterval(() => reconcileUnreadCount(dispatch), RECONCILE_INTERVAL_MS);
-    const handleFocus = () => reconcileUnreadCount(dispatch);
+    let countedAt = Date.now();
+    const recount = (fresh: number) => {
+      if (document.hidden || Date.now() - countedAt < fresh) return;
+      countedAt = Date.now();
+      void reconcileUnreadCount(dispatch);
+    };
+    const reconcileTimer = setInterval(() => recount(0), RECONCILE_INTERVAL_MS);
+    const handleFocus = () => recount(COUNT_FRESH_MS);
     window.addEventListener('focus', handleFocus);
 
     return () => {
       clearInterval(reconcileTimer);
       window.removeEventListener('focus', handleFocus);
-      void socket.stop();
+      closed = true;
+      void socket?.stop();
       socketRef.current = null;
       dispatch({ type: 'SET_INITIAL', unreadCount: 0, recent: [] });
     };

@@ -3,7 +3,7 @@ import Table from './Table';
 import type { ITableColumn, ITableRow } from './ITable';
 import { StatusPill, AvatarCell, Avatar, MemberInfo, MemberName, MemberEmail, DateText, DateMain, DateSub } from './Table.styles';
 
-const meta: Meta<typeof Table> = {
+const meta: Meta<typeof Table<MemberRow>> = {
   title: 'UI/Table',
   component: Table,
   parameters: {
@@ -18,7 +18,7 @@ const meta: Meta<typeof Table> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof Table>;
+type Story = StoryObj<typeof Table<MemberRow>>;
 
 // Sample data matching the Figma design
 interface MemberRow extends ITableRow {

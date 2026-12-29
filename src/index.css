@@ -5,7 +5,7 @@
 }
 
 :root {
-  font-family: 'Manrope', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -15,10 +15,35 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Browsers give these their own font unless told otherwise */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 body {
   margin: 0;
   padding: 0;
-  min-width: 320px;
+  min-width: 280px;
   min-height: 100vh;
   background-color: #ffffff;
+}
+
+/* On a very large screen everything grows a little, so it can be read from the same distance */
+@media (min-width: 2200px) {
+  :root {
+    font-size: 112.5%;
+  }
+}
+
+/* iPhones zoom in on a box whose text is smaller than 16px, and stay zoomed in.
+   Every box sets its own size, so this one has to win. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }

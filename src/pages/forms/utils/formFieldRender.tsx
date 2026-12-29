@@ -113,9 +113,12 @@ export const buildFieldDefaultValues = (values: FormFieldValueResponse[]): Recor
     const name = fieldFormName(v.fieldId);
     switch (v.fieldType) {
       case FormFieldDtoTypeEnum.Checkbox:
+        defaults[name] = extractFieldValue(v.value) === 'true';
+        break;
       case FormFieldDtoTypeEnum.Boolean: {
+        // Matches the Yes / No option values, or empty when nobody has answered yet
         const raw = extractFieldValue(v.value);
-        defaults[name] = raw === 'true';
+        defaults[name] = raw === 'true' || raw === 'false' ? raw : '';
         break;
       }
       case FormFieldDtoTypeEnum.Date: {
@@ -216,9 +219,17 @@ export const buildFieldValueDtos = (
     const raw = data[fieldFormName(field.fieldId)];
 
     switch (field.fieldType) {
-      case FormFieldDtoTypeEnum.Checkbox:
+      case FormFieldDtoTypeEnum.Checkbox: {
+        const ticked = raw === true || raw === 'true';
+        // An untouched box isn't an answer. A required one is still sent, so the form can be submitted
+        const answered = extractFieldValue(field.value) !== '';
+        if (ticked || answered || field.required) dtos.push({ fieldId: field.fieldId, booleanValue: ticked });
+        break;
+      }
       case FormFieldDtoTypeEnum.Boolean: {
-        dtos.push({ fieldId: field.fieldId, booleanValue: raw === true || raw === 'true' });
+        // Left blank stays blank: a "No" that nobody gave is wrong on a safety form
+        const choice = String(raw ?? '');
+        if (choice === 'true' || choice === 'false') dtos.push({ fieldId: field.fieldId, booleanValue: choice === 'true' });
         break;
       }
       case FormFieldDtoTypeEnum.Date: {
@@ -246,9 +257,7 @@ export const buildFieldValueDtos = (
  * counts as filled even before it's saved). Call this before a save/submit call to block it
  * instead of silently persisting a required field left blank.
  *
- * Checkbox/Boolean are skipped - buildFieldValueDtos always resolves them to a concrete
- * true/false (unset defaults to false), so there's no "unanswered" state to require. File
- * fields are checked against the already-saved fileUrl, since uploads go through a separate
+ * Checkboxes are skipped: a required one left empty is sent as "not ticked". File fields are checked against the already-saved fileUrl, since uploads go through a separate
  * endpoint rather than this form data.
  */
 export const getMissingRequiredFieldLabels = (
@@ -265,7 +274,7 @@ export const getMissingRequiredFieldLabels = (
       if (!field.fileUrl) missing.push(label);
       return;
     }
-    if (field.fieldType === FormFieldDtoTypeEnum.Checkbox || field.fieldType === FormFieldDtoTypeEnum.Boolean) return;
+    if (field.fieldType === FormFieldDtoTypeEnum.Checkbox) return;
 
     const raw = data[fieldFormName(field.fieldId)];
     if (field.fieldType === FormFieldDtoTypeEnum.MultiSelect) {

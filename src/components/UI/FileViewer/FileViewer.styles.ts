@@ -88,7 +88,7 @@ export const PdfFrame = styled('iframe')(() => ({
   maxWidth: rem(1100),
   border: 0,
   borderRadius: rem(4),
-  backgroundColor: '#fff',
+  backgroundColor: '#fff', // stays white in dark mode so transparent pages remain readable
 }));
 
 export const Spinner = styled(Box)(() => ({
@@ -128,7 +128,7 @@ export const NoPreviewThumbnail = styled('img')(() => ({
   maxWidth: rem(320),
   maxHeight: rem(320),
   borderRadius: rem(6),
-  backgroundColor: '#fff',
+  backgroundColor: '#fff', // stays white in dark mode so transparent images remain visible
 }));
 
 export const NoPreviewText = styled(Typography)(() => ({

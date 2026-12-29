@@ -4,14 +4,13 @@ import type {
   WorkerResponse,
   WorkerCreateRequest,
   WorkerUpdateRequest,
-  WorkerInviteResponse,
   WorkerPasswordResetRequest,
   WorkerRateUpdateRequest,
 } from '../../../workflow-api';
 import { env } from '../../config/env';
 import { axiosInstance } from './axiosConfig';
 
-export type { WorkerResponse, WorkerCreateRequest, WorkerUpdateRequest, WorkerInviteResponse, WorkerPasswordResetRequest };
+export type { WorkerResponse, WorkerCreateRequest, WorkerPasswordResetRequest };
 
 // The generated WorkerProfileResponse/WorkerWeeklyHoursResponse mark every field optional
 // (Jackson's nullable-by-default stance), but a successful response always carries these -

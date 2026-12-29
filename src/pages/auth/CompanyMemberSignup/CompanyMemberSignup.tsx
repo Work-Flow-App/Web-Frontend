@@ -27,6 +27,7 @@ import { RLForm } from '../Login/styles';
 import * as styles from '../Login/styles';
 import { CompanyMemberSignupSchema } from './CompanyMemberSignupSchema';
 import type { CompanyMemberSignupFormData } from './CompanyMemberSignupSchema';
+import { trackEvent } from '../../../utils/analytics';
 
 const ROLE_LABELS: Record<CompanyRole, string> = {
   COMPANY_ADMIN: 'Admin',
@@ -104,6 +105,7 @@ export const CompanyMemberSignup: React.FC = () => {
       },
       {
         onSuccess: () => {
+          trackEvent('sign_up', { method: 'password', role: 'company_member' });
           setSnackbar({
             open: true,
             message: `Account created successfully! Welcome to ${companyName || 'your company'}. Redirecting to login...`,

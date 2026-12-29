@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Tabs, Tab } from '@mui/material';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import { PageWrapper } from '../../../components/UI/PageWrapper';
 import Table, { Pagination } from '../../../components/UI/Table';
@@ -8,6 +9,7 @@ import type { ITableAction } from '../../../components/UI/Table/ITable';
 import { useGlobalModalOuterContext, ModalSizes, ConfirmationModal } from '../../../components/UI/GlobalModal';
 import { certificateService } from '../../../services/api';
 import type { ExpiringCertificateResponse } from '../../../services/api';
+import { AddCertificate, useViewCertificate } from '../../worker/components/CertificateForm';
 import { useCompanyRole } from '../../../contexts/CompanyRoleContext';
 import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
@@ -32,21 +34,26 @@ export const Compliance: React.FC = () => {
   const { canManageWorkers } = useCompanyRole();
   const { setGlobalModalOuterProps, resetGlobalModalOuterProps } = useGlobalModalOuterContext();
   const { showError, showSuccess } = useSnackbar();
+  const { viewCertificate, viewer } = useViewCertificate();
   const [activeTab, setActiveTab] = useState(0);
+  const [adding, setAdding] = useState(false);
 
   // All Certificates tab (server-paginated)
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<CompanyCertificateTableRow[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loadingAll, setLoadingAll] = useState(true);
+  const [allFailed, setAllFailed] = useState(false);
 
   const fetchAllCertificates = useCallback(async () => {
     try {
       setLoadingAll(true);
+      setAllFailed(false);
       const { data } = await certificateService.getAllCertificates(page, PAGE_SIZE);
       setRows((data.content || []).map(mapCompanyCertificateToRow));
       setTotalPages(Math.max(1, data.page?.totalPages || 1));
     } catch (error) {
+      setAllFailed(true);
       showError(extractErrorMessage(error, 'Failed to load certificates'));
     } finally {
       setLoadingAll(false);
@@ -61,13 +68,16 @@ export const Compliance: React.FC = () => {
   const [days, setDays] = useState(30);
   const [expiringCertificates, setExpiringCertificates] = useState<ExpiringCertificateResponse[]>([]);
   const [loadingExpiring, setLoadingExpiring] = useState(false);
+  const [expiringFailed, setExpiringFailed] = useState(false);
 
   const fetchExpiring = useCallback(async () => {
     try {
       setLoadingExpiring(true);
+      setExpiringFailed(false);
       const { data } = await certificateService.getExpiringCertificates(days);
       setExpiringCertificates(Array.isArray(data) ? data : []);
     } catch (error) {
+      setExpiringFailed(true);
       showError(extractErrorMessage(error, 'Failed to load expiring certificates'));
     } finally {
       setLoadingExpiring(false);
@@ -139,16 +149,20 @@ export const Compliance: React.FC = () => {
   );
 
   const actions: ITableAction<CompanyCertificateTableRow>[] = useMemo(
-    () => (canManageWorkers ? [{ id: 'delete', label: 'Delete', onClick: handleDelete, color: 'error' as const }] : []),
-    [canManageWorkers, handleDelete]
+    () => [
+      { id: 'view', label: 'View', onClick: viewCertificate },
+      ...(canManageWorkers ? [{ id: 'delete', label: 'Delete', onClick: handleDelete, color: 'error' as const }] : []),
+    ],
+    [canManageWorkers, viewCertificate, handleDelete]
   );
 
   const columns = useMemo(() => createCompanyCertificateColumns(), []);
 
   return (
     <PageWrapper
-      title="Compliance"
+      title="Certificates and checks"
       description="Company-wide certificate tracking and expiry monitoring."
+      actions={canManageWorkers ? [{ label: 'Upload certificate', onClick: () => setAdding(true), icon: <FileUploadOutlinedIcon fontSize="small" /> }] : []}
       dropdownOptions={activeTab === 1 ? DAYS_OPTIONS : undefined}
       dropdownValue={activeTab === 1 ? days : undefined}
       dropdownPlaceholder="Next 30 days"
@@ -166,11 +180,12 @@ export const Compliance: React.FC = () => {
           <Table<CompanyCertificateTableRow>
             columns={columns}
             data={rows}
-            showActions={canManageWorkers}
+            showActions
             actions={actions}
             loading={loadingAll}
-            emptyMessage="No certificates found."
-            view={false}
+            failed={allFailed && { what: 'the certificates', onRetry: fetchAllCertificates }}
+            emptyMessage={canManageWorkers ? 'No certificates yet. Press "Upload certificate" to add the first one.' : 'No certificates yet.'}
+            onRowClick={viewCertificate}
           />
           {totalPages > 1 && (
             <S.PaginationWrapper>
@@ -184,13 +199,16 @@ export const Compliance: React.FC = () => {
         <Table<CompanyCertificateTableRow>
           columns={columns}
           data={expiringRows}
-          showActions={canManageWorkers}
+          showActions
           actions={actions}
           loading={loadingExpiring}
+          failed={expiringFailed && { what: 'the certificates', onRetry: fetchExpiring }}
           emptyMessage={`No certificates expiring in the next ${days} days.`}
-          view={false}
+          onRowClick={viewCertificate}
         />
       )}
+      {adding && <AddCertificate onSaved={() => void (activeTab === 0 ? fetchAllCertificates() : fetchExpiring())} onView={viewCertificate} onClose={() => setAdding(false)} />}
+      {viewer}
     </PageWrapper>
   );
 };

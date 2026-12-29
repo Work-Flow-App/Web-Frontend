@@ -23,7 +23,6 @@ import {
 } from './ManagePostGroups.styles';
 
 interface ManagePostGroupsProps {
-  companyId?: number;
   groups: CompanyPostGroupResponse[];
   onGroupsChange: () => void;
   onClose: () => void;
@@ -41,7 +40,7 @@ export const ManagePostGroups: React.FC<ManagePostGroupsProps> = ({ groups, onGr
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    updateModalTitle('Manage Post Groups');
+    updateModalTitle('Kinds of work');
     updateGlobalModalInnerConfig({ confirmButtonOnly: true, confirmModalButtonText: 'Done' });
     updateOnClose(() => onClose());
     updateOnConfirm(() => onClose());
@@ -78,16 +77,16 @@ export const ManagePostGroups: React.FC<ManagePostGroupsProps> = ({ groups, onGr
     run(async () => {
       const res = await companyService.createPostGroup(toRequest(values));
       setItems((prev) => [...prev, res.data]);
-      showSuccess('Group created.');
-    }, 'Failed to create group.');
+      showSuccess('Added');
+    }, 'Couldn’t add it. Please try again.');
 
   const handleUpdate = (groupId: number, values: PostGroupFormValues) =>
     run(async () => {
       const res = await companyService.updatePostGroup(groupId, toRequest(values));
       setItems((prev) => prev.map((g) => (g.id === groupId ? res.data : g)));
       setEditingId(null);
-      showSuccess('Group updated.');
-    }, 'Failed to update group.');
+      showSuccess('Saved');
+    }, 'Couldn’t save it. Please try again.');
 
   const handleDelete = (groupId: number) =>
     run(
@@ -95,19 +94,19 @@ export const ManagePostGroups: React.FC<ManagePostGroupsProps> = ({ groups, onGr
         await companyService.deletePostGroup(groupId);
         setItems((prev) => prev.filter((g) => g.id !== groupId));
         setDeletingId(null);
-        showSuccess('Group deleted.');
+        showSuccess('Deleted');
       },
-      'Cannot delete group. Please ungroup or remove all posts from this group first.'
+      'This kind is still used. Move its jobs to another kind first.'
     );
 
   return (
     <Wrapper>
-      <SectionLabel>New group</SectionLabel>
-      <PostGroupForm submitLabel="Add Group" busy={busy} onSubmit={handleCreate} />
+      <SectionLabel>Add one</SectionLabel>
+      <PostGroupForm submitLabel="Add" busy={busy} onSubmit={handleCreate} />
 
-      <SectionLabel>Groups</SectionLabel>
+      <SectionLabel>Your kinds</SectionLabel>
       {items.length === 0 ? (
-        <EmptyText>No groups yet. Groups let you organise posts and filter the feed by topic.</EmptyText>
+        <EmptyText>None yet. Add one, like Boilers or Bathrooms.</EmptyText>
       ) : (
         <GroupList>
           {items.map((group) => (
@@ -123,7 +122,7 @@ export const ManagePostGroups: React.FC<ManagePostGroupsProps> = ({ groups, onGr
               ) : deletingId === group.id ? (
                 <>
                   <ConfirmText>
-                    Delete &ldquo;{group.name}&rdquo;? Please make sure all posts in this group are ungrouped or moved first.
+                    Delete &ldquo;{group.name}&rdquo;? This only works when no job uses it.
                   </ConfirmText>
                   <GroupActions>
                     <Button size="small" variant="text" color="secondary" onClick={() => setDeletingId(null)}>
@@ -151,7 +150,7 @@ export const ManagePostGroups: React.FC<ManagePostGroupsProps> = ({ groups, onGr
                       size="small"
                       variant="text"
                       color="secondary"
-                      aria-label="Edit group"
+                      aria-label={`Change ${group.name}`}
                       disabled={busy}
                       onClick={() => {
                         setDeletingId(null);
@@ -164,7 +163,7 @@ export const ManagePostGroups: React.FC<ManagePostGroupsProps> = ({ groups, onGr
                       size="small"
                       variant="text"
                       color="secondary"
-                      aria-label="Delete group"
+                      aria-label={`Delete ${group.name}`}
                       disabled={busy}
                       onClick={() => {
                         setEditingId(null);

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { LoadFailedProps } from '../../../LoadFailed';
 import type { ITableAction, ITableRow } from '../../ITable';
 
 export interface IDataTableBody<T = ITableRow> {
@@ -16,6 +17,8 @@ export interface IDataTableBody<T = ITableRow> {
   onRowClick?: (row: T) => void;
   /** Loading state */
   loading?: boolean;
+  /** Set when the rows couldn't be loaded */
+  failed?: LoadFailedProps | false;
   /** Empty state message */
   emptyMessage?: string;
   /** Custom className for styling */

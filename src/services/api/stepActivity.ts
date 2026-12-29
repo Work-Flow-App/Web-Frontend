@@ -16,8 +16,7 @@ export type {
   StepCommentResponse,
   StepTimelineItemResponse,
   StepActivityResponse,
-  StepAttachmentResponse,
-  StepAttachmentUpdateRequest,
+  StepAttachmentResponse
 };
 
 function getStepActivityApi(): WorkflowStepActivitiesApi {

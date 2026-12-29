@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import type { ObjectSchema } from 'yup';
 import { Box, Link } from '@mui/material';
 import { getRoleFromToken } from '../../../utils/jwt';
 import { extractErrorMessage } from '../../../utils/errorHandler';
-import { safeRedirectPath } from '../../../utils/authFlow';
+import { forgetLoggedOutEverywhere, safeRedirectPath, wasLoggedOutEverywhere } from '../../../utils/authFlow';
 import { useSchema } from '../../../utils/validation';
 import { useLogin } from '../authQueries';
 import { LoginFormSchema } from './LoginSchema';
@@ -23,6 +23,7 @@ import * as styles from './styles';
 import type { LoginFormData } from './ILogin';
 import type { AuthResponse } from '../../../services/api';
 import type { ApiResponse } from '../../../services/api/client';
+import { trackEvent } from '../../../utils/analytics';
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
@@ -53,6 +54,9 @@ export const Login: React.FC = () => {
   const [showResendLink, setShowResendLink] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showPass, setShowPass] = useState(false);
+  // Shown once: after a refresh the page greets them as usual
+  const [loggedOutEverywhere] = useState(wasLoggedOutEverywhere);
+  useEffect(forgetLoggedOutEverywhere, []);
 
   // ── Watch form values for route progress ────────────────────────────────────
   const watchedUserName = watch('userName') ?? '';
@@ -78,6 +82,7 @@ export const Login: React.FC = () => {
   };
 
   const goToHome = (response: ApiResponse<AuthResponse>) => {
+    trackEvent('login', { method: 'password' });
     const role = response.data.accessToken ? getRoleFromToken(response.data.accessToken) : null;
     if (role) localStorage.setItem('user_role', role);
 
@@ -108,6 +113,25 @@ export const Login: React.FC = () => {
   };
 
   // ── Shared UI sub-elements ──────────────────────────────────────────────────
+
+  const LoggedOutHeading = (
+    <Box role="status" sx={styles.noticeRow}>
+      <Box component="svg" viewBox="0 0 24 24" fill="none" aria-hidden="true" sx={styles.noticeTick}>
+        <path d="M5.5 12.5l4 4 9-9.5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      </Box>
+      <Box sx={styles.headingBox}>
+        <Box component="h1" sx={styles.noticeTitle}>
+          You are logged out everywhere
+        </Box>
+        <Box component="p" sx={styles.subStyle}>
+          Does someone else know your password?{' '}
+          <Link component={RouterLink} to="/forgot-password" sx={styles.noticeLink}>
+            Change my password
+          </Link>
+        </Box>
+      </Box>
+    </Box>
+  );
 
   const FormHeading = (
     <Box sx={styles.headingBox}>
@@ -363,7 +387,7 @@ export const Login: React.FC = () => {
         </>
       }
     >
-      {FormHeading}
+      {loggedOutEverywhere ? LoggedOutHeading : FormHeading}
       {TabGroup}
       {GoogleWrapper}
       {DividerEl}

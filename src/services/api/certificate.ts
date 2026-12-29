@@ -36,8 +36,10 @@ export interface CertificateResponse {
   expiryDate?: string;
   fileUrl?: string;
   fileName?: string;
+  thumbnailUrl?: string;
   expiringSoon?: boolean;
   daysUntilExpiry?: number;
+  uploadedByUsername?: string | null;
   createdAt?: string;
 }
 
@@ -119,6 +121,11 @@ export const certificateService = {
    */
   async getWorkerCertificates(workerId: number): Promise<AxiosResponse<CertificateResponse[]>> {
     return (await getCertificateApi().workerCertificateGetCertificatesForWorker(workerId)) as AxiosResponse<CertificateResponse[]>;
+  },
+
+  /** One certificate with its file */
+  async getWorkerCertificate(workerId: number, id: number): Promise<AxiosResponse<CertificateResponse>> {
+    return (await getCertificateApi().workerCertificateGetCertificateForWorker(workerId, id)) as AxiosResponse<CertificateResponse>;
   },
 
   async uploadWorkerCertificate(workerId: number, payload: CertificateUploadPayload): Promise<AxiosResponse<CertificateResponse>> {

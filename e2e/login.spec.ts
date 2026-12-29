@@ -4,6 +4,8 @@ async function prepareLoginPage(page: Page) {
   // Dismiss desktop alert modal for deterministic layout tests
   await page.addInitScript(() => sessionStorage.setItem('desktop_alert_dismissed', 'true'));
   await page.goto('/login');
+  // The page loads in parts, so wait for the form before looking at it
+  await page.locator('[name="userName"]').waitFor();
 }
 
 // Anchored so it never matches Google's "Sign in with Google" button, which renders
@@ -113,6 +115,7 @@ test.describe('Login Page — Sign Up Tab & Sign Up Form', () => {
 
   test('keeps the redirect target when moving to the sign-up page', async ({ page }) => {
     await page.goto('/login?redirect=%2Fjobs');
+    await page.locator('[name="userName"]').waitFor();
     const isNewUi = await page.locator('#rl-user').isVisible();
     test.skip(!isNewUi, 'The sign-up tab is specific to the updated UI');
 

@@ -9,6 +9,10 @@ import App from './App.tsx'
 import { ThemeContextProvider } from './contexts/ThemeContext'
 import { queryClient } from './services/queryClient'
 import env from './config/env'
+import { listenForNewVersion } from './utils/reloadForNewVersion'
+
+// After a deploy, reload once instead of failing to open a page
+listenForNewVersion()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -19,7 +23,8 @@ createRoot(document.getElementById('root')!).render(
           <App />
         </ThemeContextProvider>
       </GoogleOAuthProvider>
-      <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
+      {/* Its button would cover the phone menu */}
+      {window.matchMedia('(min-width: 900px)').matches && <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />}
     </QueryClientProvider>
   </StrictMode>,
 )

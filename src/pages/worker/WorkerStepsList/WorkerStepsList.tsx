@@ -13,6 +13,7 @@ import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
 import { formatAddress } from '../../../utils/googleGeocoding';
 import * as M from '../styles/WorkerMobile.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 interface StepRow {
   id: number;
@@ -69,11 +70,13 @@ export const WorkerStepsList: React.FC = () => {
   const { showError } = useSnackbar();
   const [steps, setSteps] = useState<StepRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<FilterKey>('ALL');
 
   const fetchSteps = useCallback(async () => {
     try {
       setLoading(true);
+      setFailed(false);
       const response = await workerJobWorkflowService.getMyAssignedSteps();
       const data: WorkerAssignedStepResponse[] = Array.isArray(response.data) ? response.data : [];
       const rows: StepRow[] = data
@@ -93,6 +96,7 @@ export const WorkerStepsList: React.FC = () => {
         }));
       setSteps(rows);
     } catch (error) {
+      setFailed(true);
       console.error('Error fetching worker steps:', error);
       showError(extractErrorMessage(error, 'Failed to load steps'));
     } finally {
@@ -177,6 +181,8 @@ export const WorkerStepsList: React.FC = () => {
         <M.LoadingBox>
           <CircularProgress size={28} />
         </M.LoadingBox>
+      ) : filteredSteps.length === 0 && failed ? (
+        <LoadFailed what="your tasks" onRetry={fetchSteps} />
       ) : filteredSteps.length === 0 ? (
         <M.EmptyState>
           <AssignmentOutlinedIcon />

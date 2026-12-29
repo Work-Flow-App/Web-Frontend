@@ -1,6 +1,4 @@
 import React from 'react';
-import { WorkflowsList } from './components';
+import { WorkflowLibrary } from './components/WorkflowLibrary';
 
-export const WorkflowsPage: React.FC = () => {
-  return <WorkflowsList />;
-};
+export const WorkflowsPage: React.FC = () => <WorkflowLibrary />;

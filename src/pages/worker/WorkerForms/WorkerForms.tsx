@@ -8,6 +8,7 @@ import { useSnackbar } from '../../../contexts/SnackbarContext';
 import { extractErrorMessage } from '../../../utils/errorHandler';
 import { useFetch } from '../../../hooks';
 import * as M from '../styles/WorkerMobile.styles';
+import { LoadFailed } from '../../../components/UI/LoadFailed';
 
 const FORM_STATUS_THEME_MAP: Record<string, keyof typeof M.StatusTheme> = {
   DRAFT: 'NOT_STARTED',
@@ -35,7 +36,7 @@ export const WorkerForms: React.FC = () => {
   const navigate = useNavigate();
   const { showError } = useSnackbar();
 
-  const { data, loading } = useFetch(() => formService.getMyForms(), [], {
+  const { data, loading, error, refetch } = useFetch(() => formService.getMyForms(), [], {
     onError: (err) => showError(extractErrorMessage(err, 'Failed to load your forms')),
   });
 
@@ -53,6 +54,8 @@ export const WorkerForms: React.FC = () => {
         <M.LoadingBox>
           <CircularProgress size={28} />
         </M.LoadingBox>
+      ) : forms.length === 0 && error ? (
+        <LoadFailed what="your forms" onRetry={refetch} />
       ) : forms.length === 0 ? (
         <M.EmptyState>
           <DescriptionOutlinedIcon />

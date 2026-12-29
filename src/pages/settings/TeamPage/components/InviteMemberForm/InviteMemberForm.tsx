@@ -1,6 +1,8 @@
+import { shortDate } from '../../../../../utils/shortDate';
 import React, { useState, useEffect, useRef } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import type { ObjectSchema } from 'yup';
 import { Input } from '../../../../../components/UI/Forms/Input';
 import { StandaloneDropdown } from '../../../../../components/UI/Forms/Dropdown';
 import { companyMemberService } from '../../../../../services/api/companyMember';
@@ -9,6 +11,7 @@ import { MemberInviteRequestCompanyRoleEnum } from '../../../../../../workflow-a
 import { useSnackbar } from '../../../../../contexts/SnackbarContext';
 import { useGlobalModalInnerContext } from '../../../../../components/UI/GlobalModal';
 import { extractErrorMessage } from '../../../../../utils/errorHandler';
+import { getErrorStatus } from '../../../../../utils/authFlow';
 import { useSchema } from '../../../../../utils/validation';
 import { InviteMemberFormSchema } from './InviteMemberFormSchema';
 import { FormContainer, FormWrapper } from './InviteMemberForm.styles';
@@ -32,7 +35,7 @@ export const InviteMemberForm: React.FC<InviteMemberFormProps> = ({ onSuccess, o
   const { fieldRules, defaultValues, placeHolders, fieldLabels } = useSchema(InviteMemberFormSchema);
 
   const methods = useForm<InviteFormData>({
-    resolver: yupResolver(fieldRules),
+    resolver: yupResolver(fieldRules as unknown as ObjectSchema<InviteFormData>),
     defaultValues,
     mode: 'onChange',
   });
@@ -69,12 +72,16 @@ export const InviteMemberForm: React.FC<InviteMemberFormProps> = ({ onSuccess, o
       });
       showSuccess(
         response.data.expiresAt
-          ? `Invitation sent to ${response.data.email}. Expires: ${new Date(response.data.expiresAt).toLocaleDateString()}`
+          ? `Invitation sent to ${response.data.email}. Expires: ${shortDate(response.data.expiresAt)}`
           : `Invitation sent to ${response.data.email}.`
       );
       onSuccess?.();
     } catch (error) {
-      showError(extractErrorMessage(error, 'Failed to send invitation. Please try again.'));
+      const message = extractErrorMessage(error, 'Failed to send invitation. Please try again.');
+      if (getErrorStatus(error) === 409) {
+        methods.setError('email', { type: 'manual', message });
+      }
+      showError(message);
     }
   };
 
